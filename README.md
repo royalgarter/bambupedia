@@ -11,7 +11,8 @@ layout (`tina/config.ts` + `tina/__generated__` client + `@tinacms/astro` integr
 - Content API: `/api/tina/gql` (same-origin, auth-gated — mounted by `server.mjs`, not an Astro route)
 - Login: username/password (Auth.js) — accounts live in `content/users/index.json`
   (default `admin` / `bamboo-admin-2026` — **change before exposing publicly**)
-- Secrets in `.env` (gitignored): `NEXTAUTH_SECRET`, `SITE_URL`, `TINA_PUBLIC_IS_LOCAL`
+- Env: copy `.env.example` to `.env` (gitignored). `npm start` auto-generates
+  `NEXTAUTH_SECRET` if missing — see `scripts/ensure-env.mjs`
 
 ## Quick start
 
@@ -64,7 +65,9 @@ cloudflared tunnel --url http://localhost:34300
 - ❌ `4003` — Tina dev GraphQL server (internal)
 - ❌ `9003` — datalayer (internal)
 
-For prod auth set `NEXTAUTH_SECRET` and `SITE_URL` to your public URL in `.env`.
+For prod auth, set `NEXTAUTH_URL` and `SITE_URL` to your public URL in `.env`
+and make sure `TINA_PUBLIC_IS_LOCAL=false` — `NEXTAUTH_SECRET` is generated
+automatically by `npm start` when missing.
 
 ## Species data crawler
 

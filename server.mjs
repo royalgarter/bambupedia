@@ -22,6 +22,20 @@ const astroHandler = astroEntry.handler ?? astroEntry.default;
 const PORT = Number(process.env.PORT || 34300);
 const HOST = process.env.HOST || '0.0.0.0';
 
+if (process.env.TINA_PUBLIC_IS_LOCAL !== 'true' && !process.env.NEXTAUTH_SECRET) {
+  console.warn(
+    '[server] NEXTAUTH_SECRET is not set — CMS login (/api/tina auth) will fail.' +
+      ' Run `npm start` (auto-generates it via scripts/ensure-env.mjs) or add it to .env.'
+  );
+}
+
+// The @astrojs/node standalone entry auto-starts its own HTTP listener on
+// import (default 4321, or $PORT/$HOST when set). Redirect it to an ephemeral
+// loopback port so ONLY the custom server below — which mounts /api/tina —
+// binds the real PORT, instead of conflicting with itself.
+process.env.PORT = '0';
+process.env.HOST = '127.0.0.1';
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
