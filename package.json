@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "postinstall": "node scripts/patch-tina-datalayer.mjs",
+    "kill": "node scripts/kill.mjs",
     "dev": "tinacms dev --noTelemetry -p 4003 -c \"astro dev --port 34300\"",
     "build": "tinacms build --local --skip-cloud-checks -c \"astro build\" && node scripts/build-tina-backend.mjs",
     "prestart": "node scripts/ensure-env.mjs",
