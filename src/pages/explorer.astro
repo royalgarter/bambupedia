@@ -1,0 +1,20 @@
+---
+// Explorer page — ported from pages/explorer.tsx (client-side filtering).
+import PageShell from './PageShell.astro';
+import Explorer from '../components/Explorer.astro';
+import { fetchSpeciesList } from '../lib/data';
+
+const species = await fetchSpeciesList();
+const filter = Astro.url.searchParams.get('filter') || '';
+const q = Astro.url.searchParams.get('q') || '';
+---
+
+<PageShell activePath="/explorer">
+  <div class="page-head">
+    <h2>Bamboo Explorer</h2>
+    <div class="tiny muted">Lọc loài theo kích thước, dạng mọc, công dụng, khí hậu</div>
+  </div>
+  <div style="margin-top:14px">
+    <Explorer species={species as any} initialFilter={filter} initialQuery={q} />
+  </div>
+</PageShell>

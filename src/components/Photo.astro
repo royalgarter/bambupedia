@@ -1,0 +1,13 @@
+---
+// Bamboo-pattern photo placeholder, ported 1:1.
+interface Props {
+  tone?: 'green' | 'dark' | 'yellow' | string | null;
+  glyph?: string | null;
+  src?: string | null;
+  class?: string;
+}
+const { tone = 'green', glyph = '🎋', src = null, className } = Astro.props as any;
+const cls = `photo ${tone === 'dark' ? 'dark' : ''} ${tone === 'yellow' ? 'yellow' : ''} ${src ? 'has-img' : ''} ${className || ''}`.trim();
+---
+
+{src ? <div class={cls} style={`background-image:url(${src})`} /> : <div class={cls} aria-hidden="true">{glyph}</div>}

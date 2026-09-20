@@ -1,0 +1,46 @@
+{
+  "siteTitle": "Bamboo",
+  "siteSubtitle": "Encyclopedia & Community",
+  "brandGlyph": "🎋",
+  "hero": {
+    "eyebrow": "Bamboo Encyclopedia & Community",
+    "heading": "Khám phá thế giới của hàng nghìn loài tre",
+    "subheading": "Từ taxonomy, hình thái và phân bố đến bộ sưu tập ảnh, quan sát thực địa, ứng dụng và cơ hội phát triển ngành tre.",
+    "searchPlaceholder": "Tên tre, tên khoa học, đặc điểm, khu vực..."
+  },
+  "chips": [
+    { "icon": "🌱", "label": "Tre mọc bụi", "filterValue": "Mọc bụi" },
+    { "icon": "🌾", "label": "Tre mọc tản", "filterValue": "Mọc tản" },
+    { "icon": "📏", "label": "Tre khổng lồ", "filterValue": "Khổng lồ" },
+    { "icon": "🥗", "label": "Tre lấy măng", "filterValue": "Măng" },
+    { "icon": "🔥", "label": "Biochar", "filterValue": "Biochar" }
+  ],
+  "topics": [
+    { "title": "Tre khổng lồ", "subtitle": "Kích thước nổi bật", "glyph": "竹", "photoTone": "dark", "filterValue": "Khổng lồ" },
+    { "title": "Tre cảnh", "subtitle": "Đa dạng hình thái", "glyph": "🎋", "photoTone": "green", "filterValue": "Cảnh quan" },
+    { "title": "Tre lấy măng", "subtitle": "Thực phẩm & nông nghiệp", "glyph": "🌱", "photoTone": "yellow", "filterValue": "Măng" },
+    { "title": "Tre màu đặc biệt", "subtitle": "Đen • vàng • sọc", "glyph": "▥", "photoTone": "dark", "filterValue": "Vàng" }
+  ],
+  "featuredSpecies": [
+    "content/species/dendrocalamus-asper.mdx",
+    "content/species/bambusa-vulgaris.mdx",
+    "content/species/phyllostachys-edulis.mdx",
+    "content/species/gigantochloa-apus.mdx"
+  ],
+  "stats": [
+    { "value": "5.000+", "label": "taxa / records*" },
+    { "value": "100+", "label": "quốc gia" },
+    { "value": "50.000+", "label": "ảnh / observations*" }
+  ],
+  "statsNote": "*Số liệu minh họa cho wireframe. Khi triển khai thật, các con số phải lấy trực tiếp từ database.",
+  "nav": [
+    { "label": "Trang chủ", "icon": "⌂", "href": "/" },
+    { "label": "Bamboo Species", "icon": "🌿", "href": "/species" },
+    { "label": "Hệ thống phân loại", "icon": "⑂", "href": "/taxonomy" },
+    { "label": "Bamboo Explorer", "icon": "⌕", "href": "/explorer" },
+    { "label": "Bản đồ tre", "icon": "📍", "href": "/map" },
+    { "label": "Thư viện ảnh", "icon": "▧", "href": "/gallery" },
+    { "label": "Cộng đồng", "icon": "♧", "href": "/community" },
+    { "label": "Ứng dụng & Kinh tế", "icon": "↗", "href": "/economy" }
+  ]
+}

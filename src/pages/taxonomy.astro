@@ -1,0 +1,18 @@
+---
+// Taxonomy page — ported from pages/taxonomy.tsx.
+import PageShell from './PageShell.astro';
+import TaxonomyTree from '../components/TaxonomyTree.astro';
+import { fetchTaxa } from '../lib/data';
+
+const taxa = await fetchTaxa();
+---
+
+<PageShell activePath="/taxonomy">
+  <div class="page-head">
+    <h2>Phân loại học</h2>
+    <div class="tiny muted">Sơ đồ phân họ Bambusoideae và cây phả hệ tương tác</div>
+  </div>
+  <div style="margin-top:14px">
+    <TaxonomyTree taxa={taxa as any} />
+  </div>
+</PageShell>

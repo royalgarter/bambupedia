@@ -1,0 +1,11 @@
+{
+  "title": "Ứng dụng chính",
+  "icon": "↗",
+  "subtitle": "Bốn trụ cột của ngành tre",
+  "chainCards": [
+    { "title": "Food", "body": "Măng, thực phẩm" },
+    { "title": "Construction", "body": "Kết cấu, nội thất" },
+    { "title": "Fiber", "body": "Textile, paper" },
+    { "title": "Biochar", "body": "Nông nghiệp, carbon" }
+  ]
+}

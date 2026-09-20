@@ -1,0 +1,26 @@
+---
+// Species card, ported 1:1.
+import Photo from './Photo.astro';
+
+interface Props {
+  species: {
+    name?: string | null;
+    latin?: string | null;
+    commonNameVi?: string | null;
+    height?: string | null;
+    photoTone?: string | null;
+    _sys?: { filename?: string | null } | null;
+  };
+}
+const { species } = Astro.props;
+const href = `/species/${species._sys?.filename || ''}`;
+---
+
+<a href={href} class="species-card" style="display:block">
+  <Photo tone={species.photoTone || 'green'} glyph="🎋" />
+  <h4>{species.name}</h4>
+  <div class="latin">{species.latin}</div>
+  <div class="tiny muted" style="margin-top:5px">
+    {species.commonNameVi || ''}{species.height ? ` · ${species.height}` : ''}
+  </div>
+</a>

@@ -1,0 +1,17 @@
+---
+// Map page — ported from pages/map.tsx.
+import PageShell from './PageShell.astro';
+import Map from '../components/Map.astro';
+
+const pins = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+---
+
+<PageShell activePath="/map">
+  <div class="page-head">
+    <h2>Bản đồ phân bố</h2>
+    <div class="tiny muted">Quan sát tre đã được xác thực trên toàn quốc</div>
+  </div>
+  <div style="margin-top:14px">
+    <Map pins={pins} minHeight={480} legend />
+  </div>
+</PageShell>

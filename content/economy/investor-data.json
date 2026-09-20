@@ -1,0 +1,10 @@
+{
+  "title": "Khung dữ liệu cho nhà đầu tư",
+  "icon": "📊",
+  "subtitle": "Raw material → Processing → Market",
+  "chainCards": [
+    { "title": "Raw material", "body": "Species • yield • rotation • location" },
+    { "title": "Processing", "body": "Drying • treatment • carbonization • fiber" },
+    { "title": "Market", "body": "Products • buyers • export markets" }
+  ]
+}

@@ -1,0 +1,55 @@
+---
+// Global shell: topbar + sidebar + main, ported 1:1 from the bamboo
+// template / bamboo-encyclopedia Layout component.
+import '../styles/bamboo.css';
+import { tinaField } from '@tinacms/astro/tina-field';
+
+export interface CmsGlobal {
+  siteTitle?: string | null;
+  siteSubtitle?: string | null;
+  brandGlyph?: string | null;
+  nav?: { label?: string | null; icon?: string | null; href?: string | null }[] | null;
+}
+
+interface Props {
+  global: CmsGlobal;
+  activePath?: string;
+}
+
+const { global, activePath = '/' } = Astro.props;
+const nav = global.nav ?? [];
+const isActive = (href?: string | null) =>
+  href === '/' ? activePath === '/' : activePath === href || activePath.startsWith((href || '') + '/');
+---
+
+<div class="app">
+  <header class="topbar">
+    <a href="/" class="brand">
+      <div class="brand-mark" data-tina-field={tinaField(global, 'brandGlyph')}>{global.brandGlyph || '🎋'}</div>
+      <div data-tina-field={tinaField(global, 'siteTitle')}>
+        {global.siteTitle}
+        {global.siteSubtitle && <><br /><span class="brand-sub">{global.siteSubtitle}</span></>}
+      </div>
+    </a>
+    <form class="top-search" action="/explorer">
+      🔎 <input name="q" placeholder="Tìm tên tre, tên khoa học, địa điểm..." />
+    </form>
+    <div class="top-actions">
+      <a href="/community" class="btn">Cộng đồng</a>
+      <a href="/" class="btn primary">Trang chủ</a>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      {nav.map((item) => (
+        <a href={item.href || '/'} class={`navbtn ${isActive(item.href) ? 'active' : ''}`}>
+          <span>{item.icon || ''}</span> {item.label || item.href}
+        </a>
+      ))}
+    </aside>
+    <main>
+      <slot />
+    </main>
+  </div>
+</div>

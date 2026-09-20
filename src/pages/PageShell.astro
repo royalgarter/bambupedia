@@ -1,0 +1,15 @@
+---
+// Shared page wrapper: fetches global config, renders the bamboo shell.
+import Layout from '../layouts/Layout.astro';
+import { fetchGlobal } from '../lib/data';
+
+interface Props {
+  activePath?: string;
+}
+const { activePath = '/' } = Astro.props;
+const global = await fetchGlobal();
+---
+
+<Layout global={global} activePath={activePath}>
+  <slot />
+</Layout>

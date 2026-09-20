@@ -1,0 +1,18 @@
+---
+// Stylized distribution map with pins, ported 1:1.
+interface Props {
+  pins?: string[];
+  minHeight?: number;
+  legend?: boolean;
+}
+const { pins = ['p1', 'p2', 'p3', 'p4', 'p5'], minHeight, legend = false } = Astro.props;
+---
+
+<div class="map" style={minHeight ? `min-height:${minHeight}px` : undefined}>
+  {pins.map((p) => <span class={`pin ${p}`} />)}
+  {legend && (
+    <div class="map-legend">
+      <b>Legend</b><br />● Verified observation<br />○ Reported<br />△ Uncertain
+    </div>
+  )}
+</div>

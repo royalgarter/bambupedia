@@ -1,0 +1,13 @@
+{
+  "users": [
+    {
+      "name": "Bamboo Admin",
+      "email": "admin@bambupedia.phamthanh.me",
+      "username": "admin",
+      "password": {
+        "value": "bamboo-admin-2026",
+        "passwordChangeRequired": false
+      }
+    }
+  ]
+}

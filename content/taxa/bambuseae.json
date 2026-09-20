@@ -1,0 +1,8 @@
+{
+  "name": "Bambuseae",
+  "rank": "tribe",
+  "descriptionVi": "Tre thân gỗ nhiệt đới",
+  "parent": "content/taxa/bambusoideae.json",
+  "childrenSummary": "Bambusinae · Melocanninae · Hickeliinae",
+  "order": 2
+}

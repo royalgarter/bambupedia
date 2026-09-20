@@ -1,0 +1,24 @@
+---
+// Gallery page — ported from pages/gallery.tsx.
+import PageShell from './PageShell.astro';
+import Photo from '../components/Photo.astro';
+import { fetchGallery } from '../lib/data';
+
+const items = await fetchGallery();
+---
+
+<PageShell activePath="/gallery">
+  <div class="page-head">
+    <h2>Thư viện hình ảnh</h2>
+    <div class="tiny muted">{items.length} tài liệu định danh</div>
+  </div>
+  <div class="grid grid-4" style="margin-top:14px">
+    {items.map((it: any) => (
+      <div class="card">
+        <Photo tone={it.photoTone || 'green'} glyph={it.glyph || '📷'} />
+        <b style="display:block;margin-top:8px">{it.title}</b>
+        <div class="tiny muted">{it.metadata}</div>
+      </div>
+    ))}
+  </div>
+</PageShell>

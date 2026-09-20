@@ -1,0 +1,145 @@
+---
+// Species profile — ported from pages/species/[slug].tsx.
+import PageShell from '../PageShell.astro';
+import Photo from '../../components/Photo.astro';
+import Map from '../../components/Map.astro';
+import MdxBody from '../../components/MdxBody.astro';
+import { tinaField } from '@tinacms/astro/tina-field';
+import { fetchSpeciesDetail, fetchSpeciesList } from '../../lib/data';
+
+export async function getStaticPaths() {
+  const species = await fetchSpeciesList();
+  return species.map((s: any) => ({ params: { slug: s._sys?.filename } }));
+}
+
+const { slug } = Astro.params;
+const species = (await fetchSpeciesDetail(slug!)) as any;
+if (!species) return Astro.redirect('/species');
+
+const quickFacts = [
+  { icon: '📏', label: 'Chiều cao', value: species.height },
+  { icon: '🌿', label: 'Đường kính', value: species.diameter },
+  { icon: '🌱', label: 'Dạng mọc', value: (species.growthHabit || []).join(', ') },
+  { icon: '🎨', label: 'Màu thân', value: (species.culmColor || []).join(', ') },
+  { icon: '🌡️', label: 'Khí hậu', value: (species.climate || []).join(', ') },
+  { icon: '🌏', label: 'Khu vực', value: (species.regions || []).join(', ') },
+].filter((f) => f.value);
+
+const idCards = species.identification || [];
+const useCards = species.useCards || [];
+const pins = (species.distributionPins || []).map((p: any) => p.pinClass).filter(Boolean);
+const related = species.relatedSpeciesNames || [];
+const stats = [
+  { icon: '👥', value: species.contributorCount, label: 'người đóng góp' },
+  { icon: '📸', value: species.observationCount, label: 'quan sát' },
+  { icon: '✅', value: species.verifiedCount, label: 'bản ghi xác thực' },
+];
+---
+
+<PageShell activePath="/species">
+  <div class="page-head">
+    <h2 data-tina-field={tinaField(species, 'name')}>{species.name}</h2>
+    <div class="latin" data-tina-field={tinaField(species, 'latin')}>{species.latin}</div>
+    <div class="tiny muted">
+      {species.commonNameVi} {species.commonNameEn ? `· ${species.commonNameEn}` : ''}
+      {species.verified ? ' · ✅ verified' : ''}
+    </div>
+  </div>
+
+  <div class="side-grid" style="margin-top:14px">
+    <Photo tone={species.photoTone || 'green'} glyph="🎋" />
+    <div>
+      <div class="card">
+        <b>Phân loại</b>
+        <div class="tiny muted" style="margin-top:8px;line-height:1.9">
+          Họ: {species.family} · Phân họ: {species.subfamily}<br />
+          Tông: {species.tribe} · Chi: <i>{species.genus}</i><br />
+          {species.speciesEpithet} {species.author} · {species.nameStatus}
+          {(species.synonyms || []).length ? <><br />Đồng nghĩa: {(species.synonyms || []).join('; ')}</> : null}
+        </div>
+      </div>
+      <div class="stat-row" style="margin-top:12px">
+        {stats.map((s) => (
+          <div class="stat">
+            <div class="n">{s.value ?? '—'}</div>
+            <div class="l">{s.icon} {s.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h3>Đặc điểm nhanh</h3></div>
+    <div class="section-body">
+      <div class="grid grid-4">
+        {quickFacts.map((f) => (
+          <div class="card">
+            <div>{f.icon} <b>{f.label}</b></div>
+            <div class="tiny muted" style="margin-top:4px">{f.value}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h3>Hồ sơ chi tiết</h3></div>
+    <div class="section-body">
+      <MdxBody content={species.body} fieldRef={species} />
+    </div>
+  </div>
+
+  {useCards.length > 0 && (
+    <div class="section">
+      <div class="section-head"><h3>Công dụng</h3></div>
+      <div class="section-body">
+        <div class="grid grid-4">
+          {useCards.map((u: any) => (
+            <div class="card">
+              <div style="font-size:22px">{u.icon}</div>
+              <b>{u.title}</b>
+              <div class="tiny muted" style="margin-top:4px">{u.subtitle}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+
+  {idCards.length > 0 && (
+    <div class="section">
+      <div class="section-head"><h3>Nhận diện nhanh</h3></div>
+      <div class="section-body">
+        <div class="grid grid-4">
+          {idCards.map((c: any) => (
+            <div class="card">
+              <Photo tone={c.photoTone || 'green'} glyph={c.glyph} />
+              <b style="display:block;margin-top:8px">{c.label}</b>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+
+  <div class="section">
+    <div class="section-head"><h3>Phân bố</h3></div>
+    <div class="section-body">
+      <Map pins={pins.length ? pins : ['p1', 'p2', 'p3']} legend />
+    </div>
+  </div>
+
+  {related.length > 0 && (
+    <div class="section">
+      <div class="section-head"><h3>Loài liên quan</h3></div>
+      <div class="section-body">
+        <div class="chips">
+          {related.map((n: string) => (
+            <a class="chip" href={`/explorer?q=${encodeURIComponent(n)}`}>🎋 {n}</a>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+</PageShell>

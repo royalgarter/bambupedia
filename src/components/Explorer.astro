@@ -1,0 +1,105 @@
+---
+// Client-side interactive species explorer, ported from Explorer.tsx
+// as a vanilla-JS Astro island (no framework needed).
+interface Species {
+  name?: string | null;
+  latin?: string | null;
+  commonNameVi?: string | null;
+  height?: string | null;
+  photoTone?: string | null;
+  size?: string[] | null;
+  growthHabit?: string[] | null;
+  culmColor?: string[] | null;
+  climate?: string[] | null;
+  regions?: string[] | null;
+  useCards?: { icon?: string | null; title?: string | null; subtitle?: string | null }[] | null;
+  _sys?: { filename?: string | null } | null;
+}
+interface Props {
+  species: Species[];
+  initialFilter?: string;
+  initialQuery?: string;
+}
+const { species, initialFilter = '', initialQuery = '' } = Astro.props;
+
+const FILTER_GROUPS = [
+  { title: 'Kích thước', key: 'size', options: ['Nhỏ', 'Vừa', 'Lớn', 'Khổng lồ'] },
+  { title: 'Dạng sinh trưởng', key: 'growthHabit', options: ['Bụi', 'Tản'] },
+  { title: 'Màu thân', key: 'culmColor', options: ['Xanh', 'Vàng', 'Đen', 'Sọc'] },
+  { title: 'Mục đích sử dụng', key: 'useTags', options: ['Măng', 'Vật liệu', 'Cảnh quan', 'Thủ công', 'Biochar'] },
+  { title: 'Khí hậu', key: 'climate', options: ['Nhiệt đới', 'Cận nhiệt', 'Ôn đới'] },
+];
+const REGIONS = ['Việt Nam', 'Đông Nam Á', 'Trung Quốc', 'Ấn Độ', 'Châu Mỹ'];
+
+// hero-chip / topic filter value → filter group + option
+const FILTER_VALUE_MAP: Record<string, { key: string; value: string }> = {
+  'Mọc bụi': { key: 'growthHabit', value: 'Bụi' },
+  'Mọc tản': { key: 'growthHabit', value: 'Tản' },
+  'Khổng lồ': { key: 'size', value: 'Khổng lồ' },
+  'Lớn': { key: 'size', value: 'Lớn' },
+  'Măng': { key: 'useTags', value: 'Măng' },
+  'Vật liệu': { key: 'useTags', value: 'Vật liệu' },
+  'Cảnh quan': { key: 'useTags', value: 'Cảnh quan' },
+  'Thủ công': { key: 'useTags', value: 'Thủ công' },
+  'Biochar': { key: 'useTags', value: 'Biochar' },
+  'Xanh': { key: 'culmColor', value: 'Xanh' },
+  'Vàng': { key: 'culmColor', value: 'Vàng' },
+  'Đen': { key: 'culmColor', value: 'Đen' },
+  'Sọc': { key: 'culmColor', value: 'Sọc' },
+  'Nhiệt đới': { key: 'climate', value: 'Nhiệt đới' },
+  'Cận nhiệt': { key: 'climate', value: 'Cận nhiệt' },
+  'Ôn đới': { key: 'climate', value: 'Ôn đới' },
+};
+
+const mapped = FILTER_VALUE_MAP[initialFilter];
+const initialSelected: Record<string, string[]> = mapped ? { [mapped.key]: [mapped.value] } : {};
+
+const enriched = species.map((s) => ({
+  ...s,
+  useTags: (s.useCards || []).map((u) => u?.title || '').filter(Boolean),
+}));
+---
+
+<div class="explorer" id="explorer-root"
+  data-species={JSON.stringify(enriched)}
+  data-initial-selected={JSON.stringify(initialSelected)}
+  data-initial-query={initialQuery}
+>
+  <aside class="filters">
+    {FILTER_GROUPS.map((g) => (
+      <div class="filter-group" data-group={g.key}>
+        <h4>{g.title}</h4>
+        <div class="options">
+          {g.options.map((opt) => (
+            <button type="button" class="opt" data-value={opt}>{opt}</button>
+          ))}
+        </div>
+      </div>
+    ))}
+    <div class="filter-group">
+      <h4>Khu vực</h4>
+      <select id="region-select" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fff">
+        <option value="">Chọn khu vực...</option>
+        {REGIONS.map((r) => <option value={r}>{r}</option>)}
+      </select>
+    </div>
+    <button type="button" class="btn primary" id="reset-filters">⌕ Đặt lại bộ lọc</button>
+  </aside>
+
+  <div>
+    <div class="result-top"><b id="result-count">Kết quả tìm kiếm (…)</b></div>
+    <div class="result-grid" id="result-grid"></div>
+    <div class="section" id="no-results" style="margin-top:16px;display:none">
+      <div class="section-body">
+        <div class="note">
+          <b>Không tìm thấy loại phù hợp?</b><br />
+          Hãy gửi ảnh hoặc observation để cộng đồng hỗ trợ nhận diện.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import './explorer-client';
+</script>

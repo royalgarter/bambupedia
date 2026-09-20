@@ -1,0 +1,8 @@
+{
+  "name": "Gigantochloa",
+  "rank": "genus",
+  "descriptionVi": "Chi tre Đông Nam Á dùng cho đan lát",
+  "parent": "content/taxa/bambusinae.json",
+  "childrenSummary": "G. apus · G. atter · ~60 loài",
+  "order": 7
+}

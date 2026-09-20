@@ -1,0 +1,26 @@
+---
+// Community page — ported from pages/community.tsx.
+import PageShell from './PageShell.astro';
+import { fetchCommunity } from '../lib/data';
+
+const notes = await fetchCommunity();
+---
+
+<PageShell activePath="/community">
+  <div class="page-head">
+    <h2>Cộng đồng</h2>
+    <div class="tiny muted">Cách tham gia, đóng góp và nhận diện tre cùng cộng đồng</div>
+  </div>
+  <div class="grid grid-3" style="margin-top:14px">
+    {notes.map((n: any) => (
+      <div class="card">
+        <div style="font-size:26px">{n.icon}</div>
+        <b style="display:block;margin-top:6px">{n.title}</b>
+        <p class="tiny muted" style="margin-top:6px;line-height:1.6">{n.body}</p>
+      </div>
+    ))}
+  </div>
+  <div class="note" style="margin-top:16px">
+    💡 Gửi ảnh quan sát của bạn kèm vị trí và ngày chụp — cộng đồng sẽ hỗ trợ nhận diện loài.
+  </div>
+</PageShell>

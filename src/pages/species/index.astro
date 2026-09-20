@@ -1,0 +1,18 @@
+---
+// Species database — ported from pages/species/index.tsx.
+import PageShell from '../PageShell.astro';
+import SpeciesCard from '../../components/SpeciesCard.astro';
+import { fetchSpeciesList } from '../../lib/data';
+
+const species = await fetchSpeciesList();
+---
+
+<PageShell activePath="/species">
+  <div class="page-head">
+    <h2>Danh bạ loài tre</h2>
+    <div class="tiny muted">{species.length} loài đã được ghi nhận</div>
+  </div>
+  <div class="grid grid-4" style="margin-top:14px">
+    {species.map((s: any) => <SpeciesCard species={s} />)}
+  </div>
+</PageShell>

@@ -1,0 +1,34 @@
+{
+  "name": "bambupedia",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tinacms dev --noTelemetry -p 4003 --datalayer-port 9003 -c \"astro dev --port 34300\"",
+    "build": "tinacms build --local --skip-cloud-checks --datalayer-port 9003 -c \"astro build\" && node scripts/build-tina-backend.mjs",
+    "start": "node server.mjs",
+    "prod": "npm run build && npm start",
+    "preview": "astro preview",
+    "astro": "astro",
+    "crawl": "node scripts/crawl-species.mjs",
+    "type-check": "astro check"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@astrojs/node": "^10.1.4",
+    "@tinacms/astro": "^0.5.1",
+    "@tinacms/datalayer": "^2.0.30",
+    "astro": "^6.4.4",
+    "next-auth": "^4.24.15",
+    "tinacms": "^3.11.0",
+    "tinacms-authjs": "^24.0.4"
+  },
+  "devDependencies": {
+    "@tinacms/cli": "^2.5.6",
+    "@types/node": "^22",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  }
+}

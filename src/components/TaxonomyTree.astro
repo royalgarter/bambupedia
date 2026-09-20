@@ -1,0 +1,106 @@
+---
+// Collapsible taxonomy tree, ported from TaxonomyTree.tsx.
+// Server-renders the static diagram; the browser tree is static markup
+// with a tiny inline toggle script (no framework needed).
+export interface Taxon {
+  name?: string | null;
+  rank?: string | null;
+  descriptionVi?: string | null;
+  parent?: { name?: string | null } | null;
+  childrenSummary?: string | null;
+  _sys?: { filename?: string | null } | null;
+}
+interface Props {
+  taxa: Taxon[];
+}
+const { taxa } = Astro.props;
+
+const rankLabel: Record<string, string> = {
+  subfamily: 'phân họ',
+  tribe: 'tông',
+  subtribe: 'phân tông',
+  genus: 'chi',
+};
+
+const byParent = (parentName: string) =>
+  taxa
+    .filter((t) => t.parent?.name === parentName)
+    .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+const root = taxa.find((t) => t.rank === 'subfamily') || taxa[0];
+const tribes = root ? byParent(root.name || '').filter((t) => t.rank === 'tribe') : [];
+
+// Render a nested <ul> tree for the browser section.
+function renderNode(taxon: Taxon, depth: number): string {
+  const kids = byParent(taxon.name || '');
+  const open = depth < 2;
+  const desc = taxon.descriptionVi || taxon.childrenSummary || rankLabel[taxon.rank || ''] || '';
+  const caret = kids.length ? (open ? '▾' : '▸') : '•';
+  const childHtml = kids.length
+    ? `<div class="tree-children" ${open ? '' : 'hidden'}>${kids
+        .map((k) => renderNode(k, depth + 1))
+        .join('')}</div>`
+    : '';
+  return `<div class="tree-node-wrap">
+    <button class="tree-node" type="button" ${kids.length ? 'data-toggle' : 'disabled'}>
+      ${caret} <b>${taxon.name}</b>
+      <span class="tiny muted tree-muted">— ${desc}</span>
+    </button>
+    ${childHtml}
+  </div>`;
+}
+---
+
+{
+  root && (
+    <>
+      <div class="taxonomy-box">
+        <div class="tax-node tax-root">
+          {root.name}
+          <span style="font-size:11px;font-weight:600;opacity:.8">phân họ</span>
+        </div>
+        <div class="tax-branch-wrap">
+          {tribes.map((t) => (
+            <div class="tax-branch">
+              <div class="tax-line" />
+              <div class="tax-node">{t.name}</div>
+              <div class="tax-sub">{t.descriptionVi}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <b>▾ Tree browser</b>
+        <div class="tree-browser" style="margin-top:10px">
+          <Fragment set:html={renderNode(root, 0)} />
+        </div>
+      </div>
+
+      <p class="tiny muted" style="margin-top:10px">
+        Mở trang chi tiết chi:
+        {taxa
+          .filter((t) => t.rank === 'genus')
+          .map((t) => (
+            <a href={`/taxonomy#${t.name}`} style="margin-right:8px;margin-left:4px">
+              {t.name}
+            </a>
+          ))}
+      </p>
+    </>
+  )
+}
+
+<script>
+  // toggle tree branches
+  document.querySelectorAll<HTMLButtonElement>('#taxonomy-tree-browser [data-toggle], .tree-browser [data-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const wrap = btn.parentElement as HTMLElement | null;
+      const kids = wrap?.querySelector(':scope > .tree-children') as HTMLElement | null;
+      if (!kids) return;
+      const willOpen = kids.hidden;
+      kids.hidden = !willOpen;
+      btn.innerHTML = btn.innerHTML.replace(willOpen ? '▸' : '▾', willOpen ? '▾' : '▸');
+    });
+  });
+</script>
