@@ -1,0 +1,159 @@
+# Bambupedia
+
+**Self-hosted TinaCMS on Astro** — the site and its CMS backend both run from this box.
+
+Astro edition of the bamboo-encyclopedia: same content model and design system,
+ported to the [tina-astro-starter](https://github.com/tinacms/tina-astro-starter)
+layout (`tina/config.ts` + `tina/__generated__` client + `@tinacms/astro` integration).
+
+- Site: `https://bambupedia.phamthanh.me` (proxied to port **34300**)
+- Admin: `https://bambupedia.phamthanh.me/admin/index.html`
+- Content API: `/api/tina/gql` (same-origin, auth-gated — mounted by `server.mjs`, not an Astro route)
+- Login: username/password (Auth.js) — accounts live in `content/users/index.json`
+  (default `admin` / `bamboo-admin-2026` — **change before exposing publicly**)
+- Secrets in `.env` (gitignored): `NEXTAUTH_SECRET`, `SITE_URL`, `TINA_PUBLIC_IS_LOCAL`
+
+## Quick start
+
+```bash
+npm install        # Node ≥ 22
+npm run dev        # Tina dev server (4003) + datalayer (9003) + astro dev (34300)
+```
+
+- Site: http://localhost:34300
+- Tina admin: http://localhost:34300/admin/index.html
+- Tina dev GraphQL proxy: port 4003 (proxied through astro in dev)
+- Datalayer: port 9003 (levelDB index — do not point the site/tunnel at this)
+
+Local dev mode (`TINA_PUBLIC_IS_LOCAL=true`, already the dev default) skips auth entirely.
+
+## Editing flow
+
+Saves through the admin write to `content/` via the FilesystemBridge and update
+the levelDB index. Public pages are **prerendered static HTML** (`output: 'static'`),
+so a rebuild (`npm run build`) is needed for edits to appear on the live site.
+Inside the admin preview iframe, pages re-fetch through the on-demand
+`/tina-island/[name]` route (`prerender = false`) so the editor overlay works live.
+
+The data layer requires the index built by `tinacms build` — always run
+`npm run build` after cloning or changing the schema.
+
+## Production
+
+```bash
+npm run build   # tinacms build (index + admin assets) → astro build → bundle dist/server/tina-backend.mjs
+npm start       # server.mjs: serves dist/ + /api/tina/* on PORT (default 34300)
+npm run prod    # build + start
+```
+
+`server.mjs` is a plain Node http server: it routes `/api/tina/*` to the
+TinaNodeBackend (bundled to `dist/server/tina-backend.mjs` because it needs Node
+req/res and the generated database client) and everything else to the
+`@astrojs/node` standalone entry. Everything is served from **one origin on one
+port** — exactly what a reverse proxy or tunnel wants.
+
+### Cloudflare tunnel
+
+Point the tunnel at the site port, not at Tina's internal ports:
+
+```bash
+cloudflared tunnel --url http://localhost:34300
+```
+
+- ✅ `34300` — site + `/admin` + `/api/tina` (dev and prod)
+- ❌ `4003` — Tina dev GraphQL server (internal)
+- ❌ `9003` — datalayer (internal)
+
+For prod auth set `NEXTAUTH_SECRET` and `SITE_URL` to your public URL in `.env`.
+
+## Species data crawler
+
+`scripts/crawl-species.mjs` crawls public biodiversity APIs for the species in
+`content/species/*.mdx` (OneZoom-first chain) and writes the results to `.data/`:
+
+1. **Open Tree of Life TNRS** — scientific name → OTT id (+ GBIF `species/match` backbone fallback for unresolvable names)
+2. **OneZoom** `otts2identifiers` — OTT id → cross-DB ids (GBIF, Wikidata, EoL, NCBI, IPNI, WoRMS, IUCN…)
+3. **OneZoom** `otts2vns` — vernacular names per language
+4. **OneZoom** `node_images` — CC/PD representative images with licence + rights
+5. **OneZoom** `popularity/list` — phylogenetically-informed popularity score + global species rank (of ~2.23M species)
+6. **GBIF** — full taxonomy + vernacular names
+7. **Wikidata** — labels, sitelinks, P18 image, id claims, and biology facts (parent taxon P171, rank P105, IUCN threat status P141, endemism P183, range map P181) with claim QIDs batch-resolved to labels via `wbgetentities`
+8. **Wikipedia REST** — per-language summaries (titles from Wikidata sitelinks)
+9. **EoL** — search + page details · **IUCN** — redlist link
+10. **Wikispecies** — wikitext excerpt for the scientific name
+11. **Open Tree phylogeny** — `induced_subtree` Newick connecting all crawled species + per-species `node_info` → `.data/phylogeny.json`
+
+Output: `.data/index.json`, `.data/species/<slug>.json`, `.data/phylogeny.json`,
+`.data/raw/` (response cache — re-runs skip the network unless `--force`).
+
+Note: World Flora Online has no reachable public REST API and Kew POWO is
+Cloudflare-gated, so neither is crawled; their data is effectively covered via
+GBIF + IPNI ids (which OneZoom already cross-references). OneZoom's `API/getOTT`
+is documented but not deployed on the live server — the GBIF `species/match`
+endpoint covers the same id-fallback need. Wikimedia endpoints rate-limit
+aggressively (429); the response cache + retries handle this — just re-run.
+Source list per the team notes in `../public_api.md`.
+
+```bash
+npm run crawl                                  # all species from content/species/*.mdx
+npm run crawl -- --names "Bambusa vulgaris"    # specific species
+npm run crawl -- --langs en,vi,fr,zh           # extra languages
+npm run crawl -- --force                       # bypass cache
+npm run crawl -- --out /tmp/x --delay 500      # custom output dir / rate limit
+```
+
+Zero npm dependencies; requires Node ≥ 18. The OneZoom public key (0) allows
+5 taxa/request — pass a real key via `--onezoom-key` for bigger batches.
+The crawler is a data-prep tool: its output (`.data/`, gitignored) is not yet
+consumed by the site — pages read content through the Tina datalayer.
+
+## Stack
+
+- Astro 6 (`output: 'static'` + `@astrojs/node` standalone adapter)
+- TinaCMS 3.x self-hosted: `@tinacms/datalayer` (levelDB + FilesystemBridge),
+  `tinacms-authjs` (Auth.js username/password), `@tinacms/astro` integration
+- Plain CSS design system ported from the approved wireframe
+  (`../bamboo-template-reference.html`) — bamboo greens, cream paper,
+  soft shadows, pill chips and bamboo-pattern photo placeholders
+
+## Content model
+
+| Collection | Path | Description |
+|---|---|---|
+| `species` | `content/species/*.mdx` | Species profile: morphology, ecology, uses, distribution |
+| `taxa` | `content/taxa/*.json` | Taxonomy tree nodes (subfamily → tribe → sub-tribe → genus) |
+| `galleryItem` | `content/gallery/*.json` | Photo library records with metadata |
+| `communityNote` | `content/community/*.json` | Community contribution cards |
+| `economySector` | `content/economy/*.json` | Bamboo industry sector cards |
+| `global` | `content/global/index.json` | Site title, tagline, hero, stats, nav |
+| `TinaUserCollection` | `content/users/index.json` | CMS login accounts (self-hosted auth) |
+
+## Pages
+
+- `/` — hero, topic cards, featured species, map + stats, explorer teaser
+- `/species` — database list
+- `/species/[slug]` — species profile with tabs, quick facts, map, ID gallery
+- `/taxonomy` — scientific tree browser
+- `/explorer` — filterable species discovery tool
+- `/map` — geographic distribution view
+- `/gallery` — visual database
+- `/community` — contributions
+- `/economy` — bamboo industry sectors
+
+## Project layout
+
+```
+server.mjs                  # prod server: /api/tina/* → Tina backend, rest → Astro
+server/tina-backend.mjs     # TinaNodeBackend + AuthJS provider (bundled by build)
+scripts/
+  build-tina-backend.mjs    # esbuild bundle → dist/server/tina-backend.mjs
+  crawl-species.mjs         # biodiversity API crawler → .data/
+  screenshot.mjs            # page screenshots
+tina/
+  config.ts                 # schema + self-hosted config (admin → /api/tina/gql)
+  database.ts               # createLocalDatabase() — levelDB + FilesystemBridge
+  __generated__/            # generated client (gitignored — built by tinacms)
+src/lib/data.ts             # per-collection loaders via the database client
+src/pages/tina-island/      # on-demand island refetch route (live editing)
+content/                    # all editable content
+```
