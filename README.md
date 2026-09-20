@@ -140,6 +140,21 @@ consumed by the site — pages read content through the Tina datalayer.
 - `/community` — contributions
 - `/economy` — bamboo industry sectors
 
+## Troubleshooting
+
+**`tinacms build`/`dev` hangs forever at "Indexing local files" (~0% CPU)**
+
+Two causes, both addressed in this repo:
+1. The datalayer port must match the one hardcoded in `tina/database.ts`
+   (`createLocalDatabase()` defaults to 9000). A `--datalayer-port` flag pointing
+   elsewhere makes the index client talk to a port nobody listens on and every
+   operation queues silently. Keep the scripts on the default.
+2. Upstream race: the CLI client connects before the datalayer server's
+   `listen()` completes; a lost race (ECONNREFUSED) is swallowed with no retry
+   (tinacms/tinacms#7294 — Node ≥25 loses it almost every run). Fixed by
+   `scripts/patch-tina-datalayer.mjs`, which runs on `postinstall` and patches
+   every installed `@tinacms/graphql` copy to retry the connection.
+
 ## Project layout
 
 ```

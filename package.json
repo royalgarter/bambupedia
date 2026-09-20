@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tinacms dev --noTelemetry -p 4003 --datalayer-port 9003 -c \"astro dev --port 34300\"",
-    "build": "tinacms build --local --skip-cloud-checks --datalayer-port 9003 -c \"astro build\" && node scripts/build-tina-backend.mjs",
+    "postinstall": "node scripts/patch-tina-datalayer.mjs",
+    "dev": "tinacms dev --noTelemetry -p 4003 -c \"astro dev --port 34300\"",
+    "build": "tinacms build --local --skip-cloud-checks -c \"astro build\" && node scripts/build-tina-backend.mjs",
     "start": "node server.mjs",
     "prod": "npm run build && npm start",
     "preview": "astro preview",
