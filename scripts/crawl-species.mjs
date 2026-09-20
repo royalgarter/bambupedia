@@ -59,6 +59,9 @@ const OZ_BATCH = OZ_KEY === '0' ? 5 : 100;
 
 const UA = 'bamboo-encyclopedia-crawler/1.0 (TinaCMS theme; contact: local dev)';
 
+// Recorded in .data/index.json — must be declared before main() uses it.
+const SOURCE_LIST = ['opentree-tnrs', 'onezoom-otts2identifiers', 'onezoom-otts2vns', 'onezoom-node_images', 'onezoom-popularity', 'gbif', 'gbif-match-fallback', 'wikidata', 'wikipedia', 'eol', 'iucn-url', 'wikispecies', 'opentree-phylogeny'];
+
 // ---------------------------------------------------------------------------
 // Content sources
 // ---------------------------------------------------------------------------
@@ -690,8 +693,6 @@ async function main() {
 
   console.log(`\n✅ done — ${done} species crawled, ${requestCount} HTTP requests → ${OUT_DIR}`);
 }
-
-const SOURCE_LIST = ['opentree-tnrs', 'onezoom-otts2identifiers', 'onezoom-otts2vns', 'onezoom-node_images', 'onezoom-popularity', 'gbif', 'gbif-match-fallback', 'wikidata', 'wikipedia', 'eol', 'iucn-url', 'wikispecies', 'opentree-phylogeny'];
 
 main().catch((e) => {
   console.error('\n✗ fatal:', e);
