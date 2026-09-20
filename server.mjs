@@ -15,10 +15,6 @@ import { tinaBackend } from './dist/server/tina-backend.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// @astrojs/node standalone entry — default export handles Node req/res.
-const astroEntry = await import(path.join(__dirname, 'dist', 'server', 'entry.mjs'));
-const astroHandler = astroEntry.handler ?? astroEntry.default;
-
 const PORT = Number(process.env.PORT || 34300);
 const HOST = process.env.HOST || '0.0.0.0';
 
@@ -30,11 +26,17 @@ if (process.env.TINA_PUBLIC_IS_LOCAL !== 'true' && !process.env.NEXTAUTH_SECRET)
 }
 
 // The @astrojs/node standalone entry auto-starts its own HTTP listener on
-// import (default 4321, or $PORT/$HOST when set). Redirect it to an ephemeral
-// loopback port so ONLY the custom server below — which mounts /api/tina —
-// binds the real PORT, instead of conflicting with itself.
+// import (default 4321, or $PORT/$HOST when set). It reads the env AT IMPORT
+// TIME, so this override must run BEFORE the import below — otherwise a PORT
+// set in .env makes Astro bind the same port as the custom server (EADDRINUSE).
+// Redirect it to an ephemeral loopback port so ONLY the server below — which
+// mounts /api/tina — binds the real PORT.
 process.env.PORT = '0';
 process.env.HOST = '127.0.0.1';
+
+// @astrojs/node standalone entry — default export handles Node req/res.
+const astroEntry = await import(path.join(__dirname, 'dist', 'server', 'entry.mjs'));
+const astroHandler = astroEntry.handler ?? astroEntry.default;
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -54,11 +56,45 @@ function readBody(req) {
   });
 }
 
+function parseCookies(header) {
+  const out = {};
+  if (!header) return out;
+  for (const part of header.split(';')) {
+    const i = part.indexOf('=');
+    if (i === -1) continue;
+    out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+
+// tinacms-authjs's NextAuth handler is written for the Next.js "pages" API
+// shape (res.status/json/send, req.cookies) rather than raw Node req/res —
+// shim the pieces it needs.
+function addNextApiShim(req, res) {
+  req.cookies = parseCookies(req.headers.cookie);
+  res.status = function (code) {
+    this.statusCode = code;
+    return this;
+  };
+  res.send = function (body) {
+    if (body === undefined) return this.end();
+    if (typeof body === 'string' || Buffer.isBuffer(body)) return this.end(body);
+    return this.json(body);
+  };
+  res.json = function (body) {
+    if (!this.getHeader('Content-Type')) this.setHeader('Content-Type', 'application/json');
+    this.end(JSON.stringify(body));
+    return this;
+  };
+}
+
 const server = createServer(async (req, res) => {
   const url = req.url || '';
   try {
     if (url.startsWith('/api/tina/')) {
       req.body = await readBody(req);
+      req.query = Object.fromEntries(new URL(url, `http://${req.headers.host || HOST}`).searchParams);
+      addNextApiShim(req, res);
       return await tinaBackend(req, res);
     }
     return await astroHandler(req, res);

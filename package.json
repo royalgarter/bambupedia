@@ -8,7 +8,7 @@
     "dev": "tinacms dev --noTelemetry -p 4003 -c \"astro dev --port 34300\"",
     "build": "tinacms build --local --skip-cloud-checks -c \"astro build\" && node scripts/build-tina-backend.mjs",
     "prestart": "node scripts/ensure-env.mjs",
-    "start": "node --env-file=.env server.mjs",
+    "start": "node scripts/start-prod.mjs",
     "prod": "npm run build && npm start",
     "preview": "astro preview",
     "astro": "astro",
