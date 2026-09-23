@@ -1,0 +1,174 @@
+---
+// Research page — static port of the ZIP template's Research.tsx with
+// content adapted to Bambupedia (no CMS collection yet).
+import PageShell from '../layouts/PageShell.astro';
+import { Microscope, FileText, Calendar, User, Tag, Download, ExternalLink, Share2 } from '@lucide/astro';
+
+const papers = [
+  {
+    id: 'res-1',
+    title: 'Phân tích độ bền kéo của vật liệu composite tre ép lớp',
+    abstract:
+      'Nghiên cứu đánh giá đặc tính cơ học của vật liệu composite tre nhiều lớp trong các điều kiện độ ẩm khác nhau, làm cơ sở cho ứng dụng kết cấu.',
+    authors: 'TS. Sarah Weaver, Mark Thompson',
+    date: '2026-09-10',
+    journal: 'Journal of Sustainable Materials',
+    tags: ['Vật liệu composite', 'Kỹ thuật kết cấu'],
+  },
+  {
+    id: 'res-2',
+    title: 'Tiềm năng hấp thụ carbon của chi Gigantochloa',
+    abstract:
+      'Nghiên cứu dọc toàn diện về khả năng lưu trữ carbon của các loài tre bụi đường kính lớn ở vùng khí hậu nhiệt đới.',
+    authors: 'GS. Li Wei, TS. Sarah Weaver',
+    date: '2026-05-18',
+    journal: 'Global Ecology and Conservation',
+    tags: ['Chu trình carbon', 'Biến đổi khí hậu', 'Sinh thái'],
+  },
+  {
+    id: 'res-3',
+    title: 'Phân loại phân tử tông Bambuseae tại Đông Nam Á',
+    abstract:
+      'Xây dựng cây phát sinh chủng loại học cập nhật cho tông Bambuseae dựa trên giải trình tự gen lõi plastid, bổ sung 42 loài mới được ghi nhận.',
+    authors: 'TS. Nguyễn Văn Hải, GS. Li Wei',
+    date: '2026-02-27',
+    journal: 'Botanical Studies Asia',
+    tags: ['Phân loại học', 'Di truyền học'],
+  },
+];
+
+const sorted = [...papers].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+const fmt = (d: string) =>
+  new Date(d).toLocaleDateString('vi-VN', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<PageShell activePath="/research">
+  <main class="bg-stone-50 pt-24 pb-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
+        <div class="max-w-3xl">
+          <div class="mb-6 inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-1 text-sm font-bold text-blue-700">
+            <Microscope size={16} />
+            Nghiên cứu và lưu trữ học thuật
+          </div>
+          <h1 class="mb-6 text-5xl font-black text-stone-900">
+            Tiến phía trước <span class="text-blue-600">khoa học tre</span>
+          </h1>
+          <p class="text-xl leading-relaxed text-stone-600">
+            Khám phá những đột phá mới nhất từ mạng lưới nghiên cứu toàn cầu — từ giải trình tự bộ gen đến phân tích kết cấu cơ học,
+            chúng tôi không ngừng mở rộng ranh giới của khoa học thực vật.
+          </p>
+        </div>
+        <div class="flex gap-4">
+          <a
+            href="/community"
+            class="flex items-center gap-2 rounded-xl bg-stone-900 px-6 py-3 font-bold text-white transition-all hover:bg-stone-800"
+          >
+            <FileText size={18} /> Gửi bài nghiên cứu
+          </a>
+          <a href="/taxonomy" class="rounded-xl border border-stone-200 bg-white px-6 py-3 font-bold text-stone-600 transition-all hover:bg-stone-50">
+            Hệ thống phân loại
+          </a>
+        </div>
+      </div>
+
+      <!-- Featured banner -->
+      <div class="relative mb-20 h-[400px] overflow-hidden rounded-[3rem] border-8 border-white shadow-2xl">
+        <img
+          src="/images/bamboo_research_lab_1790067038548.jpg"
+          alt="Phòng nghiên cứu tre"
+          class="h-full w-full object-cover"
+        />
+        <div class="absolute inset-0 flex items-end bg-gradient-to-t from-stone-900/80 via-transparent to-transparent p-12">
+          <div class="max-w-xl text-white">
+            <span class="mb-2 block text-xs font-black tracking-widest text-blue-400 uppercase">Phòng nghiên cứu tiêu biểu</span>
+            <h2 class="mb-4 text-3xl font-black">Dự án bộ gen tre toàn cầu</h2>
+            <p class="text-stone-300">
+              Nhóm nghiên cứu vừa hoàn tất giải trình tự toàn bộ bộ gen của 12 loài công nghiệp quan trọng.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Publications -->
+      <div class="space-y-8">
+        <h2 class="mb-8 flex items-center gap-3 text-2xl font-black text-stone-900">
+          Công bố mới nhất
+          <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold tracking-widest text-stone-400 uppercase">
+            {sorted.length} bài
+          </span>
+        </h2>
+
+        <div class="grid gap-6">
+          {
+            sorted.map((paper) => (
+              <div class="group rounded-3xl border border-stone-200 bg-white p-8 transition-all hover:border-blue-300 hover:shadow-xl">
+                <div class="flex flex-col gap-10 lg:flex-row">
+                  <div class="flex-1">
+                    <div class="mb-4 flex flex-wrap items-center gap-4">
+                      <span class="rounded-lg bg-blue-50 px-3 py-1 text-[10px] font-black tracking-widest text-blue-700 uppercase">
+                        {paper.journal}
+                      </span>
+                      <div class="flex items-center gap-2 text-xs font-bold text-stone-400">
+                        <Calendar size={14} />
+                        {fmt(paper.date)}
+                      </div>
+                    </div>
+
+                    <h3 class="mb-4 text-2xl font-black text-stone-900 transition-colors group-hover:text-blue-600">{paper.title}</h3>
+
+                    <p class="mb-6 line-clamp-2 text-sm leading-relaxed text-stone-500 italic">“{paper.abstract}”</p>
+
+                    <div class="flex flex-wrap items-center gap-6">
+                      <div class="flex items-center gap-2">
+                        <User size={16} class="text-stone-400" />
+                        <span class="text-xs font-bold text-stone-700">{paper.authors}</span>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <Tag size={16} class="text-stone-400" />
+                        <div class="flex gap-2">
+                          {paper.tags.map((tag) => (
+                            <span class="rounded-md bg-stone-50 px-2 py-0.5 text-[10px] font-medium text-stone-500">#{tag}</span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex shrink-0 justify-center gap-3 lg:flex-col">
+                    <button class="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:bg-blue-500">
+                      <Download size={18} /> PDF
+                    </button>
+                    <button class="flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-6 py-3 font-bold text-stone-600 transition-all hover:bg-stone-50">
+                      <ExternalLink size={18} /> DOI
+                    </button>
+                    <button class="flex items-center justify-center rounded-xl border border-stone-200 bg-white p-3 text-stone-400 transition-all hover:text-stone-900">
+                      <Share2 size={18} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Research network -->
+      <div class="mt-24 rounded-[3rem] bg-stone-900 p-12 text-center">
+        <h2 class="mb-6 text-3xl font-black text-white">Mạng lưới nghiên cứu</h2>
+        <p class="mx-auto mb-10 max-w-2xl leading-relaxed text-stone-400">
+          Chúng tôi hợp tác với hơn 50 trường đại học và viện nghiên cứu thực vật trên toàn thế giới để chuẩn hóa dữ liệu và hệ thống
+          phân loại tre.
+        </p>
+        <div class="flex flex-wrap justify-center gap-12 opacity-50 grayscale transition-all duration-700 hover:grayscale-0">
+          {
+            ['Viện Thực vật học Á châu', 'Lab Vật liệu bền vững', 'ĐH Nông lâm TP.HCM', 'Trung tâm Sin thái toàn cầu'].map((name) => (
+              <span class="text-sm font-black tracking-widest text-white uppercase">{name}</span>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </main>
+</PageShell>

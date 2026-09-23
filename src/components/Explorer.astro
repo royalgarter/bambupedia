@@ -1,11 +1,13 @@
 ---
-// Client-side interactive species explorer, ported from Explorer.tsx
-// as a vanilla-JS Astro island (no framework needed).
+// Client-side interactive species explorer, redesigned after the ZIP
+// template's Explorer.tsx (vanilla-JS Astro island, no framework needed).
 interface Species {
   name?: string | null;
   latin?: string | null;
   commonNameVi?: string | null;
   height?: string | null;
+  diameter?: string | null;
+  tribe?: string | null;
   photoTone?: string | null;
   size?: string[] | null;
   growthHabit?: string[] | null;
@@ -60,42 +62,86 @@ const enriched = species.map((s) => ({
 }));
 ---
 
-<div class="explorer" id="explorer-root"
+<div class="explorer-grid" id="explorer-root"
   data-species={JSON.stringify(enriched)}
   data-initial-selected={JSON.stringify(initialSelected)}
   data-initial-query={initialQuery}
 >
-  <aside class="filters">
-    {FILTER_GROUPS.map((g) => (
-      <div class="filter-group" data-group={g.key}>
-        <h4>{g.title}</h4>
-        <div class="options">
-          {g.options.map((opt) => (
-            <button type="button" class="opt" data-value={opt}>{opt}</button>
-          ))}
+  <!-- Sidebar filters -->
+  <aside class="space-y-6">
+    <div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+      <div class="mb-6 flex items-center gap-2 text-xs font-bold tracking-widest text-stone-900 uppercase">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="12" y2="12"/><line x1="21" x2="12" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+        Bộ lọc tìm kiếm
+      </div>
+
+      <div class="space-y-8">
+        {
+          FILTER_GROUPS.map((g) => (
+            <div class="filter-group" data-group={g.key}>
+              <label class="mb-3 block text-sm font-bold text-stone-700">{g.title}</label>
+              <div class="flex flex-wrap gap-2">
+                {g.options.map((opt) => (
+                  <button type="button" class="opt rounded-lg border border-stone-100 bg-stone-50 px-3 py-1.5 text-xs font-bold text-stone-600 transition-all hover:border-emerald-200 hover:text-emerald-700" data-value={opt}>
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+
+        <div class="filter-group" data-region>
+          <label class="mb-3 block text-sm font-bold text-stone-700">Khu vực</label>
+          <select id="region-select" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <option value="">Chọn khu vực...</option>
+            {REGIONS.map((r) => <option value={r}>{r}</option>)}
+          </select>
         </div>
       </div>
-    ))}
-    <div class="filter-group">
-      <h4>Khu vực</h4>
-      <select id="region-select" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fff">
-        <option value="">Chọn khu vực...</option>
-        {REGIONS.map((r) => <option value={r}>{r}</option>)}
-      </select>
+
+      <button type="button" id="reset-filters" class="mt-10 w-full rounded-xl bg-stone-900 py-4 font-bold text-white transition-colors hover:bg-stone-800">
+        Đặt lại bộ lọc
+      </button>
     </div>
-    <button type="button" class="btn primary" id="reset-filters">⌕ Đặt lại bộ lọc</button>
+
+    <div class="rounded-3xl border border-emerald-100 bg-emerald-50 p-6">
+      <h4 class="mb-2 text-sm font-bold text-emerald-900">Cần chuyên gia hỗ trợ?</h4>
+      <p class="mb-4 text-xs leading-relaxed text-emerald-700">
+        Cộng đồng nhà thực vật học của chúng tôi có thể giúp bạn nhận diện các loài chưa biết.
+      </p>
+      <a href="/community" class="text-xs font-black tracking-widest text-emerald-900 uppercase underline">
+        Liên hệ chuyên gia
+      </a>
+    </div>
   </aside>
 
-  <div>
-    <div class="result-top"><b id="result-count">Kết quả tìm kiếm (…)</b></div>
-    <div class="result-grid" id="result-grid"></div>
-    <div class="section" id="no-results" style="margin-top:16px;display:none">
-      <div class="section-body">
-        <div class="note">
-          <b>Không tìm thấy loại phù hợp?</b><br />
-          Hãy gửi ảnh hoặc observation để cộng đồng hỗ trợ nhận diện.
-        </div>
+  <!-- Results area -->
+  <div class="space-y-8">
+    <div class="relative">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-1/2 left-4 -translate-y-1/2 text-stone-400"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        id="quick-search"
+        type="text"
+        value={initialQuery}
+        placeholder="Tìm nhanh theo tên thường gọi hoặc tên khoa học..."
+        class="h-16 w-full rounded-2xl border border-stone-200 bg-white pr-6 pl-12 text-stone-900 shadow-sm transition-all placeholder-stone-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+      />
+    </div>
+
+    <div class="flex items-center justify-between text-sm">
+      <p id="result-count" class="font-medium text-stone-500">Đang hiển thị <span class="font-bold text-stone-900">…</span> kết quả</p>
+    </div>
+
+    <div id="result-grid" class="grid grid-cols-1 gap-8 md:grid-cols-2"></div>
+
+    <div id="no-results" class="col-span-full rounded-3xl border border-dashed border-stone-200 bg-white py-20 text-center" style="display:none">
+      <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-stone-100">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-stone-300"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       </div>
+      <h3 class="mb-2 text-xl font-bold text-stone-900">Không có loài nào phù hợp</h3>
+      <p class="text-stone-500">Hãy thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm.</p>
+      <button id="clear-all" class="mt-6 font-bold text-emerald-600 hover:underline">Xóa tất cả bộ lọc</button>
     </div>
   </div>
 </div>
@@ -103,3 +149,21 @@ const enriched = species.map((s) => ({
 <script>
   import './explorer-client';
 </script>
+
+<style>
+  .explorer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+  @media (min-width: 1024px) {
+    .explorer-grid {
+      grid-template-columns: 3fr 9fr;
+    }
+  }
+  .opt.selected {
+    background: var(--color-emerald-600);
+    border-color: var(--color-emerald-600);
+    color: #fff;
+  }
+</style>

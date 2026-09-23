@@ -1,6 +1,8 @@
 ---
-// Species card, ported 1:1.
-import Photo from './Photo.astro';
+// Species card in the new template design (ported from SpeciesCard.tsx).
+// Falls back to the bamboo-pattern placeholder when a species has no photo.
+import { ArrowUpRight, Maximize2, Ruler } from '@lucide/astro';
+import { cn } from '../lib/utils';
 
 interface Props {
   species: {
@@ -8,19 +10,75 @@ interface Props {
     latin?: string | null;
     commonNameVi?: string | null;
     height?: string | null;
+    diameter?: string | null;
+    tribe?: string | null;
     photoTone?: string | null;
+    photo?: string | null;
+    useCards?: { title?: string | null }[] | null;
     _sys?: { filename?: string | null } | null;
   };
 }
 const { species } = Astro.props;
 const href = `/species/${species._sys?.filename || ''}`;
+const uses = (species.useCards || []).map((u) => u?.title || '').filter(Boolean);
+const tone = species.photoTone === 'dark' ? 'dark' : species.photoTone === 'yellow' ? 'yellow' : '';
 ---
 
-<a href={href} class="species-card" style="display:block">
-  <Photo tone={species.photoTone || 'green'} glyph="🎋" />
-  <h4>{species.name}</h4>
-  <div class="latin">{species.latin}</div>
-  <div class="tiny muted" style="margin-top:5px">
-    {species.commonNameVi || ''}{species.height ? ` · ${species.height}` : ''}
+<div class="group overflow-hidden rounded-2xl border border-stone-200 bg-white transition-all duration-300 hover:border-emerald-200 hover:shadow-xl hover:shadow-emerald-900/5">
+  <a href={href} class="relative block aspect-[4/3] overflow-hidden">
+    {
+      species.photo ? (
+        <img
+          src={species.photo}
+          alt={species.name || ''}
+          class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+          loading="lazy"
+        />
+      ) : (
+        <div class={cn('photo h-full w-full', tone)} aria-hidden="true">
+          🎋
+        </div>
+      )
+    }
+    <div class="absolute inset-0 flex items-end bg-gradient-to-t from-stone-900/60 to-transparent p-6 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+      <span class="flex items-center gap-2 font-medium text-white">
+        Xem chi tiết <ArrowUpRight size={18} />
+      </span>
+    </div>
+  </a>
+
+  <div class="p-5">
+    <div class="mb-4 flex flex-col">
+      <h3 class="mb-0 line-clamp-1 text-xl font-bold text-stone-900">{species.name}</h3>
+      <p class="m-0 font-serif text-sm italic text-stone-500">{species.latin}</p>
+    </div>
+
+    <div class="mb-4 grid grid-cols-2 gap-3">
+      <div class="flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600">
+        <ArrowUpRight size={14} class="text-emerald-600" />
+        <span>{species.height || '—'}</span>
+      </div>
+      <div class="flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600">
+        <Maximize2 size={14} class="text-emerald-600" />
+        <span>{species.diameter || '—'}</span>
+      </div>
+      <div class="col-span-2 flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600">
+        <Ruler size={14} class="text-emerald-600" />
+        <span>{species.tribe || '—'}</span>
+      </div>
+    </div>
+
+    {
+      uses.length > 0 && (
+        <div class="flex flex-wrap gap-2">
+          {uses.slice(0, 2).map((use) => (
+            <span class="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">{use}</span>
+          ))}
+          {uses.length > 2 && (
+            <span class="rounded-md bg-stone-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-stone-500">+{uses.length - 2} more</span>
+          )}
+        </div>
+      )
+    }
   </div>
-</a>
+</div>

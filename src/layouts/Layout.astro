@@ -1,8 +1,11 @@
 ---
-// Global shell: topbar + sidebar + main, ported 1:1 from the bamboo
-// template / bamboo-encyclopedia Layout component.
-import '../styles/bamboo.css';
+// Global shell ported from the new template: fixed blurred navbar on top,
+// content column, dark stone footer. Keeps Tina live-editing bindings for
+// the global brand + nav collection.
+import '../styles/global.css';
 import { tinaField } from '@tinacms/astro/tina-field';
+import { Leaf, Search, Globe, Library, Users, Info, Factory, Microscope, Menu, X, Share2, MessageSquare, Mail, MapPin } from '@lucide/astro';
+import { cn } from '../lib/utils';
 
 export interface CmsGlobal {
   siteTitle?: string | null;
@@ -18,38 +21,199 @@ interface Props {
 
 const { global, activePath = '/' } = Astro.props;
 const nav = global.nav ?? [];
+
+const iconMap: Record<string, any> = {
+  leaf: Leaf,
+  search: Search,
+  globe: Globe,
+  library: Library,
+  users: Users,
+  info: Info,
+  factory: Factory,
+  microscope: Microscope,
+};
+
 const isActive = (href?: string | null) =>
   href === '/' ? activePath === '/' : activePath === href || activePath.startsWith((href || '') + '/');
 ---
 
-<div class="app">
-  <header class="topbar">
-    <a href="/" class="brand">
-      <div class="brand-mark" data-tina-field={tinaField(global, 'brandGlyph')}>{global.brandGlyph || '🎋'}</div>
-      <div data-tina-field={tinaField(global, 'siteTitle')}>
-        {global.siteTitle}
-        {global.siteSubtitle && <><br /><span class="brand-sub">{global.siteSubtitle}</span></>}
-      </div>
-    </a>
-    <form class="top-search" action="/explorer">
-      🔎 <input name="q" placeholder="Tìm tên tre, tên khoa học, địa điểm..." />
-    </form>
-    <div class="top-actions">
-      <a href="/community" class="btn">Cộng đồng</a>
-      <a href="/" class="btn primary">Trang chủ</a>
-    </div>
-  </header>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{global.siteTitle ?? 'Bambupedia'}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen bg-white font-sans text-stone-900 selection:bg-emerald-100 selection:text-emerald-900">
+    <nav class="fixed top-0 left-0 right-0 z-50 border-b border-stone-200 bg-white/80 backdrop-blur-md">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex h-16 items-center justify-between">
+          <a href="/" class="group flex items-center gap-2" data-tina-field={tinaField(global as any, 'siteTitle')}>
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600 text-white transition-transform group-hover:scale-110"
+              data-tina-field={tinaField(global as any, 'brandGlyph')}
+            >
+              {global.brandGlyph || <Leaf size={24} />}
+            </div>
+            <div class="flex flex-col">
+              <span class="text-lg font-bold leading-none text-stone-900">{global.siteTitle}</span>
+              <span
+                class="text-[10px] font-semibold uppercase tracking-widest text-emerald-600"
+                data-tina-field={tinaField(global as any, 'siteSubtitle')}
+              >
+                {global.siteSubtitle}
+              </span>
+            </div>
+          </a>
 
-  <div class="shell">
-    <aside class="sidebar">
-      {nav.map((item) => (
-        <a href={item.href || '/'} class={`navbtn ${isActive(item.href) ? 'active' : ''}`}>
-          <span>{item.icon || ''}</span> {item.label || item.href}
-        </a>
-      ))}
-    </aside>
-    <main>
+          <!-- Desktop Nav -->
+          <div class="hidden items-center gap-1 lg:flex">
+            {
+              nav.map((item) => {
+                const IconComp = iconMap[(item.icon || '').toLowerCase()] ?? null;
+                return (
+                  <a
+                    href={item.href || '/'}
+                    class={cn(
+                      'flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200',
+                      isActive(item.href) ? 'bg-emerald-50 text-emerald-700' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900'
+                    )}
+                  >
+                    {IconComp && <IconComp size={16} />}
+                    {item.label}
+                  </a>
+                );
+              })
+            }
+          </div>
+
+          <button id="mobile-nav-toggle" class="rounded-md p-2 text-stone-600 hover:text-stone-900 focus:outline-none lg:hidden" aria-label="Menu">
+            <Menu size={24} class="icon-open" />
+            <X size={24} class="icon-close hidden" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Nav -->
+      <div id="mobile-nav" class="hidden overflow-hidden border-b border-stone-100 bg-white lg:hidden">
+        <div class="space-y-1 px-4 pt-2 pb-6">
+          {
+            nav.map((item) => {
+              const IconComp = iconMap[(item.icon || '').toLowerCase()] ?? null;
+              return (
+                <a
+                  href={item.href || '/'}
+                  class={cn(
+                    'flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium',
+                    isActive(item.href) ? 'bg-emerald-50 text-emerald-700' : 'text-stone-600 hover:bg-stone-50'
+                  )}
+                >
+                  {IconComp && <IconComp size={20} />}
+                  {item.label}
+                </a>
+              );
+            })
+          }
+        </div>
+      </div>
+    </nav>
+
+    <main class="pt-16">
       <slot />
     </main>
-  </div>
-</div>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 pt-20 pb-10 text-white">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-16 grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4">
+          <div class="col-span-1 lg:col-span-1">
+            <a href="/" class="group mb-6 flex items-center gap-2">
+              <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600 text-white transition-transform group-hover:scale-110">
+                {global.brandGlyph || <Leaf size={24} />}
+              </div>
+              <div class="flex flex-col">
+                <span class="text-lg font-bold leading-none">{global.siteTitle}</span>
+                <span class="text-[10px] font-semibold uppercase tracking-widest text-emerald-400">{global.siteSubtitle}</span>
+              </div>
+            </a>
+            <p class="mb-8 text-sm leading-relaxed text-stone-400">
+              Nền tảng cộng tác dành cho nghiên cứu khoa học, bảo tồn và sử dụng bền vững các loài tre trên toàn cầu.
+            </p>
+            <div class="flex gap-4">
+              {
+                [Share2, Globe, MessageSquare, Mail].map((I) => (
+                  <a
+                    href="#"
+                    class="flex h-10 w-10 items-center justify-center rounded-full border border-stone-800 text-stone-400 transition-all hover:border-emerald-500 hover:text-white"
+                  >
+                    <I size={18} />
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+
+          <div>
+            <h4 class="mb-6 text-sm font-bold uppercase tracking-widest text-stone-200">Dữ liệu</h4>
+            <ul class="space-y-4 text-sm text-stone-400">
+              <li><a href="/explorer" class="transition-colors hover:text-emerald-400">Bamboo Explorer</a></li>
+              <li><a href="/taxonomy" class="transition-colors hover:text-emerald-400">Hệ thống phân loại</a></li>
+              <li><a href="/map" class="transition-colors hover:text-emerald-400">Bản đồ phân bố</a></li>
+              <li><a href="/gallery" class="transition-colors hover:text-emerald-400">Thư viện hình ảnh</a></li>
+              <li><a href="/industry" class="transition-colors hover:text-emerald-400">Ứng dụng & Kinh tế</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="mb-6 text-sm font-bold uppercase tracking-widest text-stone-200">Cộng đồng</h4>
+            <ul class="space-y-4 text-sm text-stone-400">
+              <li><a href="/community" class="transition-colors hover:text-emerald-400">Diễn đàn đóng góp</a></li>
+              <li><a href="/research" class="transition-colors hover:text-emerald-400">Nghiên cứu khoa học</a></li>
+              <li><a href="/admin" class="transition-colors hover:text-emerald-400">Đăng nhập quản trị</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="mb-6 text-sm font-bold uppercase tracking-widest text-stone-200">Liên hệ</h4>
+            <ul class="space-y-4 text-sm text-stone-400">
+              <li class="flex gap-3">
+                <MapPin size={18} class="shrink-0 text-emerald-500" />
+                <span>Trung tâm Nghiên cứu Tre<br />Việt Nam</span>
+              </li>
+              <li class="flex gap-3">
+                <Mail size={18} class="shrink-0 text-emerald-500" />
+                <span>research@bambupedia.org</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center justify-between gap-6 border-t border-stone-800 pt-10 text-xs font-medium text-stone-500 md:flex-row">
+          <p>© 2026 {global.siteTitle ?? 'Bambupedia'} Project. All rights reserved.</p>
+          <div class="flex gap-8">
+            <a href="#" class="transition-colors hover:text-white">Privacy Policy</a>
+            <a href="#" class="transition-colors hover:text-white">Terms of Service</a>
+            <a href="#" class="transition-colors hover:text-white">Cookie Settings</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Mobile nav toggle
+      const toggle = document.getElementById('mobile-nav-toggle');
+      const panel = document.getElementById('mobile-nav');
+      toggle?.addEventListener('click', () => {
+        panel?.classList.toggle('hidden');
+        toggle.querySelector('.icon-open')?.classList.toggle('hidden');
+        toggle.querySelector('.icon-close')?.classList.toggle('hidden');
+      });
+    </script>
+  </body>
+</html>

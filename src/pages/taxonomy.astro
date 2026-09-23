@@ -1,18 +1,180 @@
 ---
-// Taxonomy page — ported from pages/taxonomy.tsx.
-import PageShell from './PageShell.astro';
-import TaxonomyTree from '../components/TaxonomyTree.astro';
+// Taxonomy page rebuilt after the ZIP template's Taxonomy.tsx.
+// Data comes from the CMS taxa collection (subfamily → tribe → subtribe/genus).
+import PageShell from '../layouts/PageShell.astro';
 import { fetchTaxa } from '../lib/data';
+import { TreeDeciduous, ChevronRight, Info, Database, BookOpen, Share2 } from '@lucide/astro';
 
 const taxa = await fetchTaxa();
+
+const root = taxa.find((t: any) => t.rank === 'subfamily') || null;
+const tribes = taxa
+  .filter((t: any) => t.rank === 'tribe')
+  .sort((a: any, b: any) => (a.name || '').localeCompare(b.name || ''));
+
+const rankLabel: Record<string, string> = {
+  subfamily: 'Phân họ',
+  tribe: 'Tông',
+  subtribe: 'Phân tông',
+  genus: 'Chi',
+};
+
+const tribesWithChildren = tribes.map((t: any) => ({
+  ...t,
+  children: taxa
+    .filter((c: any) => c.parent?.name === t.name)
+    .sort((a: any, b: any) => (a.name || '').localeCompare(b.name || '')),
+}));
+
+const genera = taxa.filter((t: any) => t.rank === 'genus');
 ---
 
 <PageShell activePath="/taxonomy">
-  <div class="page-head">
-    <h2>Phân loại học</h2>
-    <div class="tiny muted">Sơ đồ phân họ Bambusoideae và cây phả hệ tương tác</div>
-  </div>
-  <div style="margin-top:14px">
-    <TaxonomyTree taxa={taxa as any} />
-  </div>
+  <main class="bg-stone-50 pt-24 pb-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-16 max-w-4xl">
+        <span class="mb-4 block text-xs font-bold tracking-[0.2em] text-emerald-600 uppercase">Phân loại khoa học</span>
+        <h1 class="mb-6 text-5xl font-black text-stone-900">Cây phân loại học</h1>
+        <p class="text-xl leading-relaxed text-stone-600">
+          Khám phá cây tiến hóa của phân họ Bambusoideae. Dữ liệu phân loại được đồng bộ với các nghiên cứu thực vật học và di truyền học mới nhất.
+        </p>
+      </div>
+
+      <div class="grid gap-12 lg:grid-cols-12">
+        <!-- Main content -->
+        <div class="space-y-12 lg:col-span-8">
+          {
+            root && (
+              <div class="group relative overflow-hidden rounded-[2.5rem] bg-emerald-900 p-10 text-white shadow-2xl">
+                <div class="absolute top-0 right-0 h-64 w-64 translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-800 opacity-30 blur-3xl transition-transform duration-700 group-hover:scale-125" />
+                <div class="relative z-10">
+                  <div class="mb-6 flex items-center gap-4">
+                    <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 backdrop-blur-md">
+                      <TreeDeciduous size={32} class="text-emerald-400" />
+                    </div>
+                    <div>
+                      <p class="text-xs font-bold tracking-[0.2em] text-emerald-400 uppercase">Phân họ</p>
+                      <h2 class="text-4xl font-black">{root.name}</h2>
+                    </div>
+                  </div>
+                  <p class="max-w-xl text-lg text-emerald-100/80">{root.descriptionVi}</p>
+                </div>
+              </div>
+            )
+          }
+
+          <div class="grid gap-6 md:grid-cols-1">
+            {
+              tribesWithChildren.map((tribe: any) => (
+                <div class="group rounded-3xl border border-stone-200 bg-white p-8 transition-all hover:border-emerald-300 hover:shadow-xl">
+                  <div class="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-center">
+                    <div class="flex items-center gap-4">
+                      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-stone-100 transition-colors group-hover:bg-emerald-100">
+                        <ChevronRight size={24} class="text-stone-400 transition-colors group-hover:text-emerald-600" />
+                      </div>
+                      <div>
+                        <p class="text-[10px] font-bold tracking-widest text-stone-400 uppercase">{rankLabel[tribe.rank || ''] || tribe.rank}</p>
+                        <h3 class="text-2xl font-black text-stone-900">{tribe.name}</h3>
+                      </div>
+                    </div>
+                    <div class="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700">
+                      {tribe.childrenSummary || `${tribe.children.length} phân nhóm`}
+                    </div>
+                  </div>
+
+                  <p class="mb-8 leading-relaxed text-stone-600">{tribe.descriptionVi}</p>
+
+                  {tribe.children.length > 0 && (
+                    <div class="flex flex-wrap gap-2">
+                      {tribe.children.map((sub: any) => (
+                        <span class="cursor-default rounded-xl border border-stone-100 bg-stone-50 px-4 py-2 text-xs font-bold text-stone-500 transition-all hover:border-stone-300">
+                          {sub.name}
+                          <span class="ml-2 font-medium text-stone-400">{rankLabel[sub.rank || ''] || ''}</span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))
+            }
+          </div>
+
+          {
+            genera.length > 0 && (
+              <div>
+                <h2 class="mb-8 text-3xl font-black text-stone-900">Các chi đã ghi nhận</h2>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {genera.map((g: any) => (
+                    <a
+                      href={`/explorer?q=${encodeURIComponent(g.name || '')}`}
+                      class="rounded-2xl border border-stone-200 bg-white p-6 transition-all hover:border-emerald-300 hover:shadow-lg"
+                    >
+                      <p class="text-lg font-black text-stone-900 italic">{g.name}</p>
+                      <p class="mt-1 text-xs text-stone-500">{g.descriptionVi || g.childrenSummary || 'Xem các loài thuộc chi này →'}</p>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )
+          }
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="space-y-6 lg:col-span-4">
+          <div class="sticky top-24 rounded-3xl border border-stone-200 bg-white p-8 shadow-sm">
+            <h3 class="mb-6 flex items-center gap-2 text-lg font-bold text-stone-900">
+              <Info size={20} class="text-emerald-600" />
+              Tổng quan hệ thống
+            </h3>
+
+            <div class="space-y-6">
+              <div class="flex items-start gap-4">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                  <Database size={20} />
+                </div>
+                <div>
+                  <p class="mb-1 text-sm font-bold text-stone-900">Cơ sở dữ liệu cập nhật</p>
+                  <p class="text-xs leading-relaxed text-stone-500">
+                    Phản ánh hệ thống APG IV và các nghiên cứu phát sinh chủng loại học gần đây.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-4">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                  <BookOpen size={20} />
+                </div>
+                <div>
+                  <p class="mb-1 text-sm font-bold text-stone-900">Tài liệu nghiên cứu</p>
+                  <p class="text-xs leading-relaxed text-stone-500">
+                    Truy cập kho tạp chí thực vật học và các lần sửa đổi phân loại đã được lập chỉ mục.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-10 border-t border-stone-100 pt-10">
+              <a
+                href="/explorer"
+                class="flex w-full items-center justify-center gap-2 rounded-2xl bg-stone-900 py-4 font-bold text-white transition-colors hover:bg-stone-800"
+              >
+                <Share2 size={18} /> Mở Bamboo Explorer
+              </a>
+            </div>
+          </div>
+
+          <div class="group relative overflow-hidden rounded-3xl bg-emerald-900 p-8 text-white">
+            <div class="absolute right-0 bottom-0 h-32 w-32 translate-x-1/2 translate-y-1/2 rounded-full bg-emerald-800 opacity-50 blur-2xl transition-transform duration-700 group-hover:scale-150"></div>
+            <h4 class="relative z-10 mb-4 text-xl font-bold">Cập nhật phân loại</h4>
+            <p class="relative z-10 mb-6 text-sm leading-relaxed text-emerald-100/80">
+              Tông Bambuseae vừa được cập nhật lớn dựa trên dữ liệu giải trình tự gen mới tại Nam Trung Quốc.
+            </p>
+            <a href="/research" class="relative z-10 text-sm font-black tracking-widest text-emerald-400 uppercase transition-colors hover:text-white">
+              Xem lịch sử sửa đổi
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
 </PageShell>

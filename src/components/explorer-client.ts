@@ -1,18 +1,6 @@
-// Client-side filtering logic for the Explorer island.
+// Client-side filtering logic for the Explorer island (new template design).
 // Reads the species dataset + initial state from #explorer-root data
 // attributes, then renders species cards on every state change.
-
-const FILTER_VALUE_MAP: Record<string, { key: string; value: string }> = {
-  'Mọc bụi': { key: 'growthHabit', value: 'Bụi' },
-  'Mọc tản': { key: 'growthHabit', value: 'Tản' },
-  'Khổng lồ': { key: 'size', value: 'Khổng lồ' },
-  'Lớn': { key: 'size', value: 'Lớn' },
-  'Măng': { key: 'useTags', value: 'Măng' },
-  'Vật liệu': { key: 'useTags', value: 'Vật liệu' },
-  'Cảnh quan': { key: 'useTags', value: 'Cảnh quan' },
-  'Thủ công': { key: 'useTags', value: 'Thủ công' },
-  'Biochar': { key: 'useTags', value: 'Biochar' },
-};
 
 const root = document.getElementById('explorer-root') as HTMLElement | null;
 if (root) {
@@ -20,21 +8,73 @@ if (root) {
   const initialSelected = JSON.parse(root.dataset.initialSelected || '{}');
   const initialQuery = root.dataset.initialQuery || '';
 
+  // The page is statically prerendered, so /explorer?filter=… deep links can't
+  // be resolved server-side — read the query string here instead.
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlFilter = urlParams.get('filter') || '';
+  const urlQuery = urlParams.get('q') || '';
+
+  const FILTER_VALUE_MAP_URL: Record<string, { key: string; value: string }> = {
+    'Mọc bụi': { key: 'growthHabit', value: 'Bụi' },
+    'Mọc tản': { key: 'growthHabit', value: 'Tản' },
+    'Khổng lồ': { key: 'size', value: 'Khổng lồ' },
+    'Lớn': { key: 'size', value: 'Lớn' },
+    'Măng': { key: 'useTags', value: 'Măng' },
+    'Vật liệu': { key: 'useTags', value: 'Vật liệu' },
+    'Cảnh quan': { key: 'useTags', value: 'Cảnh quan' },
+    'Thủ công': { key: 'useTags', value: 'Thủ công' },
+    'Biochar': { key: 'useTags', value: 'Biochar' },
+    'Xanh': { key: 'culmColor', value: 'Xanh' },
+    'Vàng': { key: 'culmColor', value: 'Vàng' },
+    'Đen': { key: 'culmColor', value: 'Đen' },
+    'Sọc': { key: 'culmColor', value: 'Sọc' },
+    'Nhiệt đới': { key: 'climate', value: 'Nhiệt đới' },
+    'Cận nhiệt': { key: 'climate', value: 'Cận nhiệt' },
+    'Ôn đới': { key: 'climate', value: 'Ôn đới' },
+  };
+
   let selected: Record<string, string[]> = { ...initialSelected };
+  if (urlFilter) {
+    const mapped = FILTER_VALUE_MAP_URL[urlFilter];
+    if (mapped) selected[mapped.key] = [mapped.value];
+  }
   let region = '';
-  const query = initialQuery.trim().toLowerCase();
+  let query = (urlQuery || initialQuery).trim().toLowerCase();
+
+  function esc(v: any): string {
+    return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+  }
 
   function cardHtml(s: any): string {
     const tone = s.photoTone === 'dark' ? 'dark' : s.photoTone === 'yellow' ? 'yellow' : '';
     const href = `/species/${s._sys?.filename || ''}`;
-    const sub = `${s.commonNameVi || ''}${s.height ? ' · ' + s.height : ''}`;
+    const uses: string[] = s.useTags || [];
+    const useBadges = uses
+      .slice(0, 2)
+      .map((u: string) => `<span class="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">${esc(u)}</span>`)
+      .join('');
+    const more = uses.length > 2 ? `<span class="rounded-md bg-stone-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-stone-500">+${uses.length - 2} more</span>` : '';
     return `
-      <a href="${href}" class="species-card" style="display:block">
-        <div class="photo ${tone}" aria-hidden="true">🎋</div>
-        <h4>${s.name || ''}</h4>
-        <div class="latin">${s.latin || ''}</div>
-        <div class="tiny muted" style="margin-top:5px">${sub}</div>
-      </a>`;
+      <div class="group overflow-hidden rounded-2xl border border-stone-200 bg-white transition-all duration-300 hover:border-emerald-200 hover:shadow-xl hover:shadow-emerald-900/5">
+        <a href="${href}" class="relative block aspect-[4/3] overflow-hidden">
+          <div class="photo ${tone} flex h-full w-full items-center justify-center" aria-hidden="true">🎋</div>
+          <div class="absolute inset-0 flex items-end bg-gradient-to-t from-stone-900/60 to-transparent p-6 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+            <span class="flex items-center gap-2 font-medium text-white">Xem chi tiết →</span>
+          </div>
+        </a>
+        <div class="p-5">
+          <div class="mb-4 flex flex-col">
+            <h3 class="mb-0 line-clamp-1 text-xl font-bold text-stone-900">${esc(s.name)}</h3>
+            <p class="m-0 font-serif text-sm italic text-stone-500">${esc(s.latin)}</p>
+          </div>
+          <div class="mb-4 grid grid-cols-2 gap-3">
+            <div class="flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600"><span>↗</span><span>${esc(s.height) || '—'}</span></div>
+            <div class="flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600"><span>⤢</span><span>${esc(s.diameter) || '—'}</span></div>
+            <div class="col-span-2 flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600"><span>📏</span><span>${esc(s.tribe) || '—'}</span></div>
+          </div>
+          ${uses.length ? `<div class="flex flex-wrap gap-2">${useBadges}${more}</div>` : ''}
+        </div>
+      </div>`;
   }
 
   function apply() {
@@ -48,7 +88,7 @@ if (root) {
       });
     });
 
-    let list = species.filter((s: any) => {
+    const list = species.filter((s: any) => {
       for (const [key, values] of Object.entries(selected)) {
         if (!values.length) continue;
         let itemValues: string[] = (s[key] as string[]) || [];
@@ -66,12 +106,12 @@ if (root) {
     const grid = root!.querySelector('#result-grid') as HTMLElement;
     grid.innerHTML = list.map(cardHtml).join('');
     const count = root!.querySelector('#result-count') as HTMLElement;
-    count.textContent = `Kết quả tìm kiếm (${list.length} loài)`;
+    count.innerHTML = `Đang hiển thị <span class="font-bold text-stone-900">${list.length}</span> kết quả`;
     const none = root!.querySelector('#no-results') as HTMLElement;
     none.style.display = list.length === 0 ? 'block' : 'none';
   }
 
-  root!.querySelectorAll('.filter-group[data-group] .opt').forEach((btn) => {
+  root.querySelectorAll('.filter-group[data-group] .opt').forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = (btn.closest('.filter-group') as HTMLElement).dataset.group!;
       const value = (btn as HTMLElement).dataset.value!;
@@ -84,18 +124,28 @@ if (root) {
     });
   });
 
-  (root!.querySelector('#region-select') as HTMLSelectElement)?.addEventListener('change', (e) => {
+  (root.querySelector('#region-select') as HTMLSelectElement)?.addEventListener('change', (e) => {
     region = (e.target as HTMLSelectElement).value;
     apply();
   });
 
-  (root!.querySelector('#reset-filters') as HTMLElement)?.addEventListener('click', () => {
+  const searchInput = root.querySelector('#quick-search') as HTMLInputElement | null;
+  searchInput?.addEventListener('input', () => {
+    query = searchInput.value.trim().toLowerCase();
+    apply();
+  });
+
+  const reset = () => {
     selected = {};
     region = '';
+    query = '';
+    if (searchInput) searchInput.value = '';
     const sel = root!.querySelector('#region-select') as HTMLSelectElement;
     if (sel) sel.value = '';
     apply();
-  });
+  };
+  (root.querySelector('#reset-filters') as HTMLElement)?.addEventListener('click', reset);
+  (root.querySelector('#clear-all') as HTMLElement)?.addEventListener('click', reset);
 
   apply();
 }

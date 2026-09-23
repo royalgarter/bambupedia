@@ -1,26 +1,46 @@
 ---
-// Community page — ported from pages/community.tsx.
-import PageShell from './PageShell.astro';
+// Community page rebuilt in the new template design.
+import PageShell from '../layouts/PageShell.astro';
 import { fetchCommunity } from '../lib/data';
+import { Info } from '@lucide/astro';
 
 const notes = await fetchCommunity();
 ---
 
 <PageShell activePath="/community">
-  <div class="page-head">
-    <h2>Cộng đồng</h2>
-    <div class="tiny muted">Cách tham gia, đóng góp và nhận diện tre cùng cộng đồng</div>
-  </div>
-  <div class="grid grid-3" style="margin-top:14px">
-    {notes.map((n: any) => (
-      <div class="card">
-        <div style="font-size:26px">{n.icon}</div>
-        <b style="display:block;margin-top:6px">{n.title}</b>
-        <p class="tiny muted" style="margin-top:6px;line-height:1.6">{n.body}</p>
+  <main class="bg-stone-50 pt-24 pb-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-16 max-w-4xl">
+        <span class="mb-4 block text-xs font-bold tracking-[0.2em] text-emerald-600 uppercase">Cộng đồng</span>
+        <h1 class="mb-6 text-5xl font-black text-stone-900">Cùng nhau xây dựng dữ liệu tre</h1>
+        <p class="text-xl leading-relaxed text-stone-600">
+          Cách tham gia, đóng góp quan sát và nhận diện loài tre cùng cộng đồng nhà nghiên cứu và người yêu cây.
+        </p>
       </div>
-    ))}
-  </div>
-  <div class="note" style="margin-top:16px">
-    💡 Gửi ảnh quan sát của bạn kèm vị trí và ngày chụp — cộng đồng sẽ hỗ trợ nhận diện loài.
-  </div>
+
+      <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {
+          notes.map((n: any) => (
+            <div class="group rounded-3xl border border-stone-200 bg-white p-8 shadow-sm transition-all hover:border-emerald-300 hover:shadow-xl">
+              <div class="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-2xl transition-colors group-hover:bg-emerald-600">
+                {n.icon}
+              </div>
+              <h3 class="mb-3 text-xl font-bold text-stone-900">{n.title}</h3>
+              <p class="text-sm leading-relaxed text-stone-600">{n.body}</p>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="mt-16 rounded-2xl border border-emerald-100 bg-emerald-50 p-6">
+        <div class="flex items-start gap-3">
+          <Info size={18} class="mt-0.5 shrink-0 text-emerald-600" />
+          <p class="text-sm leading-relaxed text-emerald-800">
+            💡 Gửi ảnh quan sát của bạn kèm vị trí và ngày chụp — cộng đồng sẽ hỗ trợ nhận diện loài. Các bản ghi được xác thực
+            sẽ hiển thị trên bản đồ phân bố.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
 </PageShell>
