@@ -49,6 +49,9 @@ const speciesSchema = {
       type: 'string' as const,
       options: ['green', 'yellow', 'dark'],
     },
+    // Hotlinked primary image (GBIF/iNaturalist/etc.) — populated by the
+    // plantwiki crawler. Falls back to the 🎋 placeholder when absent.
+    { name: 'imageUrl', label: 'Image URL (hotlinked)', type: 'string' as const },
 
     // --- taxonomy -----------------------------------------------------------
     { name: 'family', label: 'Family', type: 'string' as const },

@@ -95,7 +95,11 @@ const stats = [
 
 <div class="side-grid" style="margin-top:14px">
   <div class="photo-grid">
-    <Photo tone={species.photoTone || 'green'} glyph="🎋" />
+    {species.imageUrl ? (
+      <img src={species.imageUrl} alt={species.name || ''} style="width:100%;aspect-ratio:4/3;object-fit:cover" loading="lazy" />
+    ) : (
+      <Photo tone={species.photoTone || 'green'} glyph="🎋" />
+    )}
     {species.body && <MdxBody content={species.body} fieldRef={species} />}
   </div>
   <div>

@@ -54,10 +54,14 @@ if (root) {
       .map((u: string) => `<span class="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">${esc(u)}</span>`)
       .join('');
     const more = uses.length > 2 ? `<span class="rounded-md bg-stone-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-stone-500">+${uses.length - 2} more</span>` : '';
+    const image = s.imageUrl || s.photo || '';
+    const imageHtml = image
+      ? `<img src="${esc(image)}" alt="${esc(s.name || '')}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />`
+      : `<div class="photo ${tone} flex h-full w-full items-center justify-center" aria-hidden="true">🎋</div>`;
     return `
       <div class="group overflow-hidden rounded-2xl border border-stone-200 bg-white transition-all duration-300 hover:border-emerald-200 hover:shadow-xl hover:shadow-emerald-900/5">
         <a href="${href}" class="relative block aspect-[4/3] overflow-hidden">
-          <div class="photo ${tone} flex h-full w-full items-center justify-center" aria-hidden="true">🎋</div>
+          ${imageHtml}
           <div class="absolute inset-0 flex items-end bg-gradient-to-t from-stone-900/60 to-transparent p-6 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
             <span class="flex items-center gap-2 font-medium text-white">Xem chi tiết →</span>
           </div>

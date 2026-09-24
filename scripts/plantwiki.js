@@ -1354,6 +1354,7 @@ function recordToMdx(record) {
 	if (t.vernacular_names?.en) frontmatter.push(`commonNameEn: ${yamlString(t.vernacular_names.en)}`);
 	frontmatter.push(`verified: false`);
 	frontmatter.push(`photoTone: green`);
+	if (media.primary_image_url) frontmatter.push(`imageUrl: ${yamlString(media.primary_image_url)}`);
 	if (t.family) frontmatter.push(`family: ${yamlString(t.family)}`);
 	if (t.family && t.family.toLowerCase() !== 'bambusoideae') {
 		// family field in crawled data is the subfamily for bamboos

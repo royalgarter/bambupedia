@@ -21,7 +21,8 @@ const speciesPhotos: Record<string, string> = {
   'bambusa-vulgaris': '/images/bamboo_species_vulgaris_1790050701342.jpg',
   'dendrocalamus-asper': '/images/bamboo_species_asper_1790050714209.jpg',
 };
-const photo = speciesPhotos[slug || ''] || null;
+// Priority: hand-picked local photo > hotlinked crawled image > placeholder
+const photo = speciesPhotos[slug || ''] || species.imageUrl || null;
 
 const quickFacts = [
   { icon: Ruler, label: 'Chiều cao', value: species.height },
