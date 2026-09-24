@@ -90,7 +90,9 @@ export const getSpecies = (slug: string) =>
   requestWithMetadata(client.queries.species({ relativePath: `${slug}.mdx` }));
 
 export async function listSpecies() {
-  const result = await client.queries.speciesConnection({ sort: 'name' });
+  // Tina's data layer defaults to a 50-document page when `first` is omitted.
+  // Pass -1 to fetch every species — needed now that the site has 450+.
+  const result = await client.queries.speciesConnection({ sort: 'name', first: -1 });
   return ((result as any).data.speciesConnection.edges ?? [])
     .flatMap((edge: any) => (edge?.node ? [edge.node] : []));
 }
