@@ -1,0 +1,232 @@
+---
+// Species detail — standard template (reusable body).
+//
+// The YAML (frontmatter) stays in the .mdx file. The body is split into seven
+// sections, rendered in this fixed order:
+//
+//   ## Sinh thái & phân bố
+//   ## Công dụng
+//   ## Hình thái
+//   ## Hình thái giải phẫu
+//   ## Bột dược liệu
+//   ## Dược lý
+//   ## DNA Barcode / Fingerprinpt
+//
+// A section renders only when it has content, so the template is consistent
+// while empty sections are skipped.
+
+import MdxBody from './MdxBody.astro';
+import Map from './Map.astro';
+import Photo from './Photo.astro';
+
+interface Props {
+  species: any;
+}
+
+const { species } = Astro.props;
+
+const h2 = (value: unknown) =>
+  typeof value === 'string' && value.trim() ? value.trim() : null;
+
+const sectionHeaders = [
+  'Sinh thái & phân bố',
+  'Công dụng',
+  'Hình thái',
+  'Hình thái giải phẫu',
+  'Bột dược liệu',
+  'Dược lý',
+  'DNA Barcode / Fingerprinpt',
+];
+
+function splitBodyByHeaders(body: any): Record<string, string> {
+  if (!body || typeof body !== 'string') return {};
+
+  const parts: string[] = [];
+  let current: string[] = [];
+  for (const line of body.split(/\r?\n/)) {
+    if (/^##\s/.test(line)) {
+      if (current.length) parts.push(current.join('\n'));
+      current = [line];
+    } else {
+      current.push(line);
+    }
+  }
+  if (current.length) parts.push(current.join('\n'));
+
+  const sections: Record<string, string> = {};
+  for (const part of parts) {
+    const lines = part.split(/\r?\n/);
+    const header = lines.shift()?.replace(/^##\s+/, '').trim();
+    if (!header) continue;
+    const content = lines.join('\n').trim();
+    sections[header] = content;
+  }
+  return sections;
+}
+
+const bodySections = splitBodyByHeaders(species.body || '');
+const sectionItems = sectionHeaders.map((h) => ({
+  header: h,
+  content: bodySections[h] ?? '',
+  shown: Boolean(bodySections[h]),
+}));
+
+const quickFacts = [
+  { icon: '📏', label: 'Chiều cao', value: species.height },
+  { icon: '🌿', label: 'Đường kính', value: species.diameter },
+  { icon: '🌱', label: 'Dạng mọc', value: (species.growthHabit || []).join(', ') },
+  { icon: '🎨', label: 'Màu thân', value: (species.culmColor || []).join(', ') },
+  { icon: '🌡️', label: 'Khí hậu', value: (species.climate || []).join(', ') },
+  { icon: '🌏', label: 'Khu vực', value: (species.regions || []).join(', ') },
+].filter((f) => f.value);
+
+const idCards = species.identification || [];
+const useCards = species.useCards || [];
+const pins = (species.distributionPins || [])
+  .map((p: any) => p.pinClass)
+  .filter(Boolean);
+const related = species.relatedSpeciesNames || [];
+const stats = [
+  { icon: '👥', value: species.contributorCount, label: 'người đóng góp' },
+  { icon: '📸', value: species.observationCount, label: 'quan sát' },
+  { icon: '✅', value: species.verifiedCount, label: 'bản ghi xác thực' },
+];
+---
+
+<div class="side-grid" style="margin-top:14px">
+  <div class="photo-grid">
+    <Photo tone={species.photoTone || 'green'} glyph="🎋" />
+    {species.body && <MdxBody content={species.body} fieldRef={species} />}
+  </div>
+  <div>
+    <div class="card">
+      <b>Phân loại</b>
+      <div class="tiny muted" style="margin-top:8px;line-height:1.9">
+        Họ: {species.family} · Phân họ: {species.subfamily}<br />
+        Tông: {species.tribe} · Chi: <i>{species.genus}</i><br />
+        {species.speciesEpithet} {species.author} · {species.nameStatus}
+        {(species.synonyms || []).length ? (
+          <><br />Đồng nghĩa: {(species.synonyms || []).join('; ')}</>
+        ) : null}
+      </div>
+    </div>
+    <div class="stat-row" style="margin-top:12px">
+      {stats.map((s) => (
+        <div class="stat">
+          <div class="n">{s.value ?? '—'}</div>
+          <div class="l">{s.icon} {s.label}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head"><h3>Đặc điểm nhanh</h3></div>
+  <div class="section-body">
+    <div class="grid grid-4">
+      {quickFacts.map((f) => (
+        <div class="card">
+          <div>{f.icon} <b>{f.label}</b></div>
+          <div class="tiny muted" style="margin-top:4px">{f.value}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<div class="details-sections">
+  {sectionItems.map((item) =>
+    item.shown ? (
+      <div class="section">
+        <div class="section-head"><h3>{item.header}</h3></div>
+        <div class="section-body">
+          <MdxBody content={item.content} fieldRef={species} />
+        </div>
+      </div>
+    ) : null
+  )}
+</div>
+
+{useCards.length > 0 && (
+  <div class="section">
+    <div class="section-head"><h3>Công dụng</h3></div>
+    <div class="section-body">
+      <div class="grid grid-4">
+        {useCards.map((u: any) => (
+          <div class="card">
+            <div style="font-size:22px">{u.icon}</div>
+            <b>{u.title}</b>
+            <div class="tiny muted" style="margin-top:4px">{u.subtitle}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+))}
+
+{idCards.length > 0 && (
+  <div class="section">
+    <div class="section-head"><h3>Nhận diện nhanh</h3></div>
+    <div class="section-body">
+      <div class="grid grid-4">
+        {idCards.map((c: any) => (
+          <div class="card">
+            <Photo tone={c.photoTone || 'green'} glyph={c.glyph} />
+            <b style="display:block;margin-top:8px">{c.label}</b>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+))}
+
+<div class="section">
+  <div class="section-head"><h3>Phân bố</h3></div>
+  <div class="section-body">
+    <Map pins={pins.length ? pins : ['p1', 'p2', 'p3']} legend />
+  </div>
+</div>
+
+{related.length > 0 && (
+  <div class="section">
+    <div class="section-head"><h3>Loài liên quan</h3></div>
+    <div class="section-body">
+      <div class="chips">
+        {related.map((n: string) => (
+          <a class="chip" href={`/explorer?q=${encodeURIComponent(n)}`}>🎋 {n}</a>
+        ))}
+      </div>
+    </div>
+  </div>
+))}
+
+<style>
+  .photo-grid {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .details-sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .details-sections .section {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .details-sections h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--green-900);
+  }
+</style>
