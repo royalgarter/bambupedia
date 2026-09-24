@@ -1,17 +1,89 @@
 ---
-// Map page — ported from pages/map.tsx.
-import PageShell from './PageShell.astro';
+// Map page rebuilt after the ZIP template's Map.tsx.
+import PageShell from '../layouts/PageShell.astro';
 import Map from '../components/Map.astro';
+import { Compass, Layers, Info } from '@lucide/astro';
 
 const pins = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
 ---
 
 <PageShell activePath="/map">
-  <div class="page-head">
-    <h2>Bản đồ phân bố</h2>
-    <div class="tiny muted">Quan sát tre đã được xác thực trên toàn quốc</div>
-  </div>
-  <div style="margin-top:14px">
-    <Map pins={pins} minHeight={480} legend />
-  </div>
+  <main class="bg-stone-50 pt-24 pb-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+        <div>
+          <h1 class="mb-2 text-4xl font-black text-stone-900">Bản đồ phân bố toàn cầu</h1>
+          <p class="text-stone-500">Dữ liệu không gian về môi trường sống của các loài tre trên 6 châu lục.</p>
+        </div>
+        <div class="flex items-center gap-4 rounded-2xl border border-stone-200 bg-white p-2 shadow-sm">
+          <button class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-emerald-600/20">Môi trường sống</button>
+          <button class="rounded-xl px-4 py-2 text-sm font-bold text-stone-500 transition-colors hover:text-stone-900">Vùng khí hậu</button>
+          <button class="rounded-xl px-4 py-2 text-sm font-bold text-stone-500 transition-colors hover:text-stone-900">Nguồn gốc</button>
+        </div>
+      </div>
+
+      <div class="grid h-[700px] gap-8 lg:grid-cols-12">
+        <!-- Sidebar controls -->
+        <aside class="lg:col-span-3">
+          <div class="h-full rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+            <h3 class="mb-6 text-xs font-bold tracking-widest text-stone-400 uppercase">Bộ lọc bản đồ</h3>
+
+            <div class="space-y-8">
+              <div>
+                <label class="mb-4 flex items-center gap-2 text-sm font-bold text-stone-700">
+                  <Compass size={16} class="text-emerald-600" />
+                  Khu vực
+                </label>
+                <div class="space-y-2">
+                  {
+                    ['Đông Nam Á', 'Nam Á', 'Trung Quốc', 'Châu Phi', 'Châu Mỹ', 'Châu Đại Dương'].map((region) => (
+                      <div class="group flex cursor-pointer items-center gap-3 rounded-xl p-3 transition-colors hover:bg-stone-50">
+                        <div class="h-4 w-4 rounded border-2 border-stone-200 transition-colors group-hover:border-emerald-500" />
+                        <span class="text-sm font-medium text-stone-600">{region}</span>
+                      </div>
+                    ))
+                  }
+                </div>
+              </div>
+
+              <div>
+                <label class="mb-4 flex items-center gap-2 text-sm font-bold text-stone-700">
+                  <Layers size={16} class="text-emerald-600" />
+                  Lớp dữ liệu
+                </label>
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between rounded-xl border border-stone-100 bg-stone-50 p-3">
+                    <span class="text-sm font-bold text-stone-700">Loài bản địa</span>
+                    <div class="relative h-5 w-10 rounded-full bg-emerald-600">
+                      <div class="absolute top-1 right-1 h-3 w-3 rounded-full bg-white"></div>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between rounded-xl border border-stone-100 bg-white p-3">
+                    <span class="text-sm font-bold text-stone-500">Loài du nhập</span>
+                    <div class="relative h-5 w-10 rounded-full bg-stone-200">
+                      <div class="absolute top-1 left-1 h-3 w-3 rounded-full bg-white"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-10 rounded-2xl bg-emerald-900 p-4 text-white">
+              <div class="mb-2 flex items-center gap-2">
+                <Info size={14} class="text-emerald-400" />
+                <span class="text-[10px] font-bold tracking-widest uppercase">Điểm dữ liệu</span>
+              </div>
+              <p class="text-lg leading-none font-black">1.240 điểm</p>
+              <p class="mt-2 text-[10px] text-emerald-300">Cập nhật 2 giờ trước</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Map area -->
+        <div class="lg:col-span-9">
+          <Map pins={pins} minHeight={700} legend showLabels />
+        </div>
+      </div>
+    </div>
+  </main>
 </PageShell>

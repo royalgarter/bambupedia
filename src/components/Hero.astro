@@ -1,0 +1,81 @@
+---
+// Hero section ported from the ZIP template's Hero.tsx: full-bleed forest
+// photo, blurred overlay, search form and quick-link tiles.
+import { Search, MapPin, TreeDeciduous, BookOpen, Globe2 } from '@lucide/astro';
+
+interface Props {
+  eyebrow?: string | null;
+  heading?: string | null;
+  headingAccent?: string | null;
+  subheading?: string | null;
+  searchPlaceholder?: string | null;
+}
+const {
+  eyebrow = 'Khám phá hơn 1.500 loài tre',
+  heading = 'Khám phá thế giới',
+  headingAccent = 'của hàng nghìn loài tre',
+  subheading = '',
+  searchPlaceholder = 'Tên tre, tên khoa học, địa điểm...',
+} = Astro.props;
+---
+
+<section class="relative flex h-[85vh] min-h-[600px] items-center overflow-hidden">
+  <div class="absolute inset-0 z-0">
+    <img src="/images/bamboo_hero_forest_1790050688060.jpg" alt="Rừng tre" class="h-full w-full object-cover" />
+    <div class="absolute inset-0 bg-stone-900/40 backdrop-blur-[2px]"></div>
+  </div>
+
+  <div class="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl">
+      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-600/20 px-3 py-1 text-sm font-medium text-emerald-100">
+        <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-400"></span>
+        {eyebrow}
+      </div>
+      <h1 class="mb-6 text-5xl leading-[1.1] font-bold text-white md:text-7xl">
+        {heading}
+        <span class="text-emerald-400">{headingAccent}</span>
+      </h1>
+      <p class="mb-10 max-w-2xl text-lg leading-relaxed text-stone-200 md:text-xl">
+        {subheading}
+      </p>
+
+      <form action="/explorer" class="mb-12 flex flex-col gap-4 sm:flex-row">
+        <div class="relative flex-1">
+          <Search size={20} class="absolute top-1/2 left-4 -translate-y-1/2 text-stone-400" />
+          <input
+            name="q"
+            type="text"
+            placeholder={searchPlaceholder}
+            class="h-14 w-full rounded-2xl bg-white/95 pr-6 pl-12 text-stone-900 shadow-xl transition-all placeholder-stone-500 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+          />
+        </div>
+        <button
+          type="submit"
+          class="h-14 rounded-2xl bg-emerald-600 px-8 font-bold text-white shadow-lg transition-all hover:bg-emerald-500 hover:shadow-emerald-600/25"
+        >
+          Khám phá ngay
+        </button>
+      </form>
+
+      <div class="grid grid-cols-2 gap-6 md:grid-cols-4">
+        {
+          [
+            { label: 'Bản đồ', icon: MapPin, href: '/map' },
+            { label: 'Phân loại', icon: TreeDeciduous, href: '/taxonomy' },
+            { label: 'Nghiên cứu', icon: BookOpen, href: '/research' },
+            { label: 'Mạng lưới toàn cầu', icon: Globe2, href: '/explorer' },
+          ].map(({ label, icon: I, href }) => (
+            <a href={href} class="group flex items-center gap-3 text-white/80 transition-colors hover:text-white">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 transition-colors group-hover:bg-emerald-600/30">
+                <I size={20} />
+              </div>
+              <span class="text-sm font-medium">{label}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent"></div>
+</section>

@@ -1,7 +1,6 @@
 ---
-// TinaMarkdown renderer for the species profile body.
-// Wraps the @tinacms/astro rich-text renderer with the bamboo theme's
-// typography classes so MDX content matches the template styling.
+// TinaMarkdown renderer for the species profile body, restyled to the new
+// template's typography. Same props API as before (content + fieldRef).
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import { tinaField } from '@tinacms/astro/tina-field';
 
@@ -14,38 +13,8 @@ const { content, fieldRef } = Astro.props;
 
 {
   content && (
-    <div class="mdx-body" data-tina-field={fieldRef ? tinaField(fieldRef, 'body') : undefined}>
+    <div class="mdx-body max-w-none" data-tina-field={fieldRef ? tinaField(fieldRef, 'body') : undefined}>
       <TinaMarkdown content={content} />
     </div>
   )
 }
-
-<style>
-  .mdx-body :global(h2) {
-    font-size: 1.15rem;
-    font-weight: 700;
-    margin: 18px 0 8px;
-  }
-  .mdx-body :global(h3) {
-    font-size: 1rem;
-    font-weight: 700;
-    margin: 14px 0 6px;
-  }
-  .mdx-body :global(p) {
-    margin: 8px 0;
-    line-height: 1.65;
-  }
-  .mdx-body :global(ul) {
-    margin: 8px 0 8px 18px;
-    list-style: disc;
-  }
-  .mdx-body :global(li) {
-    margin: 3px 0;
-  }
-  .mdx-body :global(blockquote) {
-    border-left: 3px solid var(--bamboo, #7cb342);
-    padding-left: 12px;
-    color: var(--muted, #6b7f6e);
-    margin: 10px 0;
-  }
-</style>

@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
+import tailwindcss from '@tailwindcss/vite';
 import tina from '@tinacms/astro/integration';
 
 export default defineConfig({
@@ -10,4 +11,13 @@ export default defineConfig({
   output: 'static',
   adapter: node({ mode: 'standalone' }),
   integrations: [tina()],
+  vite: {
+    // @ts-expect-error — vite version skew between @tailwindcss/vite and astro
+    plugins: [tailwindcss()],
+  },
+  // Legacy routes from the previous template → new template routes.
+  redirects: {
+    '/economy': '/industry',
+    '/species': '/explorer',
+  },
 });

@@ -1,112 +1,145 @@
 ---
-// Home page — ported 1:1 from bamboo-encyclopedia/pages/index.tsx.
-import PageShell from './PageShell.astro';
-import Photo from '../components/Photo.astro';
-import Map from '../components/Map.astro';
+// Home page rebuilt in the new template design (ported from Home.tsx):
+// Hero → Stats → featured species grid + CTA card → map discovery preview.
+import PageShell from '../layouts/PageShell.astro';
+import Hero from '../components/Hero.astro';
+import StatsSection from '../components/StatsSection.astro';
 import SpeciesCard from '../components/SpeciesCard.astro';
+import Map from '../components/Map.astro';
 import { tinaField } from '@tinacms/astro/tina-field';
 import { fetchGlobal, fetchSpeciesList } from '../lib/data';
+import { ArrowRight, ChevronRight, Map as MapIcon, Globe2 } from '@lucide/astro';
 
 const global = await fetchGlobal();
 const species = await fetchSpeciesList();
-const featured = species.filter((s: any) => s.featured).slice(0, 4);
+const featured = species.slice(0, 3);
+
+const speciesPhotos: Record<string, string> = {
+  'bambusa-vulgaris': '/images/bamboo_species_vulgaris_1790050701342.jpg',
+  'dendrocalamus-asper': '/images/bamboo_species_asper_1790050714209.jpg',
+};
 ---
 
 <PageShell activePath="/">
-  <div class="hero">
-    <div class="eyebrow">{global.hero?.eyebrow}</div>
-    <h2 data-tina-field={tinaField(global.hero, 'heading')}>{global.hero?.heading}</h2>
-    <p>{global.hero?.subheading}</p>
-    <form class="hero-search" action="/explorer">
-      <input name="q" placeholder={global.hero?.searchPlaceholder || ''} />
-      <button type="submit">Tìm kiếm</button>
-    </form>
-    <div class="chips">
-      {(global.chips || []).map((chip) => (
-        <a href={`/explorer?filter=${encodeURIComponent(chip.filterValue || '')}`} class="chip">
-          {chip.icon} {chip.label}
+  <Hero
+    eyebrow="Khám phá hơn 1.500 loài tre"
+    heading={global.hero?.heading || 'Bambupedia —'}
+    headingAccent="Bách khoa toàn thư về tre"
+    subheading={global.hero?.subheading || ''}
+    searchPlaceholder={global.hero?.searchPlaceholder || ''}
+  />
+
+  <StatsSection stats={global.stats} note={global.statsNote} />
+
+  <!-- Featured species -->
+  <section class="bg-white py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-12 flex flex-col items-end justify-between gap-6 md:flex-row">
+        <div class="max-w-2xl">
+          <span class="mb-4 block text-xs font-bold tracking-[0.2em] text-emerald-600 uppercase">Loài tiêu biểu</span>
+          <h2 class="mb-4 text-4xl font-bold text-stone-900">Các giống tre nổi bật</h2>
+          <p class="text-lg text-stone-600">
+            Khám phá sự đa dạng của tre, từ các giống khổng lồ đến những loài cảnh được dùng trong vườn truyền thống.
+          </p>
+        </div>
+        <a
+          href="/explorer"
+          class="group flex items-center gap-2 rounded-xl bg-stone-900 px-6 py-3 text-white transition-colors hover:bg-stone-800"
+        >
+          Xem tất cả <ArrowRight size={18} class="transition-transform group-hover:translate-x-1" />
         </a>
-      ))}
-    </div>
-  </div>
-
-  <div class="section" style="margin-top:20px">
-    <div class="section-head">
-      <h3>Khám phá theo chủ đề</h3>
-      <a href="/explorer" class="btn small">Xem tất cả →</a>
-    </div>
-    <div class="section-body">
-      <div class="grid grid-4">
-        {(global.topics || []).map((topic) => (
-          <a href={`/explorer?filter=${encodeURIComponent(topic.filterValue || '')}`} class="card clickable">
-            <Photo tone={topic.photoTone || 'green'} glyph={topic.glyph} />
-            <b>{topic.title}</b>
-            <div class="tiny muted">{topic.subtitle}</div>
-          </a>
-        ))}
       </div>
-    </div>
-  </div>
 
-  <div class="section">
-    <div class="section-head">
-      <h3>Loài tre nổi bật</h3>
-      <a href="/species" class="btn small">Mở database →</a>
-    </div>
-    <div class="section-body">
-      <div class="grid grid-4">
-        {featured.map((s: any) => <SpeciesCard species={s} />)}
-      </div>
-    </div>
-  </div>
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {
+          featured.map((s: any) => (
+            <SpeciesCard species={{ ...s, photo: speciesPhotos[s._sys?.filename || ''] || null }} />
+          ))
+        }
 
-  <div class="section">
-    <div class="section-head">
-      <h3>Khám phá tre trên bản đồ</h3>
-      <a href="/map" class="btn small">Mở bản đồ →</a>
-    </div>
-    <div class="section-body">
-      <div class="side-grid">
-        <Map pins={['p1', 'p2', 'p3', 'p4', 'p5']} />
-        <div>
-          <div class="stat-row">
-            {(global.stats || []).map((s) => (
-              <div class="stat">
-                <div class="n">{s.value}</div>
-                <div class="l">{s.label}</div>
-              </div>
-            ))}
+        <!-- CTA card -->
+        <div class="group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl bg-emerald-900 p-8 text-white">
+          <div class="absolute top-0 right-0 h-32 w-32 translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-800 blur-2xl transition-transform duration-700 group-hover:scale-150"></div>
+          <div class="relative z-10">
+            <h3 class="mb-4 text-2xl font-bold">Không tìm thấy loài bạn cần?</h3>
+            <p class="mb-8 text-emerald-100/80">
+              Cơ sở dữ liệu liên tục lớn lên nhờ đóng góp của cộng đồng. Hãy tìm kiếm trong toàn bộ kho dữ liệu hoặc chia sẻ quan sát của bạn.
+            </p>
           </div>
-          {global.statsNote && <div class="note" style="margin-top:14px">{global.statsNote}</div>}
+          <div class="relative z-10 flex flex-col gap-3">
+            <a
+              href="/explorer"
+              class="w-full rounded-xl bg-white py-4 text-center font-bold text-emerald-900 transition-colors hover:bg-emerald-50"
+            >
+              Tìm kiếm nâng cao
+            </a>
+            <a
+              href="/community"
+              class="w-full rounded-xl border border-emerald-700 bg-emerald-800 py-4 text-center font-bold text-white transition-colors hover:bg-emerald-700"
+            >
+              Đóng góp dữ liệu
+            </a>
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="section">
-    <div class="section-head">
-      <h3>Bamboo Explorer</h3>
-      <a href="/explorer" class="btn small primary">Bắt đầu khám phá</a>
-    </div>
-    <div class="section-body">
-      <div class="grid grid-4">
-        <div class="card"><b>1. Kích thước</b><div class="tiny muted">Nhỏ → Khổng lồ</div></div>
-        <div class="card"><b>2. Dạng sinh trưởng</b><div class="tiny muted">Bụi → Tản</div></div>
-        <div class="card"><b>3. Công dụng</b><div class="tiny muted">Măng → Vật liệu → Biochar</div></div>
-        <div class="card"><b>4. Khí hậu &amp; nơi trồng</b><div class="tiny muted">Nhiệt đới → Ôn đới</div></div>
+  <!-- Map discovery preview -->
+  <section class="overflow-hidden border-y border-stone-200 bg-stone-50 py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-center gap-16 lg:grid-cols-2">
+        <div data-tina-field={tinaField(global, 'statsNote')}>
+          <span class="mb-4 block text-xs font-bold tracking-[0.2em] text-emerald-600 uppercase">Khám phá trực quan</span>
+          <h2 class="mb-6 text-4xl font-bold text-stone-900">Bản đồ phân bố toàn cầu</h2>
+          <p class="mb-8 text-lg leading-relaxed text-stone-600">
+            Khám phá nơi các loài tre sinh trưởng trên thế giới. Bản đồ tương tác cung cấp dữ liệu về phân bố môi trường sống,
+            độ phù hợp khí hậu và nguồn gốc bản địa.
+          </p>
+
+          <ul class="mb-10 space-y-4">
+            {
+              ['Theo dõi môi trường sống', 'Phân vùng khí hậu', 'Bản địa và du nhập', 'Thống kê đa dạng sinh học khu vực'].map((item) => (
+                <li class="flex items-center gap-3 font-medium text-stone-700">
+                  <div class="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100">
+                    <ChevronRight size={14} class="text-emerald-600" />
+                  </div>
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+
+          <a
+            href="/map"
+            class="inline-flex items-center gap-3 rounded-2xl bg-emerald-600 px-8 py-4 font-bold text-white shadow-lg transition-all hover:bg-emerald-500 hover:shadow-emerald-600/25"
+          >
+            <MapIcon size={20} /> Mở bản đồ toàn cầu
+          </a>
+        </div>
+
+        <div class="relative">
+          <div class="aspect-video overflow-hidden rounded-3xl border-8 border-white shadow-2xl">
+            <img
+              src="/images/bamboo_world_map_1790050724978.jpg"
+              alt="Bản đồ thế giới"
+              class="h-full w-full object-cover"
+              loading="lazy"
+            />
+          </div>
+          <div class="absolute -bottom-10 -left-10 hidden rounded-2xl border border-stone-100 bg-white p-6 shadow-xl md:block">
+            <div class="flex items-center gap-4">
+              <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-600 text-white">
+                <Globe2 size={24} />
+              </div>
+              <div>
+                <p class="text-xs font-bold tracking-widest text-stone-400 uppercase">Khu vực hoạt động</p>
+                <p class="text-2xl font-black text-stone-900">142 điểm dữ liệu</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-
-  <div class="section">
-    <div class="section-head"><h3>Tỷ trọng nội dung đề xuất</h3></div>
-    <div class="section-body">
-      <div class="stat-row">
-        <div class="stat"><div class="n">80%</div><div class="l">Species • images • taxonomy • map • observations</div></div>
-        <div class="stat"><div class="n">20%</div><div class="l">Industry • applications • projects • investment</div></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="footer-note">Powered by TinaCMS • nội dung chỉnh sửa tại /admin</div>
+  </section>
 </PageShell>

@@ -91,40 +91,40 @@ export const getSpecies = (slug: string) =>
 
 export async function listSpecies() {
   const result = await client.queries.speciesConnection({ sort: 'name' });
-  return (result.data.speciesConnection.edges ?? [])
-    .flatMap((edge) => (edge?.node ? [edge.node] : []));
+  return ((result as any).data.speciesConnection.edges ?? [])
+    .flatMap((edge: any) => (edge?.node ? [edge.node] : []));
 }
 
 // -- Taxa -----------------------------------------------------------------------
 export async function listTaxa() {
   const result = await client.queries.taxaConnection({ sort: 'name' });
-  return (result.data.taxaConnection.edges ?? [])
-    .flatMap((edge) => (edge?.node ? [edge.node] : []));
+  return ((result as any).data.taxaConnection.edges ?? [])
+    .flatMap((edge: any) => (edge?.node ? [edge.node] : []));
 }
 
 // -- Gallery ----------------------------------------------------------------------
 export async function listGallery() {
   const result = await client.queries.galleryItemConnection();
-  return (result.data.galleryItemConnection.edges ?? [])
-    .flatMap((edge) => (edge?.node ? [edge.node] : []));
+  return ((result as any).data.galleryItemConnection.edges ?? [])
+    .flatMap((edge: any) => (edge?.node ? [edge.node] : []));
 }
 
 // -- Community ----------------------------------------------------------------------
 export async function listCommunityNotes() {
   const result = await client.queries.communityNoteConnection();
-  return (result.data.communityNoteConnection.edges ?? [])
-    .flatMap((edge) => (edge?.node ? [edge.node] : []));
+  return ((result as any).data.communityNoteConnection.edges ?? [])
+    .flatMap((edge: any) => (edge?.node ? [edge.node] : []));
 }
 
 // -- Economy ---------------------------------------------------------------------------
 export async function listEconomySectors() {
   const result = await client.queries.economySectorConnection();
-  return (result.data.economySectorConnection.edges ?? [])
-    .flatMap((edge) => (edge?.node ? [edge.node] : []));
+  return ((result as any).data.economySectorConnection.edges ?? [])
+    .flatMap((edge: any) => (edge?.node ? [edge.node] : []));
 }
 
 // Convenience aliases matching the old Next.js fetcher names
-export const fetchGlobal = async () => (await getConfig()).data.global;
+export const fetchGlobal = async () => (await getConfig() as any).data.global;
 export const fetchSpeciesList = async () => await listSpecies();
 export const fetchTaxa = async () => await listTaxa();
 export const fetchGallery = async () => await listGallery();
@@ -133,5 +133,5 @@ export const fetchEconomy = async () => await listEconomySectors();
 
 export async function fetchSpeciesDetail(slug: string) {
   const res = await getSpecies(slug);
-  return res.data.species;
+  return (res as any).data.species;
 }

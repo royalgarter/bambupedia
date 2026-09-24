@@ -1,18 +1,75 @@
 ---
-// Stylized distribution map with pins, ported 1:1.
+// Stylized distribution map redesigned after the ZIP template's Map page:
+// world-map photo background, positioned pins with labels, legend card.
 interface Props {
   pins?: string[];
   minHeight?: number;
   legend?: boolean;
+  showLabels?: boolean;
 }
-const { pins = ['p1', 'p2', 'p3', 'p4', 'p5'], minHeight, legend = false } = Astro.props;
+const { pins = ['p1', 'p2', 'p3', 'p4', 'p5'], minHeight, legend = false, showLabels = false } = Astro.props;
+
+const pinLabels: Record<string, string> = {
+  p1: 'Đông Nam Á',
+  p2: 'Nam Á',
+  p3: 'Trung Quốc',
+  p4: 'Châu Phi',
+  p5: 'Châu Mỹ',
+  p6: 'Châu Đại Dương',
+};
+
+// pin positions (percent of container) — echoes the ZIP Map page markers
+const pinPos: Record<string, { top: string; left: string; size: string }> = {
+  p1: { top: '58%', left: '76%', size: 'w-8 h-8 bg-emerald-500' },
+  p2: { top: '50%', left: '66%', size: 'w-6 h-6 bg-emerald-400' },
+  p3: { top: '42%', left: '72%', size: 'w-5 h-5 bg-emerald-300' },
+  p4: { top: '50%', left: '52%', size: 'w-5 h-5 bg-emerald-400' },
+  p5: { top: '62%', left: '27%', size: 'w-6 h-6 bg-amber-400' },
+  p6: { top: '74%', left: '85%', size: 'w-5 h-5 bg-emerald-300' },
+};
+const used = (pins.length ? pins : ['p1', 'p2', 'p3', 'p4', 'p5']).filter((p) => pinPos[p]);
 ---
 
-<div class="map" style={minHeight ? `min-height:${minHeight}px` : undefined}>
-  {pins.map((p) => <span class={`pin ${p}`} />)}
-  {legend && (
-    <div class="map-legend">
-      <b>Legend</b><br />● Verified observation<br />○ Reported<br />△ Uncertain
-    </div>
-  )}
+<div class="relative overflow-hidden rounded-[2.5rem] border border-stone-200 shadow-2xl" style={minHeight ? `min-height:${minHeight}px` : 'min-height:420px'}>
+  <img src="/images/bamboo_world_map_1790050724978.jpg" alt="Bản đồ phân bố tre" class="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+  <div class="absolute inset-0 bg-emerald-900/10 backdrop-blur-[1px]"></div>
+
+  {
+    used.map((p, i) => {
+      const pos = pinPos[p];
+      return (
+        <div class="group absolute" style={`top:${pos.top};left:${pos.left}`}>
+          <div class={`${pos.size} cursor-pointer rounded-full border-4 border-white shadow-lg transition-transform hover:scale-125`} />
+          {showLabels && (
+            <div class="absolute -top-11 left-1/2 hidden -translate-x-1/2 rounded-lg bg-white px-3 py-1 text-xs font-bold whitespace-nowrap text-stone-900 shadow-xl group-hover:block">
+              {pinLabels[p]}
+            </div>
+          )}
+          <span class="sr-only">{pinLabels[p]}</span>
+        </div>
+      );
+    })
+  }
+
+  {
+    legend && (
+      <div class="absolute bottom-6 left-6 max-w-xs rounded-3xl border border-stone-200 bg-white/90 p-6 shadow-xl backdrop-blur-md">
+        <h4 class="mb-4 text-xs font-bold uppercase tracking-widest text-stone-900">Chú giải</h4>
+        <div class="space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="h-3 w-3 rounded-full bg-emerald-500" />
+            <span class="text-xs font-medium text-stone-600">Quan sát đã xác thực</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="h-3 w-3 rounded-full bg-emerald-300" />
+            <span class="text-xs font-medium text-stone-600">Báo cáo chưa xác thực</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="h-3 w-3 rounded-full bg-amber-400" />
+            <span class="text-xs font-medium text-stone-600">Khu vực du nhập</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
 </div>

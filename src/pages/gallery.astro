@@ -1,6 +1,6 @@
 ---
-// Gallery page — ported from pages/gallery.tsx.
-import PageShell from './PageShell.astro';
+// Gallery page rebuilt in the new template design.
+import PageShell from '../layouts/PageShell.astro';
 import Photo from '../components/Photo.astro';
 import { fetchGallery } from '../lib/data';
 
@@ -8,17 +8,33 @@ const items = await fetchGallery();
 ---
 
 <PageShell activePath="/gallery">
-  <div class="page-head">
-    <h2>Thư viện hình ảnh</h2>
-    <div class="tiny muted">{items.length} tài liệu định danh</div>
-  </div>
-  <div class="grid grid-4" style="margin-top:14px">
-    {items.map((it: any) => (
-      <div class="card">
-        <Photo tone={it.photoTone || 'green'} glyph={it.glyph || '📷'} />
-        <b style="display:block;margin-top:8px">{it.title}</b>
-        <div class="tiny muted">{it.metadata}</div>
+  <main class="bg-stone-50 pt-24 pb-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-12">
+        <h1 class="mb-2 text-4xl font-black text-stone-900">Thư viện hình ảnh</h1>
+        <p class="text-stone-500">{items.length} tài liệu định danh được cộng đồng đóng góp.</p>
       </div>
-    ))}
-  </div>
+
+      <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          items.map((it: any) => (
+            <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white transition-all duration-300 hover:border-emerald-200 hover:shadow-xl">
+              <Photo tone={it.photoTone || 'green'} glyph={it.glyph || '📷'} class="aspect-[4/3] w-full" />
+              <div class="p-5">
+                <h3 class="mb-1 text-lg font-bold text-stone-900">{it.title}</h3>
+                <p class="text-xs font-medium tracking-wider text-stone-400 uppercase">{it.metadata}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="mt-12 rounded-2xl border border-emerald-100 bg-emerald-50 p-6">
+        <h4 class="mb-2 text-sm font-bold text-emerald-900">Muốn đóng góp hình ảnh?</h4>
+        <p class="text-xs leading-relaxed text-emerald-700">
+          Gửi ảnh kèm tên loài (hoặc tên dự đoán), vị trí chụp và ngày chụp — cộng đồng sẽ phân loại và xác thực.
+        </p>
+      </div>
+    </div>
+  </main>
 </PageShell>
