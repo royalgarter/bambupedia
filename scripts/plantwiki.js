@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -23,6 +24,17 @@ const RATE_CONFIG = {
 	initial_backoff_ms: 1000,
 	user_agent: 'PlantWiki-Bot/1.2 (+https://github.com/royalgarter/one-cli)'
 };
+
+// OneZoom public API is deliberately rate-limited to 5 taxa/request on the
+// public `key=0` endpoint. Batch in small chunks so every call resolves and
+// we keep the original per-request delay. 100 was chosen for the non-public
+// throttled endpoint (or when a real key is supplied), but the public path
+// keeps 5. Fall back to 100 for any value <= 5 so the script works out of
+// the box for the unthrottled endpoint while still being polite on `key=0`.
+const OZ_BATCH = Math.max(5, parseInt(process.env.ONEZOOM_BATCH || '100', 10));
+
+// If you want to keep crawling at the old speed, set this lower than 300ms.
+// Example: RATE_DELAY_MS=100
 
 function sleep(ms) {
 	return new Promise((resolve) => setTimeout(resolve, ms));
@@ -92,7 +104,7 @@ function parseTaxonTarget(input) {
 	}
 	const trimmed = input.trim();
 	// Format: https://www.onezoom.org/life/@Zingiberaceae=207467 or @Zingiberaceae=207467
-	const urlMatch = trimmed.match(/(?:onezoom\.org\/life\/)?@([a-zA-Z0-9_.\-]+)=(\d+)/i);
+	const urlMatch = trimmed.match(/(?:onezoom\.org\/life\/)?@?([a-zA-Z0-9_.\-]+)=(\d+)/i);
 	if (urlMatch) {
 		return {
 			type: 'ott_id',
@@ -531,6 +543,30 @@ async function fetchKewPowoData(speciesName, ipniId = null) {
 	}
 }
 
+// GBIF name-match fallback: resolve a GBIF usageKey from the scientific name
+// when OneZoom cross-identifiers are unavailable.
+async function matchGbifSpecies(speciesName) {
+	if (!speciesName) {
+		return null;
+	}
+	try {
+		const url = `${GBIF_API_BASE}/species/match?name=${encodeURIComponent(speciesName)}&strict=false&verbose=false`;
+		const data = await fetchJson(url);
+		if (data && data.usageKey && data.matchType && data.matchType !== 'NONE') {
+			return {
+				gbif_id: data.usageKey,
+				match_type: data.matchType,
+				confidence: data.confidence ?? null,
+				matched_name: data.scientificName || null
+			};
+		}
+		return null;
+	} catch (err) {
+		console.warn(`[WARN] GBIF name match failed for ${speciesName}:`, err.message);
+		return null;
+	}
+}
+
 async function fetchGbifData(gbifId) {
 	if (!gbifId) {
 		return null;
@@ -580,6 +616,141 @@ function detectPlantCategory(lineage, familyName) {
 	return { category: 'plant', family: familyName };
 }
 
+// Section headers expected by src/components/SpeciesDetailTemplate.astro.
+// Keep in sync with the template's `sectionHeaders` array.
+const LAYOUT_SECTION_HEADERS = [
+	'Sinh thái & phân bố',
+	'Công dụng',
+	'Hình thái',
+	'Hình thái giải phẫu',
+	'Bột dược liệu',
+	'Dược lý',
+	'DNA Barcode / Fingerprinpt'
+];
+
+// Map crawled data into markdown content for each template section.
+// Returns { [header]: markdownString|null } — only sections with content.
+function buildLayoutSections(record) {
+	const t = record.taxonomy;
+	const pheno = record.phenomics || {};
+	const macro = pheno.macro_morphology || {};
+	const micro = pheno.micro_anatomy || {};
+	const powder = pheno.powder_microscopy || {};
+	const mol = pheno.molecular_barcode || {};
+	const phyto = pheno.phytochemistry || {};
+	const dist = record.vietnam_distribution || {};
+	const wiki = record.external_data_sources?.wikidata;
+	const gbif = record.external_data_sources?.gbif;
+	const eol = record.external_data_sources?.eol;
+	const kew = record.external_data_sources?.kew_powo;
+
+	const sections = {};
+
+	// --- Sinh thái & phân bố ---
+	{
+		const lines = [];
+		const desc = record.media?.description_vi || record.media?.description_en;
+		if (desc) lines.push(desc, '');
+		if (t.family) lines.push(`**Họ:** ${t.family} · **Chi:** *${t.genus}* · **Loài:** *${t.scientific_name}*`);
+		if (kew?.authorship) lines.push(`**Tác giả mô tả:** ${kew.authorship}${kew.publication_year ? ` (${kew.publication_year})` : ''}`);
+		if (dist.native_status) lines.push(`**Tình trạng tại Việt Nam:** ${dist.native_status}`);
+		const pts = dist.occurrence_points || [];
+		if (pts.length > 0) {
+			lines.push('', '**Ghi nhận phân bố (GBIF):**');
+			for (const pt of pts.slice(0, 10)) {
+				const place = pt.province || pt.locality || 'Việt Nam';
+				const year = pt.year ? ` (${pt.year})` : '';
+				lines.push(`- ${place}${year} — ${pt.latitude?.toFixed?.(3) ?? pt.latitude}, ${pt.longitude?.toFixed?.(3) ?? pt.longitude}`);
+			}
+		} else if (gbif?.gbif_url) {
+			lines.push('', `[Xem dữ liệu phân bố trên GBIF](${gbif.gbif_url})`);
+		}
+		if (lines.length) sections[LAYOUT_SECTION_HEADERS[0]] = lines.join('\n');
+	}
+
+	// --- Công dụng ---
+	{
+		const uses = phyto.traditional_uses || [];
+		const vernacular = (eol?.vernacular_names || []).filter((v) => v.language === 'vi' || v.language === 'en');
+		const lines = [];
+		for (const u of uses) lines.push(`- ${u}`);
+		if (uses.length === 0 && eol?.description_en) {
+			// fall back to EOL text if no structured uses exist
+			sections[LAYOUT_SECTION_HEADERS[1]] = eol.description_en;
+		} else if (lines.length) {
+			sections[LAYOUT_SECTION_HEADERS[1]] = lines.join('\n');
+		}
+		if (vernacular.length && !sections[LAYOUT_SECTION_HEADERS[1]]) {
+			sections[LAYOUT_SECTION_HEADERS[1]] = `**Tên thường gọi:** ${vernacular.map((v) => v.name).join(', ')}`;
+		}
+	}
+
+	// --- Hình thái ---
+	{
+		const habit = macro.habit || {};
+		const leaf = macro.leaf || {};
+		const lines = [];
+		if (habit.growth_form) lines.push(`**Dạng mọc:** ${habit.growth_form}`);
+		if (habit.height_cm) lines.push(`**Chiều cao:** ${habit.height_cm} cm`);
+		if (leaf.blade?.shape) lines.push(`**Phiến lá:** ${leaf.blade.shape}${leaf.blade.length_cm ? ` (${leaf.blade.length_cm} cm)` : ''}`);
+		if (leaf.sheath?.color) lines.push(`**Bẹ lá:** màu ${leaf.sheath.color}`);
+		if (lines.length) sections[LAYOUT_SECTION_HEADERS[2]] = lines.join('\n');
+	}
+
+	// --- Hình thái giải phẫu ---
+	{
+		const lp = micro.leaf_and_petiole || {};
+		const rr = micro.rhizome_and_root || {};
+		const lines = [];
+		if (lp.stomata_type) lines.push(`**Khí khổng:** ${lp.stomata_type}${lp.stomata_distribution ? ` (${lp.stomata_distribution})` : ''}`);
+		if (lp.trichome_type) lines.push(`**Lông che phủ:** ${lp.trichome_type}`);
+		if (rr.cortex_stele_ratio) lines.push(`**Tỷ lệ vỏ/trụ giữa:** ${rr.cortex_stele_ratio}`);
+		if (lines.length) sections[LAYOUT_SECTION_HEADERS[3]] = lines.join('\n');
+	}
+
+	// --- Bột dược liệu ---
+	{
+		const lines = [];
+		for (const [key, p] of Object.entries(powder)) {
+			const label = key === 'leaf_powder' ? 'Bột lá' : 'Bột thân rễ';
+			if (p && (p.color || p.scent)) {
+				const parts = [];
+				if (p.color) parts.push(`màu ${p.color}`);
+				if (p.scent) parts.push(`mùi ${p.scent}`);
+				lines.push(`**${label}:** ${parts.join(', ')}`);
+			}
+		}
+		if (lines.length) sections[LAYOUT_SECTION_HEADERS[4]] = lines.join('\n');
+	}
+
+	// --- Dược lý ---
+	{
+		const acts = phyto.pharmacological_activities || [];
+		const compounds = phyto.major_active_compounds || [];
+		const lines = [];
+		if (compounds.length) lines.push(`**Hoạt chất chính:** ${compounds.join(', ')}`);
+		for (const a of acts) lines.push(`- ${a}`);
+		if (lines.length) sections[LAYOUT_SECTION_HEADERS[5]] = lines.join('\n');
+	}
+
+	// --- DNA Barcode / Fingerprinpt ---
+	{
+		const lines = [];
+		if (mol.gene_target) lines.push(`**Chỉ thị phân tử:** ${mol.gene_target}`);
+		if (mol.amplicon_bp) lines.push(`**Kích thước amplicon:** ${mol.amplicon_bp} bp`);
+		const hits = mol.genbank_blast_hits || [];
+		if (hits.length) {
+			lines.push('', '**Trình tự GenBank tham chiếu:**');
+			for (const h of hits.slice(0, 5)) {
+				lines.push(`- [${h.accession}](https://www.ncbi.nlm.nih.gov/nuccore/${h.accession}) — ${h.title}${h.sequence_length_bp ? ` (${h.sequence_length_bp} bp)` : ''}`);
+			}
+		}
+		if (lines.length) sections[LAYOUT_SECTION_HEADERS[6]] = lines.join('\n');
+	}
+
+	return sections;
+}
+
 function buildSpeciesRecord(speciesNode, lineage, ozIdentifiers, sources = {}) {
 	const { eol, kew, gbif, wikidata, ncbi, ozImages = [], wikiSummary = {}, gbifMedia = [] } = sources;
 	const ottId = String(speciesNode.ott_id);
@@ -608,7 +779,7 @@ function buildSpeciesRecord(speciesNode, lineage, ozIdentifiers, sources = {}) {
 	const descVi = wikiSummary?.description_vi || eol?.description_vi || wikidata?.description_vi || null;
 	const descEn = wikiSummary?.description_en || eol?.description_en || wikidata?.description_en || null;
 
-	return {
+	const record = {
 		schema_version: '1.3.0',
 		taxonomy: {
 			ott_id: speciesNode.ott_id,
@@ -823,6 +994,12 @@ function buildSpeciesRecord(speciesNode, lineage, ozIdentifiers, sources = {}) {
 			occurrence_points: gbif?.sample_occurrences || []
 		}
 	};
+
+	// Sections keyed by the headers in SpeciesDetailTemplate.astro so the site
+	// can render crawled content directly in the template's section slots.
+	record.layout_sections = buildLayoutSections(record);
+
+	return record;
 }
 
 const BATCH_SIZE = 200;
@@ -860,21 +1037,31 @@ async function pullSpeciesList(speciesList, lineage, limit = 5) {
 			const ottId = String(species.ott_id);
 			const ids = ozIdentifiers[ottId] || {};
 
-			try {
-				const [eol, kew, gbif, wikidata, ncbi] = await Promise.all([
-					ids.eol ? fetchEolData(ids.eol) : null,
-					fetchKewPowoData(species.name, ids.ipni),
-					ids.gbif ? fetchGbifData(ids.gbif) : null,
-					ids.wikidata ? fetchWikidataData(ids.wikidata) : null,
-					ids.ncbi ? fetchNcbiData(ids.ncbi) : null
-				]);
+			try {					// Resolve a GBIF ID even when OneZoom is down, via GBIF's own
+					// name-matching API.
+					let gbifId = ids.gbif || null;
+					if (!gbifId) {
+						const gbifMatch = await matchGbifSpecies(species.name);
+						gbifId = gbifMatch?.gbif_id || null;
+						if (gbifId) {
+							console.log(`    -> GBIF name-match: ${gbifMatch.matched_name} (key ${gbifId}, ${gbifMatch.match_type})`);
+						}
+					}
 
-				const wikiSummary = await fetchWikipediaSummary(
-					wikidata?.wikipedia_vi?.title,
-					wikidata?.wikipedia_en?.title
-				);
+					const [eol, kew, gbif, wikidata, ncbi] = await Promise.all([
+						ids.eol ? fetchEolData(ids.eol) : null,
+						fetchKewPowoData(species.name, ids.ipni),
+						gbifId ? fetchGbifData(gbifId) : null,
+						ids.wikidata ? fetchWikidataData(ids.wikidata) : null,
+						ids.ncbi ? fetchNcbiData(ids.ncbi) : null
+					]);					// Wikipedia summary fallback: try the scientific name directly
+					// (VI first, then EN) so we always get a description + thumbnail.
+					const wikiSummary = await fetchWikipediaSummary(
+						wikidata?.wikipedia_vi?.title || species.name,
+						wikidata?.wikipedia_en?.title || species.name
+					);
 
-				const gbifMedia = ids.gbif ? await fetchGbifMedia(ids.gbif) : [];
+					const gbifMedia = gbifId ? await fetchGbifMedia(gbifId) : [];
 
 				const record = buildSpeciesRecord(species, lineage, ozIdentifiers, {
 					eol,
@@ -1117,11 +1304,153 @@ async function runCrawler(targetInput, limit = 5) {
 	await syncMapDataset();
 }
 
+// -- Astro/Tina export --------------------------------------------------------
+// Converts crawled species JSON into content/species/<slug>.mdx files matching
+// tina/config.ts `speciesSchema`. The MDX body is assembled from
+// `layout_sections` so SpeciesDetailTemplate.astro renders the sections.
+
+const ASTRO_CONTENT_DIR = path.join(PROJECT_ROOT, 'content/species');
+
+function yamlString(value) {
+	if (value === null || value === undefined || value === '') return '';
+	const s = String(value);
+	if (/[:#\-\n]|^\s|\s$|["']/.test(s)) {
+		return JSON.stringify(s);
+	}
+	return s;
+}
+
+function yamlList(values) {
+	if (!values || values.length === 0) return [];
+	return values.map((v) => `  - ${yamlString(v)}`);
+}
+
+function buildMdxBody(record) {
+	const sections = record.layout_sections || {};
+	const parts = [];
+	for (const header of LAYOUT_SECTION_HEADERS) {
+		const content = sections[header];
+		if (!content) continue;
+		parts.push(`## ${header}\n\n${content}`);
+	}
+	return parts.join('\n\n');
+}
+
+function recordToMdx(record) {
+	const t = record.taxonomy || {};
+	const ids = record.cross_identifiers || {};
+	const kew = record.external_data_sources?.kew_powo || {};
+	const wiki = record.external_data_sources?.wikidata || {};
+	const media = record.media || {};
+
+	const scientificName = t.scientific_name || '';
+	const genus = t.genus || scientificName.split(' ')[0] || '';
+	const epithet = scientificName.split(' ').slice(1).join(' ') || scientificName;
+
+	const frontmatter = [];
+	frontmatter.push(`name: ${yamlString(scientificName || t.ott_id)}`);
+	frontmatter.push(`latin: ${yamlString(scientificName)}`);
+	if (t.vernacular_names?.vi) frontmatter.push(`commonNameVi: ${yamlString(t.vernacular_names.vi)}`);
+	if (t.vernacular_names?.en) frontmatter.push(`commonNameEn: ${yamlString(t.vernacular_names.en)}`);
+	frontmatter.push(`verified: false`);
+	frontmatter.push(`photoTone: green`);
+	if (t.family) frontmatter.push(`family: ${yamlString(t.family)}`);
+	if (t.family && t.family.toLowerCase() !== 'bambusoideae') {
+		// family field in crawled data is the subfamily for bamboos
+		frontmatter.push(`subfamily: ${yamlString(t.family)}`);
+	}
+	if (genus) frontmatter.push(`genus: ${yamlString(genus)}`);
+	frontmatter.push(`speciesEpithet: ${yamlString(scientificName)}`);
+	if (kew.authorship) frontmatter.push(`author: ${yamlString(kew.authorship)}`);
+	const status = (t.taxonomic_status || 'ACCEPTED') === 'ACCEPTED' ? 'Accepted' : 'Doubtful';
+	frontmatter.push(`nameStatus: ${status}`);
+	if (Array.isArray(t.synonyms) && t.synonyms.length > 0) {
+		frontmatter.push('synonyms:');
+		for (const syn of t.synonyms) frontmatter.push(`  - ${yamlString(syn)}`);
+	}
+
+	if (media.description_en || media.description_vi) {
+		frontmatter.push(`seoDescription: ${yamlString((media.description_en || media.description_vi || '').slice(0, 160))}`);
+	}
+
+	// Source provenance as a comment block in the body
+	const body = buildMdxBody(record);
+	const sourceBlock = [
+		'<!-- Auto-generated by scripts/plantwiki.js --to-astro -->',
+		`<!-- OTT: ${t.ott_id} · GBIF: ${ids.gbif_id ?? 'N/A'} · POWO: ${ids.powo_url ?? 'N/A'} -->`,
+		`<!-- Crawled: ${record.provenance?.last_crawled_at ?? 'N/A'} -->`,
+		'',
+		body || '_(Chưa có nội dung — cần biên tập bổ sung.)_'
+	].join('\n');
+
+	return `---\n${frontmatter.filter(Boolean).join('\n')}\n---\n\n${sourceBlock}\n`;
+}
+
+async function exportToAstro() {
+	console.log('\n=== Exporting crawled species to content/species/*.mdx ===');
+	let exported = 0;
+	let skipped = 0;
+	let errors = 0;
+
+	await fs.mkdir(ASTRO_CONTENT_DIR, { recursive: true });
+
+	async function walk(dir) {
+		let entries;
+		try {
+			entries = await fs.readdir(dir, { withFileTypes: true });
+		} catch {
+			return;
+		}
+		for (const entry of entries) {
+			const fullPath = path.join(dir, entry.name);
+			if (entry.isDirectory()) {
+				await walk(fullPath);
+			} else if (entry.isFile() && entry.name.endsWith('.json')) {
+				try {
+					const record = JSON.parse(await fs.readFile(fullPath, 'utf-8'));
+					const t = record.taxonomy || {};
+					if (!t.scientific_name) {
+						skipped++;
+						continue;
+					}
+					// Match existing content naming: bambusa-vulgaris.mdx
+					const slug = slugify(t.scientific_name).replace(/_/g, '-');
+					const outPath = path.join(ASTRO_CONTENT_DIR, `${slug}.mdx`);
+
+					if (fsSync.existsSync(outPath)) {
+						skipped++;
+						continue;
+					}
+
+					await fs.writeFile(outPath, recordToMdx(record), 'utf-8');
+					console.log(`  -> ${path.relative(process.cwd(), outPath)}`);
+					exported++;
+				} catch (err) {
+					errors++;
+					console.warn(`[WARN] Failed to export ${fullPath}: ${err.message}`);
+				}
+			}
+		}
+	}
+
+	await walk(OUTPUT_DIR);
+	console.log(`\nExport complete: ${exported} files created, ${skipped} skipped (exist or no name), ${errors} errors.`);
+}
+
 async function main() {
 	const args = process.argv.slice(2);
 
 	if (args.includes('--sync-map')) {
 		await syncMapDataset();
+		if (args.includes('--to-astro')) {
+			await exportToAstro();
+		}
+		return;
+	}
+
+	if (args.includes('--to-astro')) {
+		// Export existing crawled records without crawling again
+		await exportToAstro();
 		return;
 	}
 

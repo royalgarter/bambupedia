@@ -1,0 +1,306 @@
+{
+  "schema_version": "1.3.0",
+  "taxonomy": {
+    "ott_id": 7589010,
+    "scientific_name": "Zingiber mizoramensis",
+    "authority": null,
+    "genus": "Zingiber",
+    "family": "Zingiberaceae",
+    "category": "ginger",
+    "rank": "species",
+    "taxonomic_status": "ACCEPTED",
+    "vernacular_names": {
+      "vi": null,
+      "en": null
+    },
+    "tax_sources": [
+      "gbif:9433153"
+    ],
+    "synonyms": [],
+    "lineage": [
+      {
+        "ott_id": 207467,
+        "name": "Zingiberaceae",
+        "rank": "family"
+      },
+      {
+        "ott_id": 627015,
+        "name": "Zingiberales",
+        "rank": "order"
+      },
+      {
+        "ott_id": 225270,
+        "name": "commelinids",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 5308424,
+        "name": "Petrosaviidae",
+        "rank": "subclass"
+      },
+      {
+        "ott_id": 1058517,
+        "name": "Liliopsida",
+        "rank": "class"
+      },
+      {
+        "ott_id": 5298374,
+        "name": "Mesangiospermae",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 99252,
+        "name": "Magnoliopsida",
+        "rank": "class"
+      },
+      {
+        "ott_id": 10218,
+        "name": "Spermatophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 1007992,
+        "name": "Euphyllophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 10210,
+        "name": "Tracheophyta",
+        "rank": "phylum"
+      },
+      {
+        "ott_id": 56610,
+        "name": "Embryophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 916750,
+        "name": "Streptophyta",
+        "rank": "phylum"
+      },
+      {
+        "ott_id": 361838,
+        "name": "Chloroplastida",
+        "rank": "kingdom"
+      },
+      {
+        "ott_id": 5268475,
+        "name": "Archaeplastida",
+        "rank": "kingdom"
+      },
+      {
+        "ott_id": 304358,
+        "name": "Eukaryota",
+        "rank": "domain"
+      },
+      {
+        "ott_id": 93302,
+        "name": "cellular organisms",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 805080,
+        "name": "life",
+        "rank": "no rank"
+      }
+    ]
+  },
+  "media": {
+    "primary_image_url": null,
+    "images": [],
+    "description_vi": null,
+    "description_en": null
+  },
+  "cross_identifiers": {
+    "ncbi_id": null,
+    "gbif_id": null,
+    "ipni_lsid": null,
+    "wfo_id": null,
+    "eol_id": null,
+    "wikidata_id": null,
+    "iucn_id": null,
+    "powo_url": null,
+    "wfo_url": null,
+    "eol_url": null,
+    "gbif_url": "https://www.gbif.org/species/10707701",
+    "wikidata_url": null,
+    "ncbi_taxonomy_url": null,
+    "iucn_url": null,
+    "wikipedia_vi_url": null,
+    "wikipedia_en_url": null,
+    "wiki_monograph_url": "/ginger/zingiber/zingiber_mizoramensis"
+  },
+  "nomenclatural_citation": {
+    "publication": null,
+    "publication_year": null,
+    "reference_collation": null,
+    "bhl_link": null
+  },
+  "external_data_sources": {
+    "eol": null,
+    "kew_powo": null,
+    "gbif": {
+      "gbif_id": 10707701,
+      "gbif_url": "https://www.gbif.org/species/10707701",
+      "taxonomic_status": "ACCEPTED",
+      "rank": "SPECIES",
+      "vn_occurrence_count": 0,
+      "sample_occurrences": []
+    },
+    "wikidata": null,
+    "ncbi_genbank": null
+  },
+  "provenance": {
+    "curation_status": "crawled_scaffold",
+    "source": "Open Tree of Life + OneZoom + Kew IPNI/POWO + EOL + GBIF + NCBI + Wikidata + Wikipedia",
+    "last_crawled_at": "2026-09-24T09:56:20.647Z",
+    "vouchers": []
+  },
+  "phenomics": {
+    "macro_morphology": {
+      "habit": {
+        "growth_form": null,
+        "height_cm": null,
+        "leaf_count": null
+      },
+      "leaf": {
+        "blade": {
+          "shape": null,
+          "length_cm": null,
+          "width_cm": null,
+          "adaxial_pattern": null,
+          "abaxial_pubescence": null
+        },
+        "petiole": {
+          "length_cm": null,
+          "cross_section_shape": null,
+          "color": null
+        },
+        "sheath": {
+          "length_cm": null,
+          "color": null,
+          "pubescence": null
+        },
+        "ligule": {
+          "length_mm": null,
+          "color": null,
+          "pubescence": null
+        }
+      },
+      "rhizome_and_roots": {
+        "rhizome_diameter_cm": null,
+        "segment_length_cm": null,
+        "internal_color_young": null,
+        "internal_color_mature_bark": null,
+        "internal_color_mature_core": null,
+        "tuberous_roots": {
+          "present": null,
+          "dimensions_cm": null,
+          "interior_color": null
+        }
+      },
+      "inflorescence_and_flower": {
+        "position": null,
+        "peduncle_length_cm": null,
+        "bracts": {
+          "shape": null,
+          "dimensions_cm": null,
+          "color_upper": null,
+          "color_lower": null
+        },
+        "calyx": {
+          "color": null,
+          "dimensions_cm": null,
+          "lobes": null
+        },
+        "corolla": {
+          "tube_length_cm": null,
+          "dorsal_lobe_color": null,
+          "lateral_lobes_color": null
+        },
+        "labellum": {
+          "shape": null,
+          "dimensions_cm": null,
+          "split_depth_mm": null,
+          "color": null,
+          "split_area_color": null
+        },
+        "lateral_staminodes": {
+          "shape": null,
+          "color_upper": null,
+          "color_lower": null
+        },
+        "stamen_and_anther": {
+          "anther_color": null,
+          "spurs_present": null,
+          "spurs_shape": null,
+          "spurs_length_mm": null,
+          "common_crest_shape": null
+        },
+        "pollen": {
+          "shape": null,
+          "diameter_um": null,
+          "color": null
+        },
+        "pistil_and_ovary": {
+          "carpel_count": null,
+          "ovary_pubescence": null,
+          "epigynous_glands_length_cm": null,
+          "style_length_cm": null,
+          "stigma_shape": null
+        }
+      }
+    },
+    "micro_anatomy": {
+      "leaf_and_petiole": {
+        "petiole_cross_section_geometry": null,
+        "air_cavity_geometry": null,
+        "trichome_type": null,
+        "stomata_type": null,
+        "stomata_distribution": null
+      },
+      "rhizome_and_root": {
+        "cortex_stele_ratio": null,
+        "periderm_layers": null,
+        "cortical_vascular_bundles_count": null,
+        "endodermis_casparian_strip": null,
+        "starch_distribution": null
+      }
+    },
+    "powder_microscopy": {
+      "leaf_powder": {
+        "color": null,
+        "scent": null,
+        "diagnostic_fragments": []
+      },
+      "rhizome_powder": {
+        "color": null,
+        "scent": null,
+        "diagnostic_fragments": []
+      }
+    },
+    "molecular_barcode": {
+      "gene_target": "ITS rDNA",
+      "amplicon_bp": null,
+      "fasta_sequence": null,
+      "genbank_blast_hits": []
+    },
+    "phytochemistry": {
+      "essential_oils_volatile_compounds_count": null,
+      "major_active_compounds": [],
+      "pharmacological_activities": [],
+      "traditional_uses": []
+    }
+  },
+  "vietnam_distribution": {
+    "native_status": null,
+    "agro_ecological_zones": [],
+    "provinces": [],
+    "protected_areas": [],
+    "occurrence_points": []
+  },
+  "layout_sections": {
+    "Sinh thái & phân bố": "**Họ:** Zingiberaceae · **Chi:** *Zingiber* · **Loài:** *Zingiber mizoramensis*\n\n[Xem dữ liệu phân bố trên GBIF](https://www.gbif.org/species/10707701)",
+    "DNA Barcode / Fingerprinpt": "**Chỉ thị phân tử:** ITS rDNA"
+  }
+}

@@ -1,0 +1,904 @@
+{
+  "schema_version": "1.3.0",
+  "taxonomy": {
+    "ott_id": 733243,
+    "scientific_name": "Zingiber zerumbet",
+    "authority": "T.Lestib.",
+    "genus": "Zingiber",
+    "family": "Zingiberaceae",
+    "category": "ginger",
+    "rank": "species",
+    "taxonomic_status": "ACCEPTED",
+    "vernacular_names": {
+      "vi": null,
+      "en": null
+    },
+    "tax_sources": [
+      "ncbi:311405",
+      "gbif:2757108",
+      "irmng:11036382"
+    ],
+    "synonyms": [
+      "Amomum zerumbet",
+      "Zerumbet zingiber",
+      "Zingiber darceyi",
+      "Zingiber sylvestre oppr"
+    ],
+    "lineage": [
+      {
+        "ott_id": 207467,
+        "name": "Zingiberaceae",
+        "rank": "family"
+      },
+      {
+        "ott_id": 627015,
+        "name": "Zingiberales",
+        "rank": "order"
+      },
+      {
+        "ott_id": 225270,
+        "name": "commelinids",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 5308424,
+        "name": "Petrosaviidae",
+        "rank": "subclass"
+      },
+      {
+        "ott_id": 1058517,
+        "name": "Liliopsida",
+        "rank": "class"
+      },
+      {
+        "ott_id": 5298374,
+        "name": "Mesangiospermae",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 99252,
+        "name": "Magnoliopsida",
+        "rank": "class"
+      },
+      {
+        "ott_id": 10218,
+        "name": "Spermatophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 1007992,
+        "name": "Euphyllophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 10210,
+        "name": "Tracheophyta",
+        "rank": "phylum"
+      },
+      {
+        "ott_id": 56610,
+        "name": "Embryophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 916750,
+        "name": "Streptophyta",
+        "rank": "phylum"
+      },
+      {
+        "ott_id": 361838,
+        "name": "Chloroplastida",
+        "rank": "kingdom"
+      },
+      {
+        "ott_id": 5268475,
+        "name": "Archaeplastida",
+        "rank": "kingdom"
+      },
+      {
+        "ott_id": 304358,
+        "name": "Eukaryota",
+        "rank": "domain"
+      },
+      {
+        "ott_id": 93302,
+        "name": "cellular organisms",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 805080,
+        "name": "life",
+        "rank": "no rank"
+      }
+    ]
+  },
+  "media": {
+    "primary_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Zingiber_zerumbet_05.JPG/330px-Zingiber_zerumbet_05.JPG?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "images": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Zingiber_zerumbet_05.JPG/330px-Zingiber_zerumbet_05.JPG?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+        "source": "wikipedia",
+        "license": null,
+        "attribution": null
+      },
+      {
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/607534867/original.jpg",
+        "source": "gbif",
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Pierre Cartier"
+      },
+      {
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/607534817/original.jpg",
+        "source": "gbif",
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Pierre Cartier"
+      },
+      {
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/605847861/original.jpg",
+        "source": "gbif",
+        "license": "http://creativecommons.org/licenses/by-nc/4.0/",
+        "attribution": "James Bevan"
+      },
+      {
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/605847870/original.jpg",
+        "source": "gbif",
+        "license": "http://creativecommons.org/licenses/by-nc/4.0/",
+        "attribution": "James Bevan"
+      },
+      {
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/605847887/original.jpg",
+        "source": "gbif",
+        "license": "http://creativecommons.org/licenses/by-nc/4.0/",
+        "attribution": "James Bevan"
+      }
+    ],
+    "description_vi": "Gừng gió hay gừng dại, ngải xanh, ngải mặt trời là cây thân thảo thuộc họ Gừng.",
+    "description_en": null
+  },
+  "cross_identifiers": {
+    "ncbi_id": null,
+    "gbif_id": null,
+    "ipni_lsid": "urn:lsid:ipni.org:names:798309-1",
+    "wfo_id": "wfo-0000615754",
+    "eol_id": null,
+    "wikidata_id": null,
+    "iucn_id": null,
+    "powo_url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:798309-1",
+    "wfo_url": "https://www.worldfloraonline.org/taxon/wfo-0000615754",
+    "eol_url": null,
+    "gbif_url": "https://www.gbif.org/species/2757108",
+    "wikidata_url": null,
+    "ncbi_taxonomy_url": null,
+    "iucn_url": null,
+    "wikipedia_vi_url": null,
+    "wikipedia_en_url": null,
+    "wiki_monograph_url": "/ginger/zingiber/zingiber_zerumbet"
+  },
+  "nomenclatural_citation": {
+    "publication": "Ann. Sci. Nat., Bot.",
+    "publication_year": 1841,
+    "reference_collation": "sér. 2, 15: 329",
+    "bhl_link": null
+  },
+  "external_data_sources": {
+    "eol": null,
+    "kew_powo": {
+      "ipni_id": "798309-1",
+      "ipni_lsid": "urn:lsid:ipni.org:names:798309-1",
+      "authorship": "T.Lestib.",
+      "publication": "Ann. Sci. Nat., Bot.",
+      "publication_year": 1841,
+      "reference_collation": "sér. 2, 15: 329",
+      "wfo_id": "wfo-0000615754",
+      "wfo_url": "https://www.worldfloraonline.org/taxon/wfo-0000615754",
+      "in_powo": true,
+      "powo_url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:798309-1",
+      "bhl_link": null
+    },
+    "gbif": {
+      "gbif_id": 2757108,
+      "gbif_url": "https://www.gbif.org/species/2757108",
+      "taxonomic_status": "ACCEPTED",
+      "rank": "SPECIES",
+      "vn_occurrence_count": 64,
+      "sample_occurrences": [
+        {
+          "latitude": 11.405213,
+          "longitude": 107.405708,
+          "locality": "Dak Lua, Dong Nai, VN",
+          "province": "Đồng Nai",
+          "year": 2026,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 6480142402
+        },
+        {
+          "latitude": 11.434838,
+          "longitude": 107.428305,
+          "locality": "Dak Lua, Dong Nai, VN",
+          "province": "Đồng Nai",
+          "year": 2026,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 6479717903
+        },
+        {
+          "latitude": 22.329055,
+          "longitude": 105.647675,
+          "locality": "Ba Be, Bac Kan, VN",
+          "province": "Bắc Kạn",
+          "year": 2025,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 5935945490
+        },
+        {
+          "latitude": 11.06002,
+          "longitude": 106.52913,
+          "locality": "Địa Đạo Bến Đình - Cột Điện Ant 116B - Tỉnh Lộ 15 - Xã Nhuận Đức, Nhuận Đức, Củ Chi, Hồ Chí Minh, Vietnam",
+          "province": "Hồ Chí Minh city",
+          "year": 2025,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 5293231705
+        },
+        {
+          "latitude": 11.405795,
+          "longitude": 107.405913,
+          "locality": "Tân Phú District, Dong Nai, Vietnam",
+          "province": "Đồng Nai",
+          "year": 2025,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 6129876501
+        },
+        {
+          "latitude": 11.37637,
+          "longitude": 107.058661,
+          "locality": "Vinh Cuu, Dong Nai, VN",
+          "province": "Bình Phước",
+          "year": 2025,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 5935310980
+        },
+        {
+          "latitude": 20.65585,
+          "longitude": 105.07187,
+          "locality": "Mai Chau, Hoa Binh, VN",
+          "province": "Hòa Bình",
+          "year": 2025,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 6130278669
+        },
+        {
+          "latitude": 11.060857,
+          "longitude": 106.528695,
+          "locality": "Địa Đạo Bến Đình - Cột Điện Ant 116B - Tỉnh Lộ 15 - Xã Nhuận Đức, Nhuận Đức, Củ Chi, Hồ Chí Minh, Vietnam",
+          "province": "Hồ Chí Minh city",
+          "year": 2025,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 6130353311
+        },
+        {
+          "latitude": 20.948467,
+          "longitude": 105.847124,
+          "locality": "Tứ Hiệp, Thanh Trì, Hà Nội, Vietnam",
+          "province": "Hà Nội",
+          "year": 2025,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 5935795467
+        },
+        {
+          "latitude": 11.434719,
+          "longitude": 107.428285,
+          "locality": "CCPH+4M4, Dong Nai, Tân Phú District, Dong Nai, Vietnam",
+          "province": "Đồng Nai",
+          "year": 2025,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 5935536496
+        },
+        {
+          "latitude": 11.99442,
+          "longitude": 108.755425,
+          "locality": "Điểm Đến Của Khu Du Lịch Sinh Thái-Vườn Quốc Gia Phước Bình, Bac Ai, Ninh Thuan, VN",
+          "province": "Ninh Thuận",
+          "year": 2025,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 6131205880
+        },
+        {
+          "latitude": 11.423837,
+          "longitude": 107.428902,
+          "locality": "CCFH+H8W, Dong Nai, Tân Phú, Đồng Nai, Việt Nam",
+          "province": "Đồng Nai",
+          "year": 2024,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 4935716076
+        },
+        {
+          "latitude": 11.434394,
+          "longitude": 107.428872,
+          "locality": "CCMH+MP Cầu Bến Cự, Dong Nai, Tân Phú, Đồng Nai, Việt Nam",
+          "province": "Đồng Nai",
+          "year": 2024,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 6129919970
+        },
+        {
+          "latitude": 10.16025,
+          "longitude": 104.63269,
+          "locality": "Nui Hon Chong (Mt. Hon Chong)",
+          "province": "Kien Giang",
+          "year": 2024,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 6196924102
+        },
+        {
+          "latitude": 11.060456,
+          "longitude": 106.528053,
+          "locality": "3G5H+P8, Phạm Văn Cội, Cu Chi, Hồ Chí Minh, Vietnam",
+          "province": "Hồ Chí Minh city",
+          "year": 2024,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 6131158445
+        },
+        {
+          "latitude": 11.061531,
+          "longitude": 106.528244,
+          "locality": "Củ Chi, VN-HC, VN",
+          "province": "Hồ Chí Minh city",
+          "year": 2023,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 6130136296
+        },
+        {
+          "latitude": 20.644424,
+          "longitude": 105.07119,
+          "locality": "Chieng Chau, Mai Chau, Hoa Binh, VN",
+          "province": "Hòa Bình",
+          "year": 2023,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 4919314647
+        },
+        {
+          "latitude": 11.41803,
+          "longitude": 107.424538,
+          "locality": "Dak Lua, Tan Phu, Dong Nai, VN",
+          "province": "Đồng Nai",
+          "year": 2023,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 4919248704
+        },
+        {
+          "latitude": 11.384405,
+          "longitude": 107.061347,
+          "locality": "Vinh Cuu, Dong Nai, VN",
+          "province": "Đồng Nai",
+          "year": 2022,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 5759958405
+        },
+        {
+          "latitude": 20.35167,
+          "longitude": 105.59056,
+          "locality": "Cúc Phương National Park, ca. 1 km NW of park center (Bong) on trail to Khan village.",
+          "province": null,
+          "year": 2019,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 3059538417
+        },
+        {
+          "latitude": 12.120471,
+          "longitude": 108.948509,
+          "locality": "Yersin House",
+          "province": "Khánh Hòa",
+          "year": 2016,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 4028788319
+        },
+        {
+          "latitude": 11.423495,
+          "longitude": 107.428436,
+          "locality": "Tân Phú District, Đồng Nai, Dong Nai, Vietnam",
+          "province": "Đồng Nai",
+          "year": 2016,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 4919165814
+        },
+        {
+          "latitude": 11.412471,
+          "longitude": 107.422225,
+          "locality": "Tân Phú, VN-DN, VN",
+          "province": "Đồng Nai",
+          "year": 2015,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 5007829663
+        },
+        {
+          "latitude": 11.412976,
+          "longitude": 107.421839,
+          "locality": "Tân Phú, VN-DN, VN",
+          "province": "Đồng Nai",
+          "year": 2015,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 5008052577
+        },
+        {
+          "latitude": 11.423884,
+          "longitude": 107.425806,
+          "locality": "Tân Phú District, Dong Nai, Вьетнам",
+          "province": "Đồng Nai",
+          "year": 2014,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 4919539329
+        },
+        {
+          "latitude": 11.400556,
+          "longitude": 107.598333,
+          "locality": "Viet Nam:Lam Dong:Da Hoai district, Hà Lâm",
+          "province": "Lâm Đồng",
+          "year": 2008,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": "Edinburgh (E) Herbarium Specimens",
+          "gbif_occurrence_id": 574989941
+        },
+        {
+          "latitude": 11.400556,
+          "longitude": 107.598333,
+          "locality": "Viet Nam:Lam Dong:Da Hoai district, Hà Lâm",
+          "province": "Lâm Đồng",
+          "year": 2008,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": "Edinburgh (E) Herbarium Specimens",
+          "gbif_occurrence_id": 574989942
+        }
+      ]
+    },
+    "wikidata": null,
+    "ncbi_genbank": null
+  },
+  "provenance": {
+    "curation_status": "crawled_scaffold",
+    "source": "Open Tree of Life + OneZoom + Kew IPNI/POWO + EOL + GBIF + NCBI + Wikidata + Wikipedia",
+    "last_crawled_at": "2026-09-24T09:52:57.689Z",
+    "vouchers": []
+  },
+  "phenomics": {
+    "macro_morphology": {
+      "habit": {
+        "growth_form": null,
+        "height_cm": null,
+        "leaf_count": null
+      },
+      "leaf": {
+        "blade": {
+          "shape": null,
+          "length_cm": null,
+          "width_cm": null,
+          "adaxial_pattern": null,
+          "abaxial_pubescence": null
+        },
+        "petiole": {
+          "length_cm": null,
+          "cross_section_shape": null,
+          "color": null
+        },
+        "sheath": {
+          "length_cm": null,
+          "color": null,
+          "pubescence": null
+        },
+        "ligule": {
+          "length_mm": null,
+          "color": null,
+          "pubescence": null
+        }
+      },
+      "rhizome_and_roots": {
+        "rhizome_diameter_cm": null,
+        "segment_length_cm": null,
+        "internal_color_young": null,
+        "internal_color_mature_bark": null,
+        "internal_color_mature_core": null,
+        "tuberous_roots": {
+          "present": null,
+          "dimensions_cm": null,
+          "interior_color": null
+        }
+      },
+      "inflorescence_and_flower": {
+        "position": null,
+        "peduncle_length_cm": null,
+        "bracts": {
+          "shape": null,
+          "dimensions_cm": null,
+          "color_upper": null,
+          "color_lower": null
+        },
+        "calyx": {
+          "color": null,
+          "dimensions_cm": null,
+          "lobes": null
+        },
+        "corolla": {
+          "tube_length_cm": null,
+          "dorsal_lobe_color": null,
+          "lateral_lobes_color": null
+        },
+        "labellum": {
+          "shape": null,
+          "dimensions_cm": null,
+          "split_depth_mm": null,
+          "color": null,
+          "split_area_color": null
+        },
+        "lateral_staminodes": {
+          "shape": null,
+          "color_upper": null,
+          "color_lower": null
+        },
+        "stamen_and_anther": {
+          "anther_color": null,
+          "spurs_present": null,
+          "spurs_shape": null,
+          "spurs_length_mm": null,
+          "common_crest_shape": null
+        },
+        "pollen": {
+          "shape": null,
+          "diameter_um": null,
+          "color": null
+        },
+        "pistil_and_ovary": {
+          "carpel_count": null,
+          "ovary_pubescence": null,
+          "epigynous_glands_length_cm": null,
+          "style_length_cm": null,
+          "stigma_shape": null
+        }
+      }
+    },
+    "micro_anatomy": {
+      "leaf_and_petiole": {
+        "petiole_cross_section_geometry": null,
+        "air_cavity_geometry": null,
+        "trichome_type": null,
+        "stomata_type": null,
+        "stomata_distribution": null
+      },
+      "rhizome_and_root": {
+        "cortex_stele_ratio": null,
+        "periderm_layers": null,
+        "cortical_vascular_bundles_count": null,
+        "endodermis_casparian_strip": null,
+        "starch_distribution": null
+      }
+    },
+    "powder_microscopy": {
+      "leaf_powder": {
+        "color": null,
+        "scent": null,
+        "diagnostic_fragments": []
+      },
+      "rhizome_powder": {
+        "color": null,
+        "scent": null,
+        "diagnostic_fragments": []
+      }
+    },
+    "molecular_barcode": {
+      "gene_target": "ITS rDNA",
+      "amplicon_bp": null,
+      "fasta_sequence": null,
+      "genbank_blast_hits": []
+    },
+    "phytochemistry": {
+      "essential_oils_volatile_compounds_count": null,
+      "major_active_compounds": [],
+      "pharmacological_activities": [],
+      "traditional_uses": []
+    }
+  },
+  "vietnam_distribution": {
+    "native_status": "Recorded in Vietnam",
+    "agro_ecological_zones": [],
+    "provinces": [],
+    "protected_areas": [],
+    "occurrence_points": [
+      {
+        "latitude": 11.405213,
+        "longitude": 107.405708,
+        "locality": "Dak Lua, Dong Nai, VN",
+        "province": "Đồng Nai",
+        "year": 2026,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 6480142402
+      },
+      {
+        "latitude": 11.434838,
+        "longitude": 107.428305,
+        "locality": "Dak Lua, Dong Nai, VN",
+        "province": "Đồng Nai",
+        "year": 2026,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 6479717903
+      },
+      {
+        "latitude": 22.329055,
+        "longitude": 105.647675,
+        "locality": "Ba Be, Bac Kan, VN",
+        "province": "Bắc Kạn",
+        "year": 2025,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 5935945490
+      },
+      {
+        "latitude": 11.06002,
+        "longitude": 106.52913,
+        "locality": "Địa Đạo Bến Đình - Cột Điện Ant 116B - Tỉnh Lộ 15 - Xã Nhuận Đức, Nhuận Đức, Củ Chi, Hồ Chí Minh, Vietnam",
+        "province": "Hồ Chí Minh city",
+        "year": 2025,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 5293231705
+      },
+      {
+        "latitude": 11.405795,
+        "longitude": 107.405913,
+        "locality": "Tân Phú District, Dong Nai, Vietnam",
+        "province": "Đồng Nai",
+        "year": 2025,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 6129876501
+      },
+      {
+        "latitude": 11.37637,
+        "longitude": 107.058661,
+        "locality": "Vinh Cuu, Dong Nai, VN",
+        "province": "Bình Phước",
+        "year": 2025,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 5935310980
+      },
+      {
+        "latitude": 20.65585,
+        "longitude": 105.07187,
+        "locality": "Mai Chau, Hoa Binh, VN",
+        "province": "Hòa Bình",
+        "year": 2025,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 6130278669
+      },
+      {
+        "latitude": 11.060857,
+        "longitude": 106.528695,
+        "locality": "Địa Đạo Bến Đình - Cột Điện Ant 116B - Tỉnh Lộ 15 - Xã Nhuận Đức, Nhuận Đức, Củ Chi, Hồ Chí Minh, Vietnam",
+        "province": "Hồ Chí Minh city",
+        "year": 2025,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 6130353311
+      },
+      {
+        "latitude": 20.948467,
+        "longitude": 105.847124,
+        "locality": "Tứ Hiệp, Thanh Trì, Hà Nội, Vietnam",
+        "province": "Hà Nội",
+        "year": 2025,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 5935795467
+      },
+      {
+        "latitude": 11.434719,
+        "longitude": 107.428285,
+        "locality": "CCPH+4M4, Dong Nai, Tân Phú District, Dong Nai, Vietnam",
+        "province": "Đồng Nai",
+        "year": 2025,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 5935536496
+      },
+      {
+        "latitude": 11.99442,
+        "longitude": 108.755425,
+        "locality": "Điểm Đến Của Khu Du Lịch Sinh Thái-Vườn Quốc Gia Phước Bình, Bac Ai, Ninh Thuan, VN",
+        "province": "Ninh Thuận",
+        "year": 2025,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 6131205880
+      },
+      {
+        "latitude": 11.423837,
+        "longitude": 107.428902,
+        "locality": "CCFH+H8W, Dong Nai, Tân Phú, Đồng Nai, Việt Nam",
+        "province": "Đồng Nai",
+        "year": 2024,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 4935716076
+      },
+      {
+        "latitude": 11.434394,
+        "longitude": 107.428872,
+        "locality": "CCMH+MP Cầu Bến Cự, Dong Nai, Tân Phú, Đồng Nai, Việt Nam",
+        "province": "Đồng Nai",
+        "year": 2024,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 6129919970
+      },
+      {
+        "latitude": 10.16025,
+        "longitude": 104.63269,
+        "locality": "Nui Hon Chong (Mt. Hon Chong)",
+        "province": "Kien Giang",
+        "year": 2024,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 6196924102
+      },
+      {
+        "latitude": 11.060456,
+        "longitude": 106.528053,
+        "locality": "3G5H+P8, Phạm Văn Cội, Cu Chi, Hồ Chí Minh, Vietnam",
+        "province": "Hồ Chí Minh city",
+        "year": 2024,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 6131158445
+      },
+      {
+        "latitude": 11.061531,
+        "longitude": 106.528244,
+        "locality": "Củ Chi, VN-HC, VN",
+        "province": "Hồ Chí Minh city",
+        "year": 2023,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 6130136296
+      },
+      {
+        "latitude": 20.644424,
+        "longitude": 105.07119,
+        "locality": "Chieng Chau, Mai Chau, Hoa Binh, VN",
+        "province": "Hòa Bình",
+        "year": 2023,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 4919314647
+      },
+      {
+        "latitude": 11.41803,
+        "longitude": 107.424538,
+        "locality": "Dak Lua, Tan Phu, Dong Nai, VN",
+        "province": "Đồng Nai",
+        "year": 2023,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 4919248704
+      },
+      {
+        "latitude": 11.384405,
+        "longitude": 107.061347,
+        "locality": "Vinh Cuu, Dong Nai, VN",
+        "province": "Đồng Nai",
+        "year": 2022,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 5759958405
+      },
+      {
+        "latitude": 20.35167,
+        "longitude": 105.59056,
+        "locality": "Cúc Phương National Park, ca. 1 km NW of park center (Bong) on trail to Khan village.",
+        "province": null,
+        "year": 2019,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 3059538417
+      },
+      {
+        "latitude": 12.120471,
+        "longitude": 108.948509,
+        "locality": "Yersin House",
+        "province": "Khánh Hòa",
+        "year": 2016,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 4028788319
+      },
+      {
+        "latitude": 11.423495,
+        "longitude": 107.428436,
+        "locality": "Tân Phú District, Đồng Nai, Dong Nai, Vietnam",
+        "province": "Đồng Nai",
+        "year": 2016,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 4919165814
+      },
+      {
+        "latitude": 11.412471,
+        "longitude": 107.422225,
+        "locality": "Tân Phú, VN-DN, VN",
+        "province": "Đồng Nai",
+        "year": 2015,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 5007829663
+      },
+      {
+        "latitude": 11.412976,
+        "longitude": 107.421839,
+        "locality": "Tân Phú, VN-DN, VN",
+        "province": "Đồng Nai",
+        "year": 2015,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 5008052577
+      },
+      {
+        "latitude": 11.423884,
+        "longitude": 107.425806,
+        "locality": "Tân Phú District, Dong Nai, Вьетнам",
+        "province": "Đồng Nai",
+        "year": 2014,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 4919539329
+      },
+      {
+        "latitude": 11.400556,
+        "longitude": 107.598333,
+        "locality": "Viet Nam:Lam Dong:Da Hoai district, Hà Lâm",
+        "province": "Lâm Đồng",
+        "year": 2008,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": "Edinburgh (E) Herbarium Specimens",
+        "gbif_occurrence_id": 574989941
+      },
+      {
+        "latitude": 11.400556,
+        "longitude": 107.598333,
+        "locality": "Viet Nam:Lam Dong:Da Hoai district, Hà Lâm",
+        "province": "Lâm Đồng",
+        "year": 2008,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": "Edinburgh (E) Herbarium Specimens",
+        "gbif_occurrence_id": 574989942
+      }
+    ]
+  },
+  "layout_sections": {
+    "Sinh thái & phân bố": "Gừng gió hay gừng dại, ngải xanh, ngải mặt trời là cây thân thảo thuộc họ Gừng.\n\n**Họ:** Zingiberaceae · **Chi:** *Zingiber* · **Loài:** *Zingiber zerumbet*\n**Tác giả mô tả:** T.Lestib. (1841)\n**Tình trạng tại Việt Nam:** Recorded in Vietnam\n\n**Ghi nhận phân bố (GBIF):**\n- Đồng Nai (2026) — 11.405, 107.406\n- Đồng Nai (2026) — 11.435, 107.428\n- Bắc Kạn (2025) — 22.329, 105.648\n- Hồ Chí Minh city (2025) — 11.060, 106.529\n- Đồng Nai (2025) — 11.406, 107.406\n- Bình Phước (2025) — 11.376, 107.059\n- Hòa Bình (2025) — 20.656, 105.072\n- Hồ Chí Minh city (2025) — 11.061, 106.529\n- Hà Nội (2025) — 20.948, 105.847\n- Đồng Nai (2025) — 11.435, 107.428",
+    "DNA Barcode / Fingerprinpt": "**Chỉ thị phân tử:** ITS rDNA"
+  }
+}

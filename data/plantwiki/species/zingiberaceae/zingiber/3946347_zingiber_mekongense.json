@@ -1,0 +1,391 @@
+{
+  "schema_version": "1.3.0",
+  "taxonomy": {
+    "ott_id": 3946347,
+    "scientific_name": "Zingiber mekongense",
+    "authority": "Gagnep.",
+    "genus": "Zingiber",
+    "family": "Zingiberaceae",
+    "category": "ginger",
+    "rank": "species",
+    "taxonomic_status": "ACCEPTED",
+    "vernacular_names": {
+      "vi": null,
+      "en": null
+    },
+    "tax_sources": [
+      "gbif:2757192"
+    ],
+    "synonyms": [],
+    "lineage": [
+      {
+        "ott_id": 207467,
+        "name": "Zingiberaceae",
+        "rank": "family"
+      },
+      {
+        "ott_id": 627015,
+        "name": "Zingiberales",
+        "rank": "order"
+      },
+      {
+        "ott_id": 225270,
+        "name": "commelinids",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 5308424,
+        "name": "Petrosaviidae",
+        "rank": "subclass"
+      },
+      {
+        "ott_id": 1058517,
+        "name": "Liliopsida",
+        "rank": "class"
+      },
+      {
+        "ott_id": 5298374,
+        "name": "Mesangiospermae",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 99252,
+        "name": "Magnoliopsida",
+        "rank": "class"
+      },
+      {
+        "ott_id": 10218,
+        "name": "Spermatophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 1007992,
+        "name": "Euphyllophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 10210,
+        "name": "Tracheophyta",
+        "rank": "phylum"
+      },
+      {
+        "ott_id": 56610,
+        "name": "Embryophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 916750,
+        "name": "Streptophyta",
+        "rank": "phylum"
+      },
+      {
+        "ott_id": 361838,
+        "name": "Chloroplastida",
+        "rank": "kingdom"
+      },
+      {
+        "ott_id": 5268475,
+        "name": "Archaeplastida",
+        "rank": "kingdom"
+      },
+      {
+        "ott_id": 304358,
+        "name": "Eukaryota",
+        "rank": "domain"
+      },
+      {
+        "ott_id": 93302,
+        "name": "cellular organisms",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 805080,
+        "name": "life",
+        "rank": "no rank"
+      }
+    ]
+  },
+  "media": {
+    "primary_image_url": "https://iiif.rbge.org.uk/herb/iiif/E00808147/full/1600,/0/default.jpg",
+    "images": [
+      {
+        "url": "https://iiif.rbge.org.uk/herb/iiif/E00808147/full/1600,/0/default.jpg",
+        "source": "gbif",
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Royal Botanic Garden Edinburgh"
+      },
+      {
+        "url": "https://iiif.rbge.org.uk/herb/iiif/E00808147/full/300,/0/default.jpg",
+        "source": "gbif",
+        "license": null,
+        "attribution": "RBGE"
+      },
+      {
+        "url": "https://iiif.rbge.org.uk/herb/iiif/E00808186/full/1600,/0/default.jpg",
+        "source": "gbif",
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Royal Botanic Garden Edinburgh"
+      },
+      {
+        "url": "https://iiif.rbge.org.uk/herb/iiif/E00808186/full/300,/0/default.jpg",
+        "source": "gbif",
+        "license": null,
+        "attribution": "RBGE"
+      },
+      {
+        "url": "https://iiif.rbge.org.uk/herb/iiif/E00643327/full/1600,/0/default.jpg",
+        "source": "gbif",
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Royal Botanic Garden Edinburgh"
+      }
+    ],
+    "description_vi": "Gừng Mê Kông là một loài thực vật có hoa trong họ Gừng. Loài này được François Gagnepain miêu tả khoa học đầu tiên năm 1907.",
+    "description_en": null
+  },
+  "cross_identifiers": {
+    "ncbi_id": null,
+    "gbif_id": null,
+    "ipni_lsid": "urn:lsid:ipni.org:names:873060-1",
+    "wfo_id": "wfo-0000617101",
+    "eol_id": null,
+    "wikidata_id": null,
+    "iucn_id": null,
+    "powo_url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:873060-1",
+    "wfo_url": "https://www.worldfloraonline.org/taxon/wfo-0000617101",
+    "eol_url": null,
+    "gbif_url": "https://www.gbif.org/species/2757192",
+    "wikidata_url": null,
+    "ncbi_taxonomy_url": null,
+    "iucn_url": null,
+    "wikipedia_vi_url": null,
+    "wikipedia_en_url": null,
+    "wiki_monograph_url": "/ginger/zingiber/zingiber_mekongense"
+  },
+  "nomenclatural_citation": {
+    "publication": "Bull. Soc. Bot. France",
+    "publication_year": 1907,
+    "reference_collation": "54: 168",
+    "bhl_link": "http://www.biodiversitylibrary.org/openurl?ctx_ver=Z39.88-2004&rft_id=http://www.biodiversitylibrary.org/page/325731&rft_val_fmt=info:ofi/fmt:kev:mtx:book&url_ver=z39.88-2004"
+  },
+  "external_data_sources": {
+    "eol": null,
+    "kew_powo": {
+      "ipni_id": "873060-1",
+      "ipni_lsid": "urn:lsid:ipni.org:names:873060-1",
+      "authorship": "Gagnep.",
+      "publication": "Bull. Soc. Bot. France",
+      "publication_year": 1907,
+      "reference_collation": "54: 168",
+      "wfo_id": "wfo-0000617101",
+      "wfo_url": "https://www.worldfloraonline.org/taxon/wfo-0000617101",
+      "in_powo": true,
+      "powo_url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:873060-1",
+      "bhl_link": "http://www.biodiversitylibrary.org/openurl?ctx_ver=Z39.88-2004&rft_id=http://www.biodiversitylibrary.org/page/325731&rft_val_fmt=info:ofi/fmt:kev:mtx:book&url_ver=z39.88-2004"
+    },
+    "gbif": {
+      "gbif_id": 2757192,
+      "gbif_url": "https://www.gbif.org/species/2757192",
+      "taxonomic_status": "ACCEPTED",
+      "rank": "SPECIES",
+      "vn_occurrence_count": 2,
+      "sample_occurrences": [
+        {
+          "latitude": 20.250767,
+          "longitude": 105.717067,
+          "locality": "Cúc Ph??ng NP, trail behind guest house",
+          "province": "20",
+          "year": 2011,
+          "basis_of_record": "LIVING_SPECIMEN",
+          "dataset_name": "Royal Botanic Garden Edinburgh Living Collection",
+          "gbif_occurrence_id": 574677023
+        },
+        {
+          "latitude": 20.246744,
+          "longitude": 105.711108,
+          "locality": "Ninh Binh Prov., Cúc Phuong N.P., Mac village",
+          "province": "Ninh Binh",
+          "year": 2010,
+          "basis_of_record": "LIVING_SPECIMEN",
+          "dataset_name": "Royal Botanic Garden Edinburgh Living Collection",
+          "gbif_occurrence_id": 574809569
+        }
+      ]
+    },
+    "wikidata": null,
+    "ncbi_genbank": null
+  },
+  "provenance": {
+    "curation_status": "crawled_scaffold",
+    "source": "Open Tree of Life + OneZoom + Kew IPNI/POWO + EOL + GBIF + NCBI + Wikidata + Wikipedia",
+    "last_crawled_at": "2026-09-24T09:59:28.250Z",
+    "vouchers": []
+  },
+  "phenomics": {
+    "macro_morphology": {
+      "habit": {
+        "growth_form": null,
+        "height_cm": null,
+        "leaf_count": null
+      },
+      "leaf": {
+        "blade": {
+          "shape": null,
+          "length_cm": null,
+          "width_cm": null,
+          "adaxial_pattern": null,
+          "abaxial_pubescence": null
+        },
+        "petiole": {
+          "length_cm": null,
+          "cross_section_shape": null,
+          "color": null
+        },
+        "sheath": {
+          "length_cm": null,
+          "color": null,
+          "pubescence": null
+        },
+        "ligule": {
+          "length_mm": null,
+          "color": null,
+          "pubescence": null
+        }
+      },
+      "rhizome_and_roots": {
+        "rhizome_diameter_cm": null,
+        "segment_length_cm": null,
+        "internal_color_young": null,
+        "internal_color_mature_bark": null,
+        "internal_color_mature_core": null,
+        "tuberous_roots": {
+          "present": null,
+          "dimensions_cm": null,
+          "interior_color": null
+        }
+      },
+      "inflorescence_and_flower": {
+        "position": null,
+        "peduncle_length_cm": null,
+        "bracts": {
+          "shape": null,
+          "dimensions_cm": null,
+          "color_upper": null,
+          "color_lower": null
+        },
+        "calyx": {
+          "color": null,
+          "dimensions_cm": null,
+          "lobes": null
+        },
+        "corolla": {
+          "tube_length_cm": null,
+          "dorsal_lobe_color": null,
+          "lateral_lobes_color": null
+        },
+        "labellum": {
+          "shape": null,
+          "dimensions_cm": null,
+          "split_depth_mm": null,
+          "color": null,
+          "split_area_color": null
+        },
+        "lateral_staminodes": {
+          "shape": null,
+          "color_upper": null,
+          "color_lower": null
+        },
+        "stamen_and_anther": {
+          "anther_color": null,
+          "spurs_present": null,
+          "spurs_shape": null,
+          "spurs_length_mm": null,
+          "common_crest_shape": null
+        },
+        "pollen": {
+          "shape": null,
+          "diameter_um": null,
+          "color": null
+        },
+        "pistil_and_ovary": {
+          "carpel_count": null,
+          "ovary_pubescence": null,
+          "epigynous_glands_length_cm": null,
+          "style_length_cm": null,
+          "stigma_shape": null
+        }
+      }
+    },
+    "micro_anatomy": {
+      "leaf_and_petiole": {
+        "petiole_cross_section_geometry": null,
+        "air_cavity_geometry": null,
+        "trichome_type": null,
+        "stomata_type": null,
+        "stomata_distribution": null
+      },
+      "rhizome_and_root": {
+        "cortex_stele_ratio": null,
+        "periderm_layers": null,
+        "cortical_vascular_bundles_count": null,
+        "endodermis_casparian_strip": null,
+        "starch_distribution": null
+      }
+    },
+    "powder_microscopy": {
+      "leaf_powder": {
+        "color": null,
+        "scent": null,
+        "diagnostic_fragments": []
+      },
+      "rhizome_powder": {
+        "color": null,
+        "scent": null,
+        "diagnostic_fragments": []
+      }
+    },
+    "molecular_barcode": {
+      "gene_target": "ITS rDNA",
+      "amplicon_bp": null,
+      "fasta_sequence": null,
+      "genbank_blast_hits": []
+    },
+    "phytochemistry": {
+      "essential_oils_volatile_compounds_count": null,
+      "major_active_compounds": [],
+      "pharmacological_activities": [],
+      "traditional_uses": []
+    }
+  },
+  "vietnam_distribution": {
+    "native_status": "Recorded in Vietnam",
+    "agro_ecological_zones": [],
+    "provinces": [],
+    "protected_areas": [],
+    "occurrence_points": [
+      {
+        "latitude": 20.250767,
+        "longitude": 105.717067,
+        "locality": "Cúc Ph??ng NP, trail behind guest house",
+        "province": "20",
+        "year": 2011,
+        "basis_of_record": "LIVING_SPECIMEN",
+        "dataset_name": "Royal Botanic Garden Edinburgh Living Collection",
+        "gbif_occurrence_id": 574677023
+      },
+      {
+        "latitude": 20.246744,
+        "longitude": 105.711108,
+        "locality": "Ninh Binh Prov., Cúc Phuong N.P., Mac village",
+        "province": "Ninh Binh",
+        "year": 2010,
+        "basis_of_record": "LIVING_SPECIMEN",
+        "dataset_name": "Royal Botanic Garden Edinburgh Living Collection",
+        "gbif_occurrence_id": 574809569
+      }
+    ]
+  },
+  "layout_sections": {
+    "Sinh thái & phân bố": "Gừng Mê Kông là một loài thực vật có hoa trong họ Gừng. Loài này được François Gagnepain miêu tả khoa học đầu tiên năm 1907.\n\n**Họ:** Zingiberaceae · **Chi:** *Zingiber* · **Loài:** *Zingiber mekongense*\n**Tác giả mô tả:** Gagnep. (1907)\n**Tình trạng tại Việt Nam:** Recorded in Vietnam\n\n**Ghi nhận phân bố (GBIF):**\n- 20 (2011) — 20.251, 105.717\n- Ninh Binh (2010) — 20.247, 105.711",
+    "DNA Barcode / Fingerprinpt": "**Chỉ thị phân tử:** ITS rDNA"
+  }
+}
