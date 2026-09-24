@@ -1,0 +1,386 @@
+{
+  "schema_version": "1.3.0",
+  "taxonomy": {
+    "ott_id": 610335,
+    "scientific_name": "Bambusa pallida",
+    "authority": "Munro",
+    "genus": "Bambusa",
+    "family": "Bambusoideae",
+    "category": "bamboo",
+    "rank": "species",
+    "taxonomic_status": "ACCEPTED",
+    "vernacular_names": {
+      "vi": null,
+      "en": null
+    },
+    "tax_sources": [
+      "ncbi:1292001",
+      "gbif:4141617"
+    ],
+    "synonyms": [
+      "Arundarbor pallida",
+      "Bambusa critica",
+      "Bambusa pseudopallida",
+      "Dendrocalamus criticus"
+    ],
+    "lineage": [
+      {
+        "ott_id": 5759308,
+        "name": "Bambusinae",
+        "rank": "subtribe"
+      },
+      {
+        "ott_id": 119845,
+        "name": "Bambuseae",
+        "rank": "tribe"
+      },
+      {
+        "ott_id": 5737318,
+        "name": "Bambusodae",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 641468,
+        "name": "Bambusoideae",
+        "rank": "subfamily"
+      },
+      {
+        "ott_id": 17811,
+        "name": "BOP clade",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 508090,
+        "name": "Poaceae",
+        "rank": "family"
+      },
+      {
+        "ott_id": 921871,
+        "name": "Poales",
+        "rank": "order"
+      },
+      {
+        "ott_id": 225270,
+        "name": "commelinids",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 5308424,
+        "name": "Petrosaviidae",
+        "rank": "subclass"
+      },
+      {
+        "ott_id": 1058517,
+        "name": "Liliopsida",
+        "rank": "class"
+      },
+      {
+        "ott_id": 5298374,
+        "name": "Mesangiospermae",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 99252,
+        "name": "Magnoliopsida",
+        "rank": "class"
+      },
+      {
+        "ott_id": 10218,
+        "name": "Spermatophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 1007992,
+        "name": "Euphyllophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 10210,
+        "name": "Tracheophyta",
+        "rank": "phylum"
+      },
+      {
+        "ott_id": 56610,
+        "name": "Embryophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 916750,
+        "name": "Streptophyta",
+        "rank": "phylum"
+      },
+      {
+        "ott_id": 361838,
+        "name": "Chloroplastida",
+        "rank": "kingdom"
+      },
+      {
+        "ott_id": 5268475,
+        "name": "Archaeplastida",
+        "rank": "kingdom"
+      },
+      {
+        "ott_id": 304358,
+        "name": "Eukaryota",
+        "rank": "domain"
+      },
+      {
+        "ott_id": 93302,
+        "name": "cellular organisms",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 805080,
+        "name": "life",
+        "rank": "no rank"
+      }
+    ]
+  },
+  "media": {
+    "primary_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/%E0%B4%AE%E0%B5%81%E0%B4%B3-%E0%B4%AC%E0%B4%BE%E0%B4%82%E0%B4%AC%E0%B5%82%E0%B4%B8_%E0%B4%AA%E0%B4%B2%E0%B5%8D%E0%B4%B2%E0%B4%BF%E0%B4%A1.jpg/330px-%E0%B4%AE%E0%B5%81%E0%B4%B3-%E0%B4%AC%E0%B4%BE%E0%B4%82%E0%B4%AC%E0%B5%82%E0%B4%B8_%E0%B4%AA%E0%B4%B2%E0%B5%8D%E0%B4%B2%E0%B4%BF%E0%B4%A1.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "images": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/%E0%B4%AE%E0%B5%81%E0%B4%B3-%E0%B4%AC%E0%B4%BE%E0%B4%82%E0%B4%AC%E0%B5%82%E0%B4%B8_%E0%B4%AA%E0%B4%B2%E0%B5%8D%E0%B4%B2%E0%B4%BF%E0%B4%A1.jpg/330px-%E0%B4%AE%E0%B5%81%E0%B4%B3-%E0%B4%AC%E0%B4%BE%E0%B4%82%E0%B4%AC%E0%B5%82%E0%B4%B8_%E0%B4%AA%E0%B4%B2%E0%B5%8D%E0%B4%B2%E0%B4%BF%E0%B4%A1.jpg?utm_source=vi.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+        "source": "wikipedia",
+        "license": null,
+        "attribution": null
+      },
+      {
+        "url": "https://indiabiodiversity.org/biodiv/observations//914fe51a-f99f-43d8-9f47-33e81a4a6b60/77cc317b8a4147c0bae7f152d19e7fa9.jpg",
+        "source": "gbif",
+        "license": null,
+        "attribution": null
+      },
+      {
+        "url": "https://medialib.naturalis.nl/file/id/L.3955901/format/large",
+        "source": "gbif",
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Naturalis Biodiversity Center"
+      },
+      {
+        "url": "https://medialib.naturalis.nl/file/id/L.1220147/format/large",
+        "source": "gbif",
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Naturalis Biodiversity Center"
+      },
+      {
+        "url": "https://medialib.naturalis.nl/file/id/L.1220150/format/large",
+        "source": "gbif",
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Naturalis Biodiversity Center"
+      },
+      {
+        "url": "https://medialib.naturalis.nl/file/id/L.1220149/format/large",
+        "source": "gbif",
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Naturalis Biodiversity Center"
+      }
+    ],
+    "description_vi": "Tre tái hay tre lục bình là một loài thực vật có hoa trong họ Hòa thảo. Loài này được Munro miêu tả khoa học đầu tiên năm 1868.",
+    "description_en": null
+  },
+  "cross_identifiers": {
+    "ncbi_id": null,
+    "gbif_id": null,
+    "ipni_lsid": "urn:lsid:ipni.org:names:392452-1",
+    "wfo_id": "wfo-0000853377",
+    "eol_id": null,
+    "wikidata_id": null,
+    "iucn_id": null,
+    "powo_url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:392452-1",
+    "wfo_url": "https://www.worldfloraonline.org/taxon/wfo-0000853377",
+    "eol_url": null,
+    "gbif_url": "https://www.gbif.org/species/4141617",
+    "wikidata_url": null,
+    "ncbi_taxonomy_url": null,
+    "iucn_url": null,
+    "wikipedia_vi_url": null,
+    "wikipedia_en_url": null,
+    "wiki_monograph_url": "/bamboo/bambusa/bambusa_pallida"
+  },
+  "nomenclatural_citation": {
+    "publication": "Trans. Linn. Soc. London",
+    "publication_year": 1868,
+    "reference_collation": "26(1): 97",
+    "bhl_link": "http://www.biodiversitylibrary.org/openurl?ctx_ver=Z39.88-2004&rft.date=1868&rft.issue=1&rft.spage=97&rft.volume=26&rft_id=http://www.biodiversitylibrary.org/bibliography/683&rft_val_fmt=info:ofi/fmt:kev:mtx:book&url_ver=z39.88-2004"
+  },
+  "external_data_sources": {
+    "eol": null,
+    "kew_powo": {
+      "ipni_id": "392452-1",
+      "ipni_lsid": "urn:lsid:ipni.org:names:392452-1",
+      "authorship": "Munro",
+      "publication": "Trans. Linn. Soc. London",
+      "publication_year": 1868,
+      "reference_collation": "26(1): 97",
+      "wfo_id": "wfo-0000853377",
+      "wfo_url": "https://www.worldfloraonline.org/taxon/wfo-0000853377",
+      "in_powo": true,
+      "powo_url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:392452-1",
+      "bhl_link": "http://www.biodiversitylibrary.org/openurl?ctx_ver=Z39.88-2004&rft.date=1868&rft.issue=1&rft.spage=97&rft.volume=26&rft_id=http://www.biodiversitylibrary.org/bibliography/683&rft_val_fmt=info:ofi/fmt:kev:mtx:book&url_ver=z39.88-2004"
+    },
+    "gbif": {
+      "gbif_id": 4141617,
+      "gbif_url": "https://www.gbif.org/species/4141617",
+      "taxonomic_status": "ACCEPTED",
+      "rank": "SPECIES",
+      "vn_occurrence_count": 0,
+      "sample_occurrences": []
+    },
+    "wikidata": null,
+    "ncbi_genbank": null
+  },
+  "provenance": {
+    "curation_status": "crawled_scaffold",
+    "source": "Open Tree of Life + OneZoom + Kew IPNI/POWO + EOL + GBIF + NCBI + Wikidata + Wikipedia",
+    "last_crawled_at": "2026-09-24T10:03:31.736Z",
+    "vouchers": []
+  },
+  "phenomics": {
+    "macro_morphology": {
+      "habit": {
+        "growth_form": null,
+        "height_cm": null,
+        "leaf_count": null
+      },
+      "leaf": {
+        "blade": {
+          "shape": null,
+          "length_cm": null,
+          "width_cm": null,
+          "adaxial_pattern": null,
+          "abaxial_pubescence": null
+        },
+        "petiole": {
+          "length_cm": null,
+          "cross_section_shape": null,
+          "color": null
+        },
+        "sheath": {
+          "length_cm": null,
+          "color": null,
+          "pubescence": null
+        },
+        "ligule": {
+          "length_mm": null,
+          "color": null,
+          "pubescence": null
+        }
+      },
+      "rhizome_and_roots": {
+        "rhizome_diameter_cm": null,
+        "segment_length_cm": null,
+        "internal_color_young": null,
+        "internal_color_mature_bark": null,
+        "internal_color_mature_core": null,
+        "tuberous_roots": {
+          "present": null,
+          "dimensions_cm": null,
+          "interior_color": null
+        }
+      },
+      "inflorescence_and_flower": {
+        "position": null,
+        "peduncle_length_cm": null,
+        "bracts": {
+          "shape": null,
+          "dimensions_cm": null,
+          "color_upper": null,
+          "color_lower": null
+        },
+        "calyx": {
+          "color": null,
+          "dimensions_cm": null,
+          "lobes": null
+        },
+        "corolla": {
+          "tube_length_cm": null,
+          "dorsal_lobe_color": null,
+          "lateral_lobes_color": null
+        },
+        "labellum": {
+          "shape": null,
+          "dimensions_cm": null,
+          "split_depth_mm": null,
+          "color": null,
+          "split_area_color": null
+        },
+        "lateral_staminodes": {
+          "shape": null,
+          "color_upper": null,
+          "color_lower": null
+        },
+        "stamen_and_anther": {
+          "anther_color": null,
+          "spurs_present": null,
+          "spurs_shape": null,
+          "spurs_length_mm": null,
+          "common_crest_shape": null
+        },
+        "pollen": {
+          "shape": null,
+          "diameter_um": null,
+          "color": null
+        },
+        "pistil_and_ovary": {
+          "carpel_count": null,
+          "ovary_pubescence": null,
+          "epigynous_glands_length_cm": null,
+          "style_length_cm": null,
+          "stigma_shape": null
+        }
+      }
+    },
+    "micro_anatomy": {
+      "leaf_and_petiole": {
+        "petiole_cross_section_geometry": null,
+        "air_cavity_geometry": null,
+        "trichome_type": null,
+        "stomata_type": null,
+        "stomata_distribution": null
+      },
+      "rhizome_and_root": {
+        "cortex_stele_ratio": null,
+        "periderm_layers": null,
+        "cortical_vascular_bundles_count": null,
+        "endodermis_casparian_strip": null,
+        "starch_distribution": null
+      }
+    },
+    "powder_microscopy": {
+      "leaf_powder": {
+        "color": null,
+        "scent": null,
+        "diagnostic_fragments": []
+      },
+      "rhizome_powder": {
+        "color": null,
+        "scent": null,
+        "diagnostic_fragments": []
+      }
+    },
+    "molecular_barcode": {
+      "gene_target": "ITS rDNA",
+      "amplicon_bp": null,
+      "fasta_sequence": null,
+      "genbank_blast_hits": []
+    },
+    "phytochemistry": {
+      "essential_oils_volatile_compounds_count": null,
+      "major_active_compounds": [],
+      "pharmacological_activities": [],
+      "traditional_uses": []
+    }
+  },
+  "vietnam_distribution": {
+    "native_status": null,
+    "agro_ecological_zones": [],
+    "provinces": [],
+    "protected_areas": [],
+    "occurrence_points": []
+  },
+  "layout_sections": {
+    "Sinh thái & phân bố": "Tre tái hay tre lục bình là một loài thực vật có hoa trong họ Hòa thảo. Loài này được Munro miêu tả khoa học đầu tiên năm 1868.\n\n**Họ:** Bambusoideae · **Chi:** *Bambusa* · **Loài:** *Bambusa pallida*\n**Tác giả mô tả:** Munro (1868)\n\n[Xem dữ liệu phân bố trên GBIF](https://www.gbif.org/species/4141617)",
+    "DNA Barcode / Fingerprinpt": "**Chỉ thị phân tử:** ITS rDNA"
+  }
+}

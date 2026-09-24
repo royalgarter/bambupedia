@@ -1,0 +1,1164 @@
+{
+  "schema_version": "1.3.0",
+  "taxonomy": {
+    "ott_id": 29179,
+    "scientific_name": "Bambusa sp. 3 BPS-2012",
+    "authority": null,
+    "genus": "Bambusa",
+    "family": "Bambusoideae",
+    "category": "bamboo",
+    "rank": "species",
+    "taxonomic_status": "ACCEPTED",
+    "vernacular_names": {
+      "vi": null,
+      "en": null
+    },
+    "tax_sources": [
+      "ncbi:1224199"
+    ],
+    "synonyms": [],
+    "lineage": [
+      {
+        "ott_id": 5759308,
+        "name": "Bambusinae",
+        "rank": "subtribe"
+      },
+      {
+        "ott_id": 119845,
+        "name": "Bambuseae",
+        "rank": "tribe"
+      },
+      {
+        "ott_id": 5737318,
+        "name": "Bambusodae",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 641468,
+        "name": "Bambusoideae",
+        "rank": "subfamily"
+      },
+      {
+        "ott_id": 17811,
+        "name": "BOP clade",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 508090,
+        "name": "Poaceae",
+        "rank": "family"
+      },
+      {
+        "ott_id": 921871,
+        "name": "Poales",
+        "rank": "order"
+      },
+      {
+        "ott_id": 225270,
+        "name": "commelinids",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 5308424,
+        "name": "Petrosaviidae",
+        "rank": "subclass"
+      },
+      {
+        "ott_id": 1058517,
+        "name": "Liliopsida",
+        "rank": "class"
+      },
+      {
+        "ott_id": 5298374,
+        "name": "Mesangiospermae",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 99252,
+        "name": "Magnoliopsida",
+        "rank": "class"
+      },
+      {
+        "ott_id": 10218,
+        "name": "Spermatophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 1007992,
+        "name": "Euphyllophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 10210,
+        "name": "Tracheophyta",
+        "rank": "phylum"
+      },
+      {
+        "ott_id": 56610,
+        "name": "Embryophyta",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 916750,
+        "name": "Streptophyta",
+        "rank": "phylum"
+      },
+      {
+        "ott_id": 361838,
+        "name": "Chloroplastida",
+        "rank": "kingdom"
+      },
+      {
+        "ott_id": 5268475,
+        "name": "Archaeplastida",
+        "rank": "kingdom"
+      },
+      {
+        "ott_id": 304358,
+        "name": "Eukaryota",
+        "rank": "domain"
+      },
+      {
+        "ott_id": 93302,
+        "name": "cellular organisms",
+        "rank": "no rank"
+      },
+      {
+        "ott_id": 805080,
+        "name": "life",
+        "rank": "no rank"
+      }
+    ]
+  },
+  "media": {
+    "primary_image_url": "https://live.staticflickr.com/65535/55019200476_2bae6dbb91_b.jpg",
+    "images": [
+      {
+        "url": "https://live.staticflickr.com/65535/55019200476_2bae6dbb91_b.jpg",
+        "source": "gbif",
+        "license": "Copyright by the creator. For license and creator details, see https://nabu-naturgucker-beobachtungen.de/?sprache=en&bild=-878068216.",
+        "attribution": "NABU|naturgucker"
+      },
+      {
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/608278175/original.jpg",
+        "source": "gbif",
+        "license": "http://creativecommons.org/licenses/by-nc/4.0/",
+        "attribution": "Bethany"
+      },
+      {
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/606382362/original.jpg",
+        "source": "gbif",
+        "license": "http://creativecommons.org/licenses/by-nc/4.0/",
+        "attribution": "Mei-lien Hsu"
+      },
+      {
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/606382372/original.jpg",
+        "source": "gbif",
+        "license": "http://creativecommons.org/licenses/by-nc/4.0/",
+        "attribution": "Mei-lien Hsu"
+      },
+      {
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/606382386/original.jpg",
+        "source": "gbif",
+        "license": "http://creativecommons.org/licenses/by-nc/4.0/",
+        "attribution": "Mei-lien Hsu"
+      }
+    ],
+    "description_vi": null,
+    "description_en": null
+  },
+  "cross_identifiers": {
+    "ncbi_id": null,
+    "gbif_id": null,
+    "ipni_lsid": null,
+    "wfo_id": null,
+    "eol_id": null,
+    "wikidata_id": null,
+    "iucn_id": null,
+    "powo_url": null,
+    "wfo_url": null,
+    "eol_url": null,
+    "gbif_url": "https://www.gbif.org/species/2705751",
+    "wikidata_url": null,
+    "ncbi_taxonomy_url": null,
+    "iucn_url": null,
+    "wikipedia_vi_url": null,
+    "wikipedia_en_url": null,
+    "wiki_monograph_url": "/bamboo/bambusa/bambusa_sp_3_bps_2012"
+  },
+  "nomenclatural_citation": {
+    "publication": null,
+    "publication_year": null,
+    "reference_collation": null,
+    "bhl_link": null
+  },
+  "external_data_sources": {
+    "eol": null,
+    "kew_powo": null,
+    "gbif": {
+      "gbif_id": 2705751,
+      "gbif_url": "https://www.gbif.org/species/2705751",
+      "taxonomic_status": "ACCEPTED",
+      "rank": "GENUS",
+      "vn_occurrence_count": 329,
+      "sample_occurrences": [
+        {
+          "latitude": 12.36005,
+          "longitude": 109.276338,
+          "locality": "976G+7CW, Đông Ninh Hòa, Khánh Hòa, Việt Nam",
+          "province": "Khánh Hòa",
+          "year": 2026,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 6273703516
+        },
+        {
+          "latitude": 11.425205,
+          "longitude": 107.429712,
+          "locality": "Dak Lua, Tan Phu, Dong Nai, VN",
+          "province": "Đồng Nai",
+          "year": 2025,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 6519264153
+        },
+        {
+          "latitude": 20.226942,
+          "longitude": 105.96357,
+          "locality": "Hoa Lư, Vietnam",
+          "province": "Ninh Bình",
+          "year": 2024,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 4867745634
+        },
+        {
+          "latitude": 20.450388,
+          "longitude": 105.16352,
+          "locality": null,
+          "province": null,
+          "year": 2024,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": null,
+          "gbif_occurrence_id": 5110270803
+        },
+        {
+          "latitude": 16.450343,
+          "longitude": 107.493715,
+          "locality": null,
+          "province": null,
+          "year": 2023,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": null,
+          "gbif_occurrence_id": 5109684637
+        },
+        {
+          "latitude": 20.9994,
+          "longitude": 105.482667,
+          "locality": "Lang Van Hoa, Hanoi, Ha Noi, VN",
+          "province": "Hòa Bình",
+          "year": 2023,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 4867565229
+        },
+        {
+          "latitude": 10.877255,
+          "longitude": 106.802788,
+          "locality": "Đường Lê Quý Đôn, Đông Hoà, Dĩ An, Bình Dương, Việt Nam",
+          "province": "Bình Dương",
+          "year": 2023,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 4867858315
+        },
+        {
+          "latitude": 20.444435,
+          "longitude": 105.952268,
+          "locality": "CXW2+3PQ, Liêm Sơn, Thanh Liêm District, Hà Nam, Vietnam",
+          "province": "Hà Nam",
+          "year": 2023,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 4872503967
+        },
+        {
+          "latitude": 10.7982,
+          "longitude": 106.728928,
+          "locality": "Cà phê Rita, Phường Bình An, Quận 2, Thành phố Hồ Chí Minh, Việt Nam",
+          "province": "Hồ Chí Minh city",
+          "year": 2022,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 3785129381
+        },
+        {
+          "latitude": 15.888253,
+          "longitude": 108.320072,
+          "locality": null,
+          "province": null,
+          "year": 2022,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": null,
+          "gbif_occurrence_id": 5109323001
+        },
+        {
+          "latitude": 10.908886,
+          "longitude": 106.692101,
+          "locality": "Thuận An",
+          "province": "Bình Dương",
+          "year": 2022,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 5086954564
+        },
+        {
+          "latitude": 11.424741,
+          "longitude": 107.575591,
+          "locality": "Madagui Forest City",
+          "province": "Lâm Đồng",
+          "year": 2022,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 3903519402
+        },
+        {
+          "latitude": 10.723412,
+          "longitude": 106.708542,
+          "locality": "Ho Chi Minh City",
+          "province": "Hồ Chí Minh city",
+          "year": 2022,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 4009810705
+        },
+        {
+          "latitude": 16.20361,
+          "longitude": 107.85722,
+          "locality": "Phú Lộc, Bạch Mã National Park lowland",
+          "province": null,
+          "year": 2018,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 2244178787
+        },
+        {
+          "latitude": 16.20361,
+          "longitude": 107.85722,
+          "locality": "Phú Lộc, Bạch Mã National Park lowland",
+          "province": null,
+          "year": 2018,
+          "basis_of_record": "MATERIAL_SAMPLE",
+          "dataset_name": null,
+          "gbif_occurrence_id": 5886536838
+        },
+        {
+          "latitude": 12.6065,
+          "longitude": 107.79,
+          "locality": null,
+          "province": null,
+          "year": 2014,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": "Moscow Digital Herbarium",
+          "gbif_occurrence_id": 5895917409
+        },
+        {
+          "latitude": 12.6065,
+          "longitude": 107.79,
+          "locality": null,
+          "province": null,
+          "year": 2014,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": "Moscow Digital Herbarium",
+          "gbif_occurrence_id": 5895917674
+        },
+        {
+          "latitude": 16.181389,
+          "longitude": 107.72,
+          "locality": "Phu An Bamboo Village",
+          "province": "Binh Duong",
+          "year": 2014,
+          "basis_of_record": "MATERIAL_CITATION",
+          "dataset_name": null,
+          "gbif_occurrence_id": 3406814301
+        },
+        {
+          "latitude": 16.181389,
+          "longitude": 107.72,
+          "locality": "Phu An Bamboo Village",
+          "province": "Binh Duong",
+          "year": 2014,
+          "basis_of_record": "MATERIAL_CITATION",
+          "dataset_name": null,
+          "gbif_occurrence_id": 3406814302
+        },
+        {
+          "latitude": 11.06564,
+          "longitude": 106.5826,
+          "locality": "Binh Duong Province, BEn Cat, Phu An Bamboo Village, cultivated at Accession 45",
+          "province": null,
+          "year": 2014,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 6119395189
+        },
+        {
+          "latitude": 21.027333,
+          "longitude": 105.845833,
+          "locality": "Hàng Bông, Hoàn Kiếm, Hà Nội, Vietnam",
+          "province": "Hà Nội",
+          "year": 2012,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 3039460040
+        },
+        {
+          "latitude": 10.04,
+          "longitude": 106.32,
+          "locality": "\"Ben Tre:Ba tri district,An Hai Trung commune,Cultivated.\"",
+          "province": null,
+          "year": 2011,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 4042764999
+        },
+        {
+          "latitude": 12.3,
+          "longitude": 105.49,
+          "locality": "\"Thai Nguyen;Thai Nguyen city,Thinh Duc commune\"",
+          "province": null,
+          "year": 2011,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 4042766296
+        },
+        {
+          "latitude": 12.3,
+          "longitude": 105.49,
+          "locality": "\"Thai Nguyen:Thai Nguyen city,Thinh Duc commune.Cultivated.\"",
+          "province": null,
+          "year": 2011,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 4042773320
+        },
+        {
+          "latitude": 21.31,
+          "longitude": 105.11,
+          "locality": "\"Phu Tho:Thanh Ba district,Dai An commune,Cultivated\"",
+          "province": null,
+          "year": 2010,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 4042776301
+        },
+        {
+          "latitude": 21.314639,
+          "longitude": 104.607389,
+          "locality": "Suoi Khang village, Suoi To, Phu Yen, Son La",
+          "province": null,
+          "year": 2008,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 4607943168
+        },
+        {
+          "latitude": 21.314639,
+          "longitude": 104.607389,
+          "locality": "Suoi Khang village, Suoi To, Phu Yen, Son La",
+          "province": null,
+          "year": 2008,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 4607946240
+        },
+        {
+          "latitude": 21.314639,
+          "longitude": 104.607389,
+          "locality": "Suoi Khang village, Suoi To, Phu Yen, Son La",
+          "province": null,
+          "year": 2008,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 4608040224
+        },
+        {
+          "latitude": 20.316745,
+          "longitude": 105.608731,
+          "locality": "Cuc Phong, Nho Quan District, Ninh Bình Province 432857, Vietnam",
+          "province": "Ninh Bình",
+          "year": 2005,
+          "basis_of_record": "HUMAN_OBSERVATION",
+          "dataset_name": "iNaturalist research-grade observations",
+          "gbif_occurrence_id": 2803004387
+        },
+        {
+          "latitude": 20.37,
+          "longitude": 105.59,
+          "locality": "Hoa Binh",
+          "province": "Hoa Binh",
+          "year": 2000,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 2513526417
+        },
+        {
+          "latitude": 20.37,
+          "longitude": 105.59,
+          "locality": "1 km way from Dan, outside.",
+          "province": "Hoa Binh",
+          "year": 2000,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 2513579477
+        },
+        {
+          "latitude": 14.65,
+          "longitude": 108.41666,
+          "locality": "Kon Plong Dist., Hieu Municipality, Mang La forest enterprise. Primary wet mossy mountain coniferous forest on sandstone (with Pinus dalatensis, Fokienia hodginsii, Dacrydium elatum and Dacrycarpus imbricatus) along ridge tops.",
+          "province": "Kon Tum",
+          "year": 2000,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": "Tropicos",
+          "gbif_occurrence_id": 4060974030
+        },
+        {
+          "latitude": 12.12,
+          "longitude": 108.68,
+          "locality": "32.5 km NE of Dalat City, muncipality Da Chay, Distr. Lac Duong, Lam Dong",
+          "province": "Thái Nguyên",
+          "year": 1997,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": "NMNH Extant Biology",
+          "gbif_occurrence_id": 1320416302
+        },
+        {
+          "latitude": 12.11666,
+          "longitude": 108.68333,
+          "locality": "Distr. Lac Duong, municipality Da Chay, 32.5 km to NE from Dalat City. Closed primary broad-leaved montane forest along very wet deep stream canyon on NNW macroslope of Bi Dup mountain system, at 6-7 km to NNW from main peak.",
+          "province": "Lam Dong",
+          "year": 1997,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": "Tropicos",
+          "gbif_occurrence_id": 4061542626
+        },
+        {
+          "latitude": 12.116667,
+          "longitude": 108.683333,
+          "locality": "Prov. Lam Dong. distr. Lac Duong, municipalite Da Chay, 32.5 Km to NE from Dalat City.",
+          "province": null,
+          "year": 1997,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 4607940231
+        },
+        {
+          "latitude": 12.116667,
+          "longitude": 108.683333,
+          "locality": "Distr. Ninh Son, municipality Phuoc Binh and Prov. Lam Dong, distr. Lac Duong, municipality Da Chay boundary region; 34 km to NE of Dalat city.",
+          "province": "Ninh Thuan",
+          "year": 1997,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": "Tropicos",
+          "gbif_occurrence_id": 1257660182
+        },
+        {
+          "latitude": 12.18333,
+          "longitude": 108.71666,
+          "locality": "Distr. Lac Duong, municipality Da Chay, 40 km to NE of Dalat City. Closed primary very wet broad-leaved forest along stream canyon on SW macroslope of Hon Giao mountain ridge.",
+          "province": "Lam Dong",
+          "year": 1997,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": "Tropicos",
+          "gbif_occurrence_id": 4060945975
+        },
+        {
+          "latitude": 12.18333,
+          "longitude": 108.71666,
+          "locality": "Distr. Lac Duong, municipality Da Chay, and Prov. Khanh Hoa, Distr. Khanh Son boundary region, 41 km to NE of Dalat City. Primary closed broad-leaved cloud forest on top of Nui Hon Giao ridge.",
+          "province": "Lam Dong",
+          "year": 1997,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": "Tropicos",
+          "gbif_occurrence_id": 4061542993
+        },
+        {
+          "latitude": 12.116667,
+          "longitude": 108.683333,
+          "locality": "Prov. Ninh Thuan, distr. Ninh Son, municipalite Phuoc Binh and Prov. Lam Dong, distr. Lac Duong, Municipalite da Chay boundary region in 34 km to NE from Dalat City.",
+          "province": null,
+          "year": 1997,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": null,
+          "gbif_occurrence_id": 4607944213
+        },
+        {
+          "latitude": 21.45,
+          "longitude": 105.63333,
+          "locality": "Prov. Thai Nguyen, dist. Dai Tu, vicinity of Tam Dao town, NE macroslope of Tam Dao ridge. Closed wet evergreen broad-leaved primary forest on very steep mountain slope.",
+          "province": null,
+          "year": 1997,
+          "basis_of_record": "PRESERVED_SPECIMEN",
+          "dataset_name": "Tropicos",
+          "gbif_occurrence_id": 4060974011
+        }
+      ]
+    },
+    "wikidata": null,
+    "ncbi_genbank": null
+  },
+  "provenance": {
+    "curation_status": "crawled_scaffold",
+    "source": "Open Tree of Life + OneZoom + Kew IPNI/POWO + EOL + GBIF + NCBI + Wikidata + Wikipedia",
+    "last_crawled_at": "2026-09-24T10:06:57.080Z",
+    "vouchers": []
+  },
+  "phenomics": {
+    "macro_morphology": {
+      "habit": {
+        "growth_form": null,
+        "height_cm": null,
+        "leaf_count": null
+      },
+      "leaf": {
+        "blade": {
+          "shape": null,
+          "length_cm": null,
+          "width_cm": null,
+          "adaxial_pattern": null,
+          "abaxial_pubescence": null
+        },
+        "petiole": {
+          "length_cm": null,
+          "cross_section_shape": null,
+          "color": null
+        },
+        "sheath": {
+          "length_cm": null,
+          "color": null,
+          "pubescence": null
+        },
+        "ligule": {
+          "length_mm": null,
+          "color": null,
+          "pubescence": null
+        }
+      },
+      "rhizome_and_roots": {
+        "rhizome_diameter_cm": null,
+        "segment_length_cm": null,
+        "internal_color_young": null,
+        "internal_color_mature_bark": null,
+        "internal_color_mature_core": null,
+        "tuberous_roots": {
+          "present": null,
+          "dimensions_cm": null,
+          "interior_color": null
+        }
+      },
+      "inflorescence_and_flower": {
+        "position": null,
+        "peduncle_length_cm": null,
+        "bracts": {
+          "shape": null,
+          "dimensions_cm": null,
+          "color_upper": null,
+          "color_lower": null
+        },
+        "calyx": {
+          "color": null,
+          "dimensions_cm": null,
+          "lobes": null
+        },
+        "corolla": {
+          "tube_length_cm": null,
+          "dorsal_lobe_color": null,
+          "lateral_lobes_color": null
+        },
+        "labellum": {
+          "shape": null,
+          "dimensions_cm": null,
+          "split_depth_mm": null,
+          "color": null,
+          "split_area_color": null
+        },
+        "lateral_staminodes": {
+          "shape": null,
+          "color_upper": null,
+          "color_lower": null
+        },
+        "stamen_and_anther": {
+          "anther_color": null,
+          "spurs_present": null,
+          "spurs_shape": null,
+          "spurs_length_mm": null,
+          "common_crest_shape": null
+        },
+        "pollen": {
+          "shape": null,
+          "diameter_um": null,
+          "color": null
+        },
+        "pistil_and_ovary": {
+          "carpel_count": null,
+          "ovary_pubescence": null,
+          "epigynous_glands_length_cm": null,
+          "style_length_cm": null,
+          "stigma_shape": null
+        }
+      }
+    },
+    "micro_anatomy": {
+      "leaf_and_petiole": {
+        "petiole_cross_section_geometry": null,
+        "air_cavity_geometry": null,
+        "trichome_type": null,
+        "stomata_type": null,
+        "stomata_distribution": null
+      },
+      "rhizome_and_root": {
+        "cortex_stele_ratio": null,
+        "periderm_layers": null,
+        "cortical_vascular_bundles_count": null,
+        "endodermis_casparian_strip": null,
+        "starch_distribution": null
+      }
+    },
+    "powder_microscopy": {
+      "leaf_powder": {
+        "color": null,
+        "scent": null,
+        "diagnostic_fragments": []
+      },
+      "rhizome_powder": {
+        "color": null,
+        "scent": null,
+        "diagnostic_fragments": []
+      }
+    },
+    "molecular_barcode": {
+      "gene_target": "ITS rDNA",
+      "amplicon_bp": null,
+      "fasta_sequence": null,
+      "genbank_blast_hits": []
+    },
+    "phytochemistry": {
+      "essential_oils_volatile_compounds_count": null,
+      "major_active_compounds": [],
+      "pharmacological_activities": [],
+      "traditional_uses": []
+    }
+  },
+  "vietnam_distribution": {
+    "native_status": "Recorded in Vietnam",
+    "agro_ecological_zones": [],
+    "provinces": [],
+    "protected_areas": [],
+    "occurrence_points": [
+      {
+        "latitude": 12.36005,
+        "longitude": 109.276338,
+        "locality": "976G+7CW, Đông Ninh Hòa, Khánh Hòa, Việt Nam",
+        "province": "Khánh Hòa",
+        "year": 2026,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 6273703516
+      },
+      {
+        "latitude": 11.425205,
+        "longitude": 107.429712,
+        "locality": "Dak Lua, Tan Phu, Dong Nai, VN",
+        "province": "Đồng Nai",
+        "year": 2025,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 6519264153
+      },
+      {
+        "latitude": 20.226942,
+        "longitude": 105.96357,
+        "locality": "Hoa Lư, Vietnam",
+        "province": "Ninh Bình",
+        "year": 2024,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 4867745634
+      },
+      {
+        "latitude": 20.450388,
+        "longitude": 105.16352,
+        "locality": null,
+        "province": null,
+        "year": 2024,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": null,
+        "gbif_occurrence_id": 5110270803
+      },
+      {
+        "latitude": 16.450343,
+        "longitude": 107.493715,
+        "locality": null,
+        "province": null,
+        "year": 2023,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": null,
+        "gbif_occurrence_id": 5109684637
+      },
+      {
+        "latitude": 20.9994,
+        "longitude": 105.482667,
+        "locality": "Lang Van Hoa, Hanoi, Ha Noi, VN",
+        "province": "Hòa Bình",
+        "year": 2023,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 4867565229
+      },
+      {
+        "latitude": 10.877255,
+        "longitude": 106.802788,
+        "locality": "Đường Lê Quý Đôn, Đông Hoà, Dĩ An, Bình Dương, Việt Nam",
+        "province": "Bình Dương",
+        "year": 2023,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 4867858315
+      },
+      {
+        "latitude": 20.444435,
+        "longitude": 105.952268,
+        "locality": "CXW2+3PQ, Liêm Sơn, Thanh Liêm District, Hà Nam, Vietnam",
+        "province": "Hà Nam",
+        "year": 2023,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 4872503967
+      },
+      {
+        "latitude": 10.7982,
+        "longitude": 106.728928,
+        "locality": "Cà phê Rita, Phường Bình An, Quận 2, Thành phố Hồ Chí Minh, Việt Nam",
+        "province": "Hồ Chí Minh city",
+        "year": 2022,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 3785129381
+      },
+      {
+        "latitude": 15.888253,
+        "longitude": 108.320072,
+        "locality": null,
+        "province": null,
+        "year": 2022,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": null,
+        "gbif_occurrence_id": 5109323001
+      },
+      {
+        "latitude": 10.908886,
+        "longitude": 106.692101,
+        "locality": "Thuận An",
+        "province": "Bình Dương",
+        "year": 2022,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 5086954564
+      },
+      {
+        "latitude": 11.424741,
+        "longitude": 107.575591,
+        "locality": "Madagui Forest City",
+        "province": "Lâm Đồng",
+        "year": 2022,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 3903519402
+      },
+      {
+        "latitude": 10.723412,
+        "longitude": 106.708542,
+        "locality": "Ho Chi Minh City",
+        "province": "Hồ Chí Minh city",
+        "year": 2022,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 4009810705
+      },
+      {
+        "latitude": 16.20361,
+        "longitude": 107.85722,
+        "locality": "Phú Lộc, Bạch Mã National Park lowland",
+        "province": null,
+        "year": 2018,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 2244178787
+      },
+      {
+        "latitude": 16.20361,
+        "longitude": 107.85722,
+        "locality": "Phú Lộc, Bạch Mã National Park lowland",
+        "province": null,
+        "year": 2018,
+        "basis_of_record": "MATERIAL_SAMPLE",
+        "dataset_name": null,
+        "gbif_occurrence_id": 5886536838
+      },
+      {
+        "latitude": 12.6065,
+        "longitude": 107.79,
+        "locality": null,
+        "province": null,
+        "year": 2014,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": "Moscow Digital Herbarium",
+        "gbif_occurrence_id": 5895917409
+      },
+      {
+        "latitude": 12.6065,
+        "longitude": 107.79,
+        "locality": null,
+        "province": null,
+        "year": 2014,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": "Moscow Digital Herbarium",
+        "gbif_occurrence_id": 5895917674
+      },
+      {
+        "latitude": 16.181389,
+        "longitude": 107.72,
+        "locality": "Phu An Bamboo Village",
+        "province": "Binh Duong",
+        "year": 2014,
+        "basis_of_record": "MATERIAL_CITATION",
+        "dataset_name": null,
+        "gbif_occurrence_id": 3406814301
+      },
+      {
+        "latitude": 16.181389,
+        "longitude": 107.72,
+        "locality": "Phu An Bamboo Village",
+        "province": "Binh Duong",
+        "year": 2014,
+        "basis_of_record": "MATERIAL_CITATION",
+        "dataset_name": null,
+        "gbif_occurrence_id": 3406814302
+      },
+      {
+        "latitude": 11.06564,
+        "longitude": 106.5826,
+        "locality": "Binh Duong Province, BEn Cat, Phu An Bamboo Village, cultivated at Accession 45",
+        "province": null,
+        "year": 2014,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 6119395189
+      },
+      {
+        "latitude": 21.027333,
+        "longitude": 105.845833,
+        "locality": "Hàng Bông, Hoàn Kiếm, Hà Nội, Vietnam",
+        "province": "Hà Nội",
+        "year": 2012,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 3039460040
+      },
+      {
+        "latitude": 10.04,
+        "longitude": 106.32,
+        "locality": "\"Ben Tre:Ba tri district,An Hai Trung commune,Cultivated.\"",
+        "province": null,
+        "year": 2011,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 4042764999
+      },
+      {
+        "latitude": 12.3,
+        "longitude": 105.49,
+        "locality": "\"Thai Nguyen;Thai Nguyen city,Thinh Duc commune\"",
+        "province": null,
+        "year": 2011,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 4042766296
+      },
+      {
+        "latitude": 12.3,
+        "longitude": 105.49,
+        "locality": "\"Thai Nguyen:Thai Nguyen city,Thinh Duc commune.Cultivated.\"",
+        "province": null,
+        "year": 2011,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 4042773320
+      },
+      {
+        "latitude": 21.31,
+        "longitude": 105.11,
+        "locality": "\"Phu Tho:Thanh Ba district,Dai An commune,Cultivated\"",
+        "province": null,
+        "year": 2010,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 4042776301
+      },
+      {
+        "latitude": 21.314639,
+        "longitude": 104.607389,
+        "locality": "Suoi Khang village, Suoi To, Phu Yen, Son La",
+        "province": null,
+        "year": 2008,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 4607943168
+      },
+      {
+        "latitude": 21.314639,
+        "longitude": 104.607389,
+        "locality": "Suoi Khang village, Suoi To, Phu Yen, Son La",
+        "province": null,
+        "year": 2008,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 4607946240
+      },
+      {
+        "latitude": 21.314639,
+        "longitude": 104.607389,
+        "locality": "Suoi Khang village, Suoi To, Phu Yen, Son La",
+        "province": null,
+        "year": 2008,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 4608040224
+      },
+      {
+        "latitude": 20.316745,
+        "longitude": 105.608731,
+        "locality": "Cuc Phong, Nho Quan District, Ninh Bình Province 432857, Vietnam",
+        "province": "Ninh Bình",
+        "year": 2005,
+        "basis_of_record": "HUMAN_OBSERVATION",
+        "dataset_name": "iNaturalist research-grade observations",
+        "gbif_occurrence_id": 2803004387
+      },
+      {
+        "latitude": 20.37,
+        "longitude": 105.59,
+        "locality": "Hoa Binh",
+        "province": "Hoa Binh",
+        "year": 2000,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 2513526417
+      },
+      {
+        "latitude": 20.37,
+        "longitude": 105.59,
+        "locality": "1 km way from Dan, outside.",
+        "province": "Hoa Binh",
+        "year": 2000,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 2513579477
+      },
+      {
+        "latitude": 14.65,
+        "longitude": 108.41666,
+        "locality": "Kon Plong Dist., Hieu Municipality, Mang La forest enterprise. Primary wet mossy mountain coniferous forest on sandstone (with Pinus dalatensis, Fokienia hodginsii, Dacrydium elatum and Dacrycarpus imbricatus) along ridge tops.",
+        "province": "Kon Tum",
+        "year": 2000,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": "Tropicos",
+        "gbif_occurrence_id": 4060974030
+      },
+      {
+        "latitude": 12.12,
+        "longitude": 108.68,
+        "locality": "32.5 km NE of Dalat City, muncipality Da Chay, Distr. Lac Duong, Lam Dong",
+        "province": "Thái Nguyên",
+        "year": 1997,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": "NMNH Extant Biology",
+        "gbif_occurrence_id": 1320416302
+      },
+      {
+        "latitude": 12.11666,
+        "longitude": 108.68333,
+        "locality": "Distr. Lac Duong, municipality Da Chay, 32.5 km to NE from Dalat City. Closed primary broad-leaved montane forest along very wet deep stream canyon on NNW macroslope of Bi Dup mountain system, at 6-7 km to NNW from main peak.",
+        "province": "Lam Dong",
+        "year": 1997,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": "Tropicos",
+        "gbif_occurrence_id": 4061542626
+      },
+      {
+        "latitude": 12.116667,
+        "longitude": 108.683333,
+        "locality": "Prov. Lam Dong. distr. Lac Duong, municipalite Da Chay, 32.5 Km to NE from Dalat City.",
+        "province": null,
+        "year": 1997,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 4607940231
+      },
+      {
+        "latitude": 12.116667,
+        "longitude": 108.683333,
+        "locality": "Distr. Ninh Son, municipality Phuoc Binh and Prov. Lam Dong, distr. Lac Duong, municipality Da Chay boundary region; 34 km to NE of Dalat city.",
+        "province": "Ninh Thuan",
+        "year": 1997,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": "Tropicos",
+        "gbif_occurrence_id": 1257660182
+      },
+      {
+        "latitude": 12.18333,
+        "longitude": 108.71666,
+        "locality": "Distr. Lac Duong, municipality Da Chay, 40 km to NE of Dalat City. Closed primary very wet broad-leaved forest along stream canyon on SW macroslope of Hon Giao mountain ridge.",
+        "province": "Lam Dong",
+        "year": 1997,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": "Tropicos",
+        "gbif_occurrence_id": 4060945975
+      },
+      {
+        "latitude": 12.18333,
+        "longitude": 108.71666,
+        "locality": "Distr. Lac Duong, municipality Da Chay, and Prov. Khanh Hoa, Distr. Khanh Son boundary region, 41 km to NE of Dalat City. Primary closed broad-leaved cloud forest on top of Nui Hon Giao ridge.",
+        "province": "Lam Dong",
+        "year": 1997,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": "Tropicos",
+        "gbif_occurrence_id": 4061542993
+      },
+      {
+        "latitude": 12.116667,
+        "longitude": 108.683333,
+        "locality": "Prov. Ninh Thuan, distr. Ninh Son, municipalite Phuoc Binh and Prov. Lam Dong, distr. Lac Duong, Municipalite da Chay boundary region in 34 km to NE from Dalat City.",
+        "province": null,
+        "year": 1997,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": null,
+        "gbif_occurrence_id": 4607944213
+      },
+      {
+        "latitude": 21.45,
+        "longitude": 105.63333,
+        "locality": "Prov. Thai Nguyen, dist. Dai Tu, vicinity of Tam Dao town, NE macroslope of Tam Dao ridge. Closed wet evergreen broad-leaved primary forest on very steep mountain slope.",
+        "province": null,
+        "year": 1997,
+        "basis_of_record": "PRESERVED_SPECIMEN",
+        "dataset_name": "Tropicos",
+        "gbif_occurrence_id": 4060974011
+      }
+    ]
+  },
+  "layout_sections": {
+    "Sinh thái & phân bố": "**Họ:** Bambusoideae · **Chi:** *Bambusa* · **Loài:** *Bambusa sp. 3 BPS-2012*\n**Tình trạng tại Việt Nam:** Recorded in Vietnam\n\n**Ghi nhận phân bố (GBIF):**\n- Khánh Hòa (2026) — 12.360, 109.276\n- Đồng Nai (2025) — 11.425, 107.430\n- Ninh Bình (2024) — 20.227, 105.964\n- Việt Nam (2024) — 20.450, 105.164\n- Việt Nam (2023) — 16.450, 107.494\n- Hòa Bình (2023) — 20.999, 105.483\n- Bình Dương (2023) — 10.877, 106.803\n- Hà Nam (2023) — 20.444, 105.952\n- Hồ Chí Minh city (2022) — 10.798, 106.729\n- Việt Nam (2022) — 15.888, 108.320",
+    "DNA Barcode / Fingerprinpt": "**Chỉ thị phân tử:** ITS rDNA"
+  }
+}
