@@ -22,10 +22,10 @@
     { "title": "Tre màu đặc biệt", "subtitle": "Đen • vàng • sọc", "glyph": "▥", "photoTone": "dark", "filterValue": "Vàng" }
   ],
   "featuredSpecies": [
-    "content/species/dendrocalamus-asper.mdx",
-    "content/species/bambusa-vulgaris.mdx",
-    "content/species/phyllostachys-edulis.mdx",
-    "content/species/gigantochloa-apus.mdx"
+    "dendrocalamus-asper",
+    "bambusa-vulgaris",
+    "phyllostachys-edulis",
+    "gigantochloa-apus"
   ],
   "stats": [
     { "value": "1.500+", "label": "loài tre" },

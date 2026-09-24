@@ -2,10 +2,26 @@
 // Taxonomy page rebuilt after the ZIP template's Taxonomy.tsx.
 // Data comes from the CMS taxa collection (subfamily → tribe → subtribe/genus).
 import PageShell from '../layouts/PageShell.astro';
-import { fetchTaxa } from '../lib/data';
+import { fetchTaxa, fetchSpeciesList } from '../lib/data';
 import { TreeDeciduous, ChevronRight, Info, Database, BookOpen, Share2 } from '@lucide/astro';
 
 const taxa = await fetchTaxa();
+const allSpecies = await fetchSpeciesList();
+
+// Live genus → species counts from the species DB, so the taxonomy page
+// reflects crawled data instead of only hand-curated taxa entries.
+const genusCounts = new globalThis.Map<string, number>();
+for (const s of allSpecies) {
+  const g = s.genus;
+  if (!g) continue;
+  genusCounts.set(g, (genusCounts.get(g) || 0) + 1);
+}
+// Genera found in species data but missing from the taxa collection.
+const knownGenera = new Set(taxa.filter((t: any) => t.rank === 'genus').map((t: any) => t.name));
+const missingGenera = [...genusCounts.keys()]
+  .filter((g) => !knownGenera.has(g))
+  .sort()
+  .map((name) => ({ name, descriptionVi: null, count: genusCounts.get(name) || 0 }));
 
 const root = taxa.find((t: any) => t.rank === 'subfamily') || null;
 const tribes = taxa
@@ -78,7 +94,7 @@ const genera = taxa.filter((t: any) => t.rank === 'genus');
                       </div>
                     </div>
                     <div class="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700">
-                      {tribe.childrenSummary || `${tribe.children.length} phân nhóm`}
+                      {tribe.childrenSummary || (tribe.children.length > 0 ? `${tribe.children.length} phân nhóm` : 'Chi tiết đang cập nhật')}
                     </div>
                   </div>
 
@@ -100,7 +116,7 @@ const genera = taxa.filter((t: any) => t.rank === 'genus');
           </div>
 
           {
-            genera.length > 0 && (
+            (genera.length > 0 || missingGenera.length > 0) && (
               <div>
                 <h2 class="mb-8 text-3xl font-black text-stone-900">Các chi đã ghi nhận</h2>
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -109,8 +125,25 @@ const genera = taxa.filter((t: any) => t.rank === 'genus');
                       href={`/explorer?q=${encodeURIComponent(g.name || '')}`}
                       class="rounded-2xl border border-stone-200 bg-white p-6 transition-all hover:border-emerald-300 hover:shadow-lg"
                     >
-                      <p class="text-lg font-black text-stone-900 italic">{g.name}</p>
+                      <div class="flex items-baseline justify-between gap-2">
+                        <p class="text-lg font-black text-stone-900 italic">{g.name}</p>
+                        {genusCounts.get(g.name || '') && (
+                          <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">{genusCounts.get(g.name)} loài</span>
+                        )}
+                      </div>
                       <p class="mt-1 text-xs text-stone-500">{g.descriptionVi || g.childrenSummary || 'Xem các loài thuộc chi này →'}</p>
+                    </a>
+                  ))}
+                  {missingGenera.map((g) => (
+                    <a
+                      href={`/explorer?q=${encodeURIComponent(g.name)}`}
+                      class="rounded-2xl border border-dashed border-stone-300 bg-white p-6 transition-all hover:border-emerald-300 hover:shadow-lg"
+                    >
+                      <div class="flex items-baseline justify-between gap-2">
+                        <p class="text-lg font-black text-stone-900 italic">{g.name}</p>
+                        <span class="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-bold text-stone-600">{g.count} loài</span>
+                      </div>
+                      <p class="mt-1 text-xs text-stone-500">Chi mới crawl — đang bổ sung mô tả →</p>
                     </a>
                   ))}
                 </div>

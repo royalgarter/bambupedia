@@ -1342,10 +1342,82 @@ function recordToMdx(record) {
 	const kew = record.external_data_sources?.kew_powo || {};
 	const wiki = record.external_data_sources?.wikidata || {};
 	const media = record.media || {};
+	const gbif = record.external_data_sources?.gbif || {};
 
 	const scientificName = t.scientific_name || '';
 	const genus = t.genus || scientificName.split(' ')[0] || '';
+	// Correct epithet: everything after the genus word (e.g. "purpureum"),
+	// falling back to the full name for binomials we can't split.
 	const epithet = scientificName.split(' ').slice(1).join(' ') || scientificName;
+
+	// --- family / subfamily normalization ------------------------------
+	// The crawler stores the subfamily (e.g. Bambusoideae, Zingiberaceae) in
+	// taxonomy.family. Map known subfamilies → their parent family so the
+	// site's frontmatter is correct.
+	const SUBFAMILY_TO_FAMILY = {
+		bambusoideae: { family: 'Poaceae', subfamily: 'Bambusoideae' },
+		zingiberaceae: { family: 'Zingiberaceae', subfamily: null }
+	};
+	const famKey = (t.family || '').toLowerCase();
+	const famMap = SUBFAMILY_TO_FAMILY[famKey] || null;
+	const familyOut = famMap ? famMap.family : (t.family || null);
+	const subfamilyOut = famMap ? famMap.subfamily : null;
+
+	// --- derived quick-fact / filter fields ----------------------------
+	// The crawled data has no structured morphology, so derive coarse filter
+	// values from names + descriptions so the Explorer filters aren't dead.
+	const descAll = `${media.description_vi || ''} ${media.description_en || ''}`.toLowerCase();
+
+	// regions: Vietnam from GBIF occurrences, else broad guess from description
+	const regions = [];
+	const occPoints = record.vietnam_distribution?.occurrence_points || [];
+	const vnCount = gbif?.vn_occurrence_count || occPoints.length;
+	if (vnCount > 0) regions.push('Việt Nam');
+	const regionHints = [
+		['đông nam á', 'Đông Nam Á'], ['southeast asia', 'Đông Nam Á'], ['asia', 'Châu Á'],
+		['trung quốc', 'Trung Quốc'], ['china', 'Trung Quốc'], ['africa', 'Châu Phi'],
+		['madagascar', 'Châu Phi'], ['america', 'Châu Mỹ']
+	];
+	for (const [needle, label] of regionHints) {
+		if (descAll.includes(needle) && !regions.includes(label)) regions.push(label);
+	}
+	if (regions.length === 0) regions.push('Đông Nam Á');
+
+	// climate: crude keyword estimate
+	const climate = [];
+	if (/nhiệt đới|tropical/.test(descAll)) climate.push('Nhiệt đới');
+	if (/ôn đới|temperate/.test(descAll)) climate.push('Ôn đới');
+	if (climate.length === 0 && familyOut === 'Poaceae') climate.push('Nhiệt đới');
+
+	// growth habit / size: keyword scan of description (bamboo-specific terms)
+	const growthHabit = [];
+	if (/mọc bụi|clump|bụi rậm/.test(descAll)) growthHabit.push('Bụi');
+	if (/mọc tản|running|rhizome.*leap|dọc|tản/.test(descAll)) growthHabit.push('Tản');
+	if (growthHabit.length === 0 && familyOut === 'Poaceae') growthHabit.push('Bụi');
+
+	const size = [];
+	const heightM = (media.description_en || media.description_vi || '').match(/(\d+(?:[.,]\d+)?)\s*(?:–|-|tới|to)?\s*(\d+)?\s*m\b/);
+	if (/khổng lồ|gigantic|giống lớn/.test(descAll)) size.push('Khổng lồ');
+	else if (heightM) {
+		const maxM = parseFloat((heightM[2] || heightM[1]).replace(',', '.'));
+		if (maxM >= 20) size.push('Khổng lồ');
+		else if (maxM >= 8) size.push('Lớn');
+		else size.push('Vừa');
+	}
+
+	// height text for the quick-fact card
+	let height = null;
+	if (heightM) height = heightM[2] ? `${heightM[1]}–${heightM[2]} m` : `~${heightM[1]} m`;
+
+	// useCards: infer from vernacular name / description keywords
+	const useCards = [];
+	const nameAll = `${t.vernacular_names?.vi || ''} ${t.vernacular_names?.en || ''} ${descAll}`;
+	if (/măng|shoot|măng lá|food|thực phẩm|ăn/.test(nameAll)) useCards.push({ icon: '🥗', title: 'Măng', subtitle: 'Thực phẩm' });
+	if (/vật liệu|construction|xây dựng|công trình|timber|dựng/.test(nameAll)) useCards.push({ icon: '🏠', title: 'Vật liệu', subtitle: 'Xây dựng' });
+	if (/thủ công|craft|mỹ nghệ|đan|lót/.test(nameAll)) useCards.push({ icon: '🧵', title: 'Thủ công', subtitle: 'Đồ dùng' });
+	if (/cảnh|ornamental|cây cảnh|vườn/.test(nameAll)) useCards.push({ icon: '🌿', title: 'Cảnh quan', subtitle: 'Trang trí' });
+	if (/dược|thuốc|medicinal|y học/.test(nameAll)) useCards.push({ icon: '💊', title: 'Dược liệu', subtitle: 'Y học cổ truyền' });
+	if (useCards.length === 0) useCards.push({ icon: '🌿', title: 'Nguồn gen', subtitle: 'Bảo tồn & nghiên cứu' });
 
 	const frontmatter = [];
 	frontmatter.push(`name: ${yamlString(scientificName || t.ott_id)}`);
@@ -1355,13 +1427,10 @@ function recordToMdx(record) {
 	frontmatter.push(`verified: false`);
 	frontmatter.push(`photoTone: green`);
 	if (media.primary_image_url) frontmatter.push(`imageUrl: ${yamlString(media.primary_image_url)}`);
-	if (t.family) frontmatter.push(`family: ${yamlString(t.family)}`);
-	if (t.family && t.family.toLowerCase() !== 'bambusoideae') {
-		// family field in crawled data is the subfamily for bamboos
-		frontmatter.push(`subfamily: ${yamlString(t.family)}`);
-	}
+	if (familyOut) frontmatter.push(`family: ${yamlString(familyOut)}`);
+	if (subfamilyOut) frontmatter.push(`subfamily: ${yamlString(subfamilyOut)}`);
 	if (genus) frontmatter.push(`genus: ${yamlString(genus)}`);
-	frontmatter.push(`speciesEpithet: ${yamlString(scientificName)}`);
+	frontmatter.push(`speciesEpithet: ${yamlString(epithet)}`);
 	if (kew.authorship) frontmatter.push(`author: ${yamlString(kew.authorship)}`);
 	const status = (t.taxonomic_status || 'ACCEPTED') === 'ACCEPTED' ? 'Accepted' : 'Doubtful';
 	frontmatter.push(`nameStatus: ${status}`);
@@ -1369,6 +1438,13 @@ function recordToMdx(record) {
 		frontmatter.push('synonyms:');
 		for (const syn of t.synonyms) frontmatter.push(`  - ${yamlString(syn)}`);
 	}
+	// --- derived filter fields (only when meaningful) ---
+	if (height) frontmatter.push(`height: ${yamlString(height)}`);
+	if (size.length) frontmatter.push(`size:\n${size.map((v) => `  - ${yamlString(v)}`).join('\n')}`);
+	if (growthHabit.length) frontmatter.push(`growthHabit:\n${growthHabit.map((v) => `  - ${yamlString(v)}`).join('\n')}`);
+	if (climate.length) frontmatter.push(`climate:\n${climate.map((v) => `  - ${yamlString(v)}`).join('\n')}`);
+	if (regions.length) frontmatter.push(`regions:\n${regions.map((v) => `  - ${yamlString(v)}`).join('\n')}`);
+	frontmatter.push(`useCards:\n${useCards.map((u) => `  - icon: ${u.icon}\n    title: ${yamlString(u.title)}\n    subtitle: ${yamlString(u.subtitle)}`).join('\n')}`);
 
 	if (media.description_en || media.description_vi) {
 		frontmatter.push(`seoDescription: ${yamlString((media.description_en || media.description_vi || '').slice(0, 160))}`);

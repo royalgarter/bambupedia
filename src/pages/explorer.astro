@@ -18,10 +18,10 @@ const q = Astro.url.searchParams.get('q') || '';
           <p class="text-stone-500">Tìm kiếm và lọc loài trong cơ sở dữ liệu tre toàn diện của chúng tôi.</p>
         </div>
         <a
-          href="/species"
+          href="/map"
           class="rounded-xl border border-stone-200 bg-white px-5 py-3 font-bold text-stone-600 transition-all hover:bg-stone-50"
         >
-          Danh bạ loài →
+        Xem trên bản đồ →
         </a>
       </div>
       <Explorer species={species as any} initialFilter={filter} initialQuery={q} />

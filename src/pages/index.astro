@@ -5,14 +5,49 @@ import PageShell from '../layouts/PageShell.astro';
 import Hero from '../components/Hero.astro';
 import StatsSection from '../components/StatsSection.astro';
 import SpeciesCard from '../components/SpeciesCard.astro';
-import Map from '../components/Map.astro';
+import MapComponent from '../components/Map.astro';
 import { tinaField } from '@tinacms/astro/tina-field';
 import { fetchGlobal, fetchSpeciesList } from '../lib/data';
+import { readFileSync } from 'node:fs';
 import { ArrowRight, ChevronRight, Map as MapIcon, Globe2 } from '@lucide/astro';
 
 const global = await fetchGlobal();
 const species = await fetchSpeciesList();
-const featured = species.slice(0, 3);
+
+// Featured species: use the CMS-curated list of species filenames,
+// fall back to the first species that have real photos (skip "sp." entries).
+const featuredNames = (global.featuredSpecies || []).filter(Boolean) as string[];
+const byName = new globalThis.Map(species.map((s: any) => [s._sys?.filename, s]));
+const featured = featuredNames
+  .map((n) => byName.get(n))
+  .filter(Boolean);
+if (featured.length < 3) {
+  for (const s of species) {
+    if (featured.length >= 3) break;
+    if (featured.includes(s)) continue;
+    if (s.imageUrl && !/\bsp\.\b/i.test(s.name || '')) featured.push(s);
+  }
+}
+
+// Real stats from the data layer (replaces the hardcoded mock numbers).
+const formatNumber = (n: number) => n.toLocaleString('vi-VN');
+
+// Map occurrence points, parsed from the crawler-generated dataset at build time.
+let mapPointCount = 0;
+try {
+  const mapSrc = readFileSync('data/plantwiki/map/species_data.js', 'utf-8');
+  const json = mapSrc.slice(mapSrc.indexOf('['), mapSrc.lastIndexOf(']') + 1);
+  mapPointCount = JSON.parse(json).filter((r: any) => r.coordinates).length;
+} catch {
+  // dataset missing — leave count at 0
+}
+
+const realStats = [
+  { value: formatNumber(species.length), label: 'loài trong hệ thống' },
+  { value: formatNumber(new Set(species.map((s: any) => s.genus).filter(Boolean)).size), label: 'chi đã ghi nhận' },
+  { value: formatNumber(species.filter((s: any) => s.imageUrl).length), label: 'ảnh loài' },
+  { value: formatNumber(species.filter((s: any) => s.verified).length), label: 'bản ghi xác thực' },
+];
 
 const speciesPhotos: Record<string, string> = {
   'bambusa-vulgaris': '/images/bamboo_species_vulgaris_1790050701342.jpg',
@@ -22,14 +57,14 @@ const speciesPhotos: Record<string, string> = {
 
 <PageShell activePath="/">
   <Hero
-    eyebrow="Khám phá hơn 1.500 loài tre"
+    eyebrow={global.hero?.eyebrow || `Khám phá ${formatNumber(species.length)} loài tre`}
     heading={global.hero?.heading || 'Bambupedia —'}
     headingAccent="Bách khoa toàn thư về tre"
     subheading={global.hero?.subheading || ''}
     searchPlaceholder={global.hero?.searchPlaceholder || ''}
   />
 
-  <StatsSection stats={global.stats} note={global.statsNote} />
+  <StatsSection stats={realStats} note={global.statsNote} />
 
   <!-- Featured species -->
   <section class="bg-white py-24">
@@ -53,7 +88,7 @@ const speciesPhotos: Record<string, string> = {
       <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
         {
           featured.map((s: any) => (
-            <SpeciesCard species={{ ...s, photo: speciesPhotos[s._sys?.filename || ''] || null }} />
+            <SpeciesCard species={{ ...s, photo: speciesPhotos[s._sys?.filename || ''] || s.imageUrl || null }} />
           ))
         }
 
@@ -134,7 +169,7 @@ const speciesPhotos: Record<string, string> = {
               </div>
               <div>
                 <p class="text-xs font-bold tracking-widest text-stone-400 uppercase">Khu vực hoạt động</p>
-                <p class="text-2xl font-black text-stone-900">142 điểm dữ liệu</p>
+                <p class="text-2xl font-black text-stone-900">{formatNumber(mapPointCount)} điểm dữ liệu</p>
               </div>
             </div>
           </div>

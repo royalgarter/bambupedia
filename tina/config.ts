@@ -286,6 +286,14 @@ const globalSchema = {
       ],
     },
     {
+      // NOTE: Tina's `reference` type does not support list:true in this
+      // version, so store species filenames (e.g. "bambusa-vulgaris") instead.
+      name: 'featuredSpecies',
+      label: 'Featured species (filenames)',
+      type: 'string' as const,
+      list: true,
+    },
+    {
       name: 'nav',
       label: 'Navigation',
       type: 'object' as const,

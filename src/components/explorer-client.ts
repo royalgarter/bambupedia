@@ -33,6 +33,10 @@ if (root) {
     'Ôn đới': { key: 'climate', value: 'Ôn đới' },
   };
 
+  // Numbered pagination — 24 cards per page.
+  const PAGE_SIZE = 24;
+  let page = 1;
+
   let selected: Record<string, string[]> = { ...initialSelected };
   if (urlFilter) {
     const mapped = FILTER_VALUE_MAP_URL[urlFilter];
@@ -107,12 +111,69 @@ if (root) {
       return true;
     });
 
+    const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if (page > totalPages) page = totalPages;
+    const pageItems = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
     const grid = root!.querySelector('#result-grid') as HTMLElement;
-    grid.innerHTML = list.map(cardHtml).join('');
+    grid.innerHTML = pageItems.map(cardHtml).join('');
     const count = root!.querySelector('#result-count') as HTMLElement;
     count.innerHTML = `Đang hiển thị <span class="font-bold text-stone-900">${list.length}</span> kết quả`;
     const none = root!.querySelector('#no-results') as HTMLElement;
     none.style.display = list.length === 0 ? 'block' : 'none';
+
+    renderPager(totalPages);
+  }
+
+  // Numbered pager: ‹ 1 … 4 5 [6] 7 8 … 20 ›  (window of 5 around current page)
+  function renderPager(totalPages: number) {
+    const holder = root!.querySelector('#result-pager') as HTMLElement;
+    if (!holder) return;
+    if (totalPages <= 1) {
+      holder.innerHTML = '';
+      holder.style.display = 'none';
+      return;
+    }
+    holder.style.display = 'flex';
+
+    const btn = (label: string, target: number, opts: { disabled?: boolean; current?: boolean; ariaLabel?: string } = {}) => {
+      const cls = opts.current
+        ? 'bg-emerald-600 text-white border-emerald-600'
+        : 'bg-white text-stone-700 border-stone-200 hover:border-emerald-300 hover:text-emerald-700';
+      const dis = opts.disabled ? 'disabled style="opacity:.4;cursor:not-allowed"' : '';
+      return `<button type="button" data-page="${target}" aria-label="${opts.ariaLabel || `Trang ${target}`}" class="pager-btn min-w-10 h-10 px-3 rounded-xl border font-bold text-sm transition-all ${cls}" ${dis}>${label}</button>`;
+    };
+
+    const parts: string[] = [];
+    parts.push(btn('‹', page - 1, { disabled: page === 1, ariaLabel: 'Trang trước' }));
+
+    const windowSize = 5;
+    let start = Math.max(1, page - Math.floor(windowSize / 2));
+    const end = Math.min(totalPages, start + windowSize - 1);
+    start = Math.max(1, end - windowSize + 1);
+
+    if (start > 1) {
+      parts.push(btn('1', 1));
+      if (start > 2) parts.push('<span class="px-1 text-stone-400">…</span>');
+    }
+    for (let p = start; p <= end; p++) parts.push(btn(String(p), p, { current: p === page }));
+    if (end < totalPages) {
+      if (end < totalPages - 1) parts.push('<span class="px-1 text-stone-400">…</span>');
+      parts.push(btn(String(totalPages), totalPages));
+    }
+
+    parts.push(btn('›', page + 1, { disabled: page === totalPages, ariaLabel: 'Trang sau' }));
+    parts.push(`<span class="ml-3 self-center text-sm text-stone-500">Trang <b class="text-stone-900">${page}</b> / ${totalPages}</span>`);
+
+    holder.innerHTML = parts.join('');
+    holder.querySelectorAll<HTMLButtonElement>('.pager-btn:not([disabled])').forEach((b) => {
+      b.addEventListener('click', () => {
+        page = parseInt(b.dataset.page || '1', 10);
+        apply();
+        // scroll back to the top of the results grid
+        (root!.querySelector('#result-grid') as HTMLElement)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
   }
 
   root.querySelectorAll('.filter-group[data-group] .opt').forEach((btn) => {
@@ -124,18 +185,21 @@ if (root) {
         ...selected,
         [key]: list.includes(value) ? list.filter((v) => v !== value) : [...list, value],
       };
+      page = 1;
       apply();
     });
   });
 
   (root.querySelector('#region-select') as HTMLSelectElement)?.addEventListener('change', (e) => {
     region = (e.target as HTMLSelectElement).value;
+    page = 1;
     apply();
   });
 
   const searchInput = root.querySelector('#quick-search') as HTMLInputElement | null;
   searchInput?.addEventListener('input', () => {
     query = searchInput.value.trim().toLowerCase();
+    page = 1;
     apply();
   });
 
@@ -143,6 +207,7 @@ if (root) {
     selected = {};
     region = '';
     query = '';
+    page = 1;
     if (searchInput) searchInput.value = '';
     const sel = root!.querySelector('#region-select') as HTMLSelectElement;
     if (sel) sel.value = '';
