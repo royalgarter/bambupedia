@@ -28,6 +28,34 @@ npm run dev        # Tina dev server (4003) + datalayer (9003) + astro dev (3430
 
 Local dev mode (`TINA_PUBLIC_IS_LOCAL=true`, already the dev default) skips auth entirely.
 
+## Starting fresh (clone → running site)
+
+Do these in order — the datalayer is empty until step 2, so the site cannot serve
+content without it:
+
+1. **Install + bootstrap** — `npm install` (Node ≥ 22). The `postinstall` hook
+   auto-patches the Tina datalayer connection race — do not skip or remove it.
+2. **Build the index** — `npm run build`. Runs `tinacms build` (levelDB index +
+   admin assets + generated client) → `astro build` → bundles the Tina backend.
+   If it hangs at "Indexing local files", see Troubleshooting below.
+3. **Environment** — `cp .env.example .env`. `NEXTAUTH_SECRET` is auto-generated
+   by `npm start`. Local dev (`TINA_PUBLIC_IS_LOCAL=true`, the default) skips auth.
+   For public/prod: set `NEXTAUTH_URL` + `SITE_URL` and `TINA_PUBLIC_IS_LOCAL=false`.
+4. **Run** — dev: `npm run dev`; prod: `npm start` (after a build). Same port,
+   one origin: site at `/`, admin at `/admin/index.html`.
+5. **Change the default CMS login** — `content/users/index.json` ships with
+   `admin / bamboo-admin-2026`. Change it before exposing via tunnel
+   (`cloudflared tunnel --url http://localhost:34300`).
+6. **Optional: data enrichment** — the crawlers (see "Data crawlers" below) are
+   independent of the site build and never block it:
+   ```bash
+   npm run crawl                      # enrich existing species → .data/
+   npm run plantwiki -- <genus> all   # only when adding new genera
+   ```
+
+Sanity check after step 4: load `/`, open `/admin/index.html`, save one edit,
+then rebuild (`npm run build`) and confirm the edit on the live page.
+
 ## Editing flow
 
 Saves through the admin write to `content/` via the FilesystemBridge and update
@@ -69,10 +97,17 @@ For prod auth, set `NEXTAUTH_URL` and `SITE_URL` to your public URL in `.env`
 and make sure `TINA_PUBLIC_IS_LOCAL=false` — `NEXTAUTH_SECRET` is generated
 automatically by `npm start` when missing.
 
-## Species data crawler
+## Data crawlers (`scripts/`)
 
-`scripts/crawl-species.mjs` crawls public biodiversity APIs for the species in
-`content/species/*.mdx` (OneZoom-first chain) and writes the results to `.data/`:
+Three self-contained crawlers enrich the site with public biodiversity data.
+None need npm dependencies (Node ≥ 18 built-in `fetch`). Their outputs are
+data-prep artifacts and are gitignored — the site reads content through the
+Tina datalayer; crawler output feeds it via targeted fields (e.g. `imageUrl`).
+
+### `crawl-species.mjs` — primary species crawler (OneZoom-first chain)
+
+Crawls public biodiversity APIs for the species in `content/species/*.mdx`:
+
 
 1. **Open Tree of Life TNRS** — scientific name → OTT id (+ GBIF `species/match` backbone fallback for unresolvable names)
 2. **OneZoom** `otts2identifiers` — OTT id → cross-DB ids (GBIF, Wikidata, EoL, NCBI, IPNI, WoRMS, IUCN…)
@@ -105,10 +140,48 @@ npm run crawl -- --force                       # bypass cache
 npm run crawl -- --out /tmp/x --delay 500      # custom output dir / rate limit
 ```
 
-Zero npm dependencies; requires Node ≥ 18. The OneZoom public key (0) allows
-5 taxa/request — pass a real key via `--onezoom-key` for bigger batches.
-The crawler is a data-prep tool: its output (`.data/`, gitignored) is not yet
-consumed by the site — pages read content through the Tina datalayer.
+The OneZoom public key (0) allows 5 taxa/request — pass a real key via
+`--onezoom-key` for bigger batches.
+
+### `plantwiki.js` — genus crawler + Astro exporter (predecessor, kept)
+
+Larger, older crawler covering the same APIs plus NCBI Entrez and IPNI, with
+429/503 retry + exponential backoff. It works on whole genera rather than the
+species list, and can push results into the CMS:
+
+- Crawls a genus → writes full JSON records to `data/plantwiki/species/`
+- `--sync-map` — regenerates the map dataset `data/plantwiki/map/species_data.js`
+- `--to-astro` — exports crawled records into `content/species/*.mdx` (Tina format)
+- `--sync-map --to-astro` — both in one pass
+
+```bash
+npm run plantwiki -- Curcuma 3        # crawl 3 species of genus Curcuma
+npm run plantwiki -- Curcuma all      # crawl the whole genus
+npm run plantwiki:map                 # regenerate map dataset only
+npm run plantwiki:astro               # sync map + export records into the CMS
+```
+
+### `plantwiki-phenomics.js` — AI phenomics extraction
+
+Extracts phenotyping/phenomics data from a scientific paper PDF using the
+Gemini API and merges it into a crawled species JSON record (skips fields
+already populated unless `--force`). Requires `GEMINI_API_KEY` in the
+environment (or `--key`). System prompt lives in `tasks/phenomics_extraction.md`.
+
+```bash
+npm run phenomics -- paper.pdf "Zingiber zerumbet"            # extract + merge
+npm run phenomics -- paper.pdf 3946339 -o phenomics.json      # save to file only
+npm run phenomics -- paper.pdf "Zingiber zerumbet" --dry-run  # preview changes
+```
+
+### Other scripts
+
+- `ensure-env.mjs` — auto-generates `NEXTAUTH_SECRET` (runs on `npm start`)
+- `build-tina-backend.mjs` — esbuild bundle of the Tina backend (part of `npm run build`)
+- `start-prod.mjs` — production launcher (`npm start`)
+- `patch-tina-datalayer.mjs` — postinstall fix for the Tina datalayer connection race (see Troubleshooting)
+- `kill.mjs` — stop dev servers (`npm run kill`)
+- `screenshot.mjs` — page screenshots for visual checks
 
 ## Stack
 
@@ -163,9 +236,10 @@ Two causes, both addressed in this repo:
 ```
 server.mjs                  # prod server: /api/tina/* → Tina backend, rest → Astro
 server/tina-backend.mjs     # TinaNodeBackend + AuthJS provider (bundled by build)
-scripts/
-  build-tina-backend.mjs    # esbuild bundle → dist/server/tina-backend.mjs
+scripts/                    # see "Data crawlers" + "Other scripts" above
   crawl-species.mjs         # biodiversity API crawler → .data/
+  plantwiki.js              # genus crawler + exporter into content/species
+  plantwiki-phenomics.js    # Gemini PDF → phenomics extractor
   screenshot.mjs            # page screenshots
 tina/
   config.ts                 # schema + self-hosted config (admin → /api/tina/gql)

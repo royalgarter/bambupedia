@@ -14,6 +14,10 @@
     "preview": "astro preview",
     "astro": "astro",
     "crawl": "node scripts/crawl-species.mjs",
+    "plantwiki": "node scripts/plantwiki.js",
+    "plantwiki:map": "node scripts/plantwiki.js --sync-map",
+    "plantwiki:astro": "node scripts/plantwiki.js --sync-map --to-astro",
+    "phenomics": "node scripts/plantwiki-phenomics.js",
     "type-check": "astro check"
   },
   "engines": {
