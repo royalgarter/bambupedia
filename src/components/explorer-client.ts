@@ -59,6 +59,7 @@ if (root) {
       .join('');
     const more = uses.length > 2 ? `<span class="rounded-md bg-stone-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-stone-500">+${uses.length - 2} more</span>` : '';
     const image = s.imageUrl || s.photo || '';
+    const sizeLabel = ((s.size as string[]) || []).join(', ');
     const imageHtml = image
       ? `<img src="${esc(image)}" alt="${esc(s.name || '')}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />`
       : `<div class="photo ${tone} flex h-full w-full items-center justify-center" aria-hidden="true">🎋</div>`;
@@ -76,9 +77,9 @@ if (root) {
             <p class="m-0 font-serif text-sm italic text-stone-500">${esc(s.latin)}</p>
           </div>
           <div class="mb-4 grid grid-cols-2 gap-3">
-            <div class="flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600"><span>↗</span><span>${esc(s.height) || '—'}</span></div>
-            <div class="flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600"><span>⤢</span><span>${esc(s.diameter) || '—'}</span></div>
-            <div class="col-span-2 flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600"><span>📏</span><span>${esc(s.tribe) || '—'}</span></div>
+            <div class="flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600" title="Chiều cao"><span>🌱</span><span>${esc(s.height) || '—'}</span></div>
+            <div class="flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600" title="Đường kính thân"><span>📐</span><span>${esc(s.diameter) || '—'}</span></div>
+            <div class="col-span-2 flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600" title="Kích thước"><span>📏</span><span>${esc(sizeLabel) || '—'}</span></div>
           </div>
           ${uses.length ? `<div class="flex flex-wrap gap-2">${useBadges}${more}</div>` : ''}
         </div>

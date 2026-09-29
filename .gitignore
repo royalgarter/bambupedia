@@ -12,3 +12,5 @@ tina/__generated__
 
 # typescript incremental build info
 tsconfig.tsbuildinfo
+/bun.lock
+/package-lock.json
