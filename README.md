@@ -69,9 +69,21 @@ so re-running picks up where it left off and a partial crawl is fine.
 ```bash
 npm run crawl                            # full run (resumable)
 npm run crawl -- --names "Bambusa vulgaris"   # targeted run — minutes
+npm run verify                           # report species with missing information
+npm run verify -- --fix                  # recrawl affected species + fill missing fields
+npm run verify -- --fix --dry            # preview the fix pass without changing anything
 npm run merge-crawl -- --dry             # preview what would change
 npm run merge-crawl                      # apply to content/species/*.mdx
 ```
+
+`npm run verify` checks every `content/species/*.mdx` for missing
+`imageUrl`, `commonNameEn`/`commonNameVi`, `family`, `genus`, `height`, or a
+placeholder-only body. A gap is only reported as fixable when the crawled data
+in `.data/species/` actually has a value for it — species whose sources simply
+have no image are flagged but never chased. `--fix` re-runs the crawler for the
+affected slugs only (`--force` when a record exists but is incomplete), then
+writes the missing frontmatter fields (still never overwriting editor-written
+values). Exit code is 1 when anything is missing, so it can gate CI.
 
 `npm run merge-crawl` fills only MISSING frontmatter fields (never overwrites
 what editors wrote): `height` parsed from the Wikipedia extract, `size`
@@ -202,6 +214,8 @@ npm run phenomics -- paper.pdf "Zingiber zerumbet" --dry-run  # preview changes
 ### Other scripts
 
 - `ensure-env.mjs` — auto-generates `NEXTAUTH_SECRET` (runs on `npm start`)
+- `merge-crawl-data.mjs` — merge crawler output into CMS frontmatter (missing fields only)
+- `verify-crawl.mjs` — completeness check + targeted recrawl fix pass (`npm run verify`)
 - `build-tina-backend.mjs` — esbuild bundle of the Tina backend (part of `npm run build`)
 - `start-prod.mjs` — production launcher (`npm start`)
 - `patch-tina-datalayer.mjs` — postinstall fix for the Tina datalayer connection race (see Troubleshooting)

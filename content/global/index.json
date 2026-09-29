@@ -22,10 +22,26 @@
     { "title": "Tre màu đặc biệt", "subtitle": "Đen • vàng • sọc", "glyph": "▥", "photoTone": "dark", "filterValue": "Vàng" }
   ],
   "featuredSpecies": [
-    "dendrocalamus-asper",
-    "bambusa-vulgaris",
     "phyllostachys-edulis",
-    "gigantochloa-apus"
+    "dendrocalamus-giganteus",
+    "guadua-angustifolia",
+    "phyllostachys-nigra",
+    "bambusa-vulgaris",
+    "bambusa-ventricosa",
+    "pseudosasa-japonica",
+    "bambusa-blumeana",
+    "phyllostachys-bambusoides",
+    "qiongzhuea-tumidissinoda",
+    "zingiber-officinale",
+    "etlingera-elatior",
+    "zingiber-zerumbet",
+    "curcuma-longa",
+    "alpinia-galanga",
+    "hedychium-coronarium",
+    "alpinia-zerumbet",
+    "zingiber-mioga",
+    "alpinia-purpurata",
+    "kaempferia-parviflora"
   ],
   "stats": [
     { "value": "1.500+", "label": "loài tre" },
