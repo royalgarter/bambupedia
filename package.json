@@ -18,7 +18,8 @@
     "plantwiki:map": "node scripts/plantwiki.js --sync-map",
     "plantwiki:astro": "node scripts/plantwiki.js --sync-map --to-astro",
     "phenomics": "node scripts/plantwiki-phenomics.js",
-    "type-check": "astro check"
+    "type-check": "astro check",
+    "merge-crawl": "node scripts/merge-crawl-data.mjs"
   },
   "engines": {
     "node": ">=22"

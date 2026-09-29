@@ -50,11 +50,36 @@ content without it:
    independent of the site build and never block it:
    ```bash
    npm run crawl                      # enrich existing species → .data/
+   npm run merge-crawl                # merge results into content/species frontmatter
+   npm run build && npm start         # rebuild to see enriched cards
    npm run plantwiki -- <genus> all   # only when adding new genera
    ```
 
 Sanity check after step 4: load `/`, open `/admin/index.html`, save one edit,
 then rebuild (`npm run build`) and confirm the edit on the live page.
+
+### Data enrichment workflow (crawling + merging)
+
+`npm run crawl` walks every species in `content/species/*.mdx` through ~10
+public APIs (OneZoom, GBIF, Wikidata, Wikipedia, EoL, …) with a 300ms polite
+delay — expect **1.5–3 hours** for the full ~450 species on the first run.
+It is interruptible and resumable: every response is cached in `.data/raw/`,
+so re-running picks up where it left off and a partial crawl is fine.
+
+```bash
+npm run crawl                            # full run (resumable)
+npm run crawl -- --names "Bambusa vulgaris"   # targeted run — minutes
+npm run merge-crawl -- --dry             # preview what would change
+npm run merge-crawl                      # apply to content/species/*.mdx
+```
+
+`npm run merge-crawl` fills only MISSING frontmatter fields (never overwrites
+what editors wrote): `height` parsed from the Wikipedia extract, `size`
+category derived from height (Khổng lồ ≥ 20 m, Lớn ≥ 8 m, else Vừa — drives
+the explorer filter), and `commonNameEn`/`commonNameVi` from crawl
+vernaculars. Junk candidates (wiki list-pages, cross-species redirect leaks)
+are filtered. Species without height data in the sources keep `—` on the
+cards — that is honest data, not a bug.
 
 ## Editing flow
 
