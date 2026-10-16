@@ -12,7 +12,6 @@ export default defineConfig({
   adapter: node({ mode: 'standalone' }),
   integrations: [tina()],
   vite: {
-    // @ts-expect-error — vite version skew between @tailwindcss/vite and astro
     plugins: [tailwindcss()],
   },
   // Legacy routes from the previous template → new template routes.

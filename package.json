@@ -25,6 +25,12 @@
   "engines": {
     "node": ">=22"
   },
+  "overrides": {
+    "vite": "7.3.7",
+    "@tinacms/cli": {
+      "vite": "6.4.4"
+    }
+  },
   "dependencies": {
     "@astrojs/node": "^10.1.4",
     "@tinacms/astro": "^0.5.1",
