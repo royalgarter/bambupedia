@@ -1508,6 +1508,11 @@ async function exportToAstro() {
 
 	await walk(OUTPUT_DIR);
 	console.log(`\nExport complete: ${exported} files created, ${skipped} skipped (exist or no name), ${errors} errors.`);
+	// Exported records carry whatever original image URL the sources offered —
+	// some are 20 MB. `npm run mirror-images` re-encodes them onto the CDN.
+	if (exported > 0) {
+		console.log('Next: run `npm run mirror-images -- --apply` to put those photos on the CDN.');
+	}
 }
 
 async function main() {

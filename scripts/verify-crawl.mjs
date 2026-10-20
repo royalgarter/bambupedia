@@ -11,7 +11,8 @@
  *   - imageUrl (crawl: wikipedia thumbnail / wikidata P18 / onezoom image)
  *   - commonNameEn / commonNameVi (crawl: vernacular)
  *   - family / genus (crawl: GBIF taxonomy)
- *   - height (crawl: parsed from wikipedia extract, same rules as merge-crawl)
+ *   - height (crawl: parsed from the full Wikipedia article, same rules as merge-crawl)
+ *   - diameter (crawl: parsed from the full Wikipedia article, same rules as merge-crawl)
  *   - body content (non-placeholder MDX body)
  *   - crawl record exists at all (else slug is flagged "not-crawled")
  *
@@ -42,7 +43,8 @@ const JSON_OUT = process.argv.includes('--json');
 // ---------------------------------------------------------------------------
 
 function parseFrontmatter(text) {
-	const m = text.match(/^---\n([\s\S]*?)\n---/);
+	// \r? — core.autocrlf=true checks out files with CRLF endings.
+	const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
 	if (!m) return null;
 	return { raw: m[1], body: text.slice(m[0].length) };
 }
@@ -66,13 +68,49 @@ function getField(raw, key) {
 }
 
 // Height extraction — keep in sync with merge-crawl-data.mjs extractHeight().
+// Values >50 m, thousands notation ("1,100 m"), and "0–X m" ranges are
+// rejected: all three are elevations, not culm heights.
 function extractHeight(text) {
 	if (!text) return null;
-	const m = text.match(/(\d+(?:[.,]\d+)?)\s*(?:–|-|—|tới|to)\s*(\d+(?:[.,]\d+)?)\s*m\b/);
-	if (m) return `${m[1].replace(',', '.')}–${m[2].replace(',', '.')} m`;
-	const single = text.match(/(?:grows? (?:up )?to|reaches?|height of|tall)[^\d]{0,20}(\d+(?:[.,]\d+)?)\s*m\b/i)
-		|| text.match(/(\d+(?:[.,]\d+)?)\s*m\s+(?:in height|tall|high)/i);
-	return single ? `~${single[1].replace(',', '.')} m` : null;
+	const num = (s) => (/^\d{1,3}([.,]\d{3})+$/.test(s) ? Number(s.replace(/[.,]/g, '')) : Number(s.replace(',', '.')));
+	for (const m of text.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:–|-|—|tới|to)\s*(\d+(?:[.,]\d+)?)\s*m(?:et(?:er|re)s?)?\b/g)) {
+		if (num(m[1]) > 0 && Math.max(num(m[1]), num(m[2])) <= 50) {
+			return `${m[1].replace(',', '.')}–${m[2].replace(',', '.')} m`;
+		}
+	}
+	for (const m of text.matchAll(/(?:grows? (?:up )?to|reaches?|height of|tall|cao (?:tới|khoảng|lên tới))[^\d]{0,20}(\d+(?:[.,]\d+)?)\s*m(?:et(?:er|re)s?)?\b/gi)) {
+		if (num(m[1]) > 0 && num(m[1]) <= 50) return `~${m[1].replace(',', '.')} m`;
+	}
+	for (const m of text.matchAll(/(\d+(?:[.,]\d+)?)\s*m(?:et(?:er|re)s?)?\s+(?:in height|tall|high)/gi)) {
+		if (num(m[1]) > 0 && num(m[1]) <= 50) return `~${m[1].replace(',', '.')} m`;
+	}
+	return null;
+}
+
+// Diameter extraction — keep in sync with merge-crawl-data.mjs extractDiameter().
+// Values starting at 0 or >50 cm rejected; the number-first keyword gap must
+// be immediate (see function comment).
+function extractDiameter(text) {
+	if (!text) return null;
+	const num = (s) => (/^\d{1,3}([.,]\d{3})+$/.test(s) ? Number(s.replace(/[.,]/g, '')) : Number(s.replace(',', '.')));
+	const ok = (v) => num(v) > 0 && num(v) <= 50;
+	// Range, number first: "10–15 cm (4–6 in) in diameter" / "15 cm diameter"
+	for (const m of text.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:–|-|—)\s*(\d+(?:[.,]\d+)?)\s*cm\s*(?:\([^)]*\))?\s*(?:in\s+)?(?:diameter|thick(?:ness)?|across|đường kính)/gi)) {
+		if (ok(m[1]) && ok(m[2])) return `${m[1].replace(',', '.')}–${m[2].replace(',', '.')} cm`;
+	}
+	// Range, keyword first: "diameter of 10–15 cm" / "đường kính 10–15 cm"
+	for (const m of text.matchAll(/(?:diameter|thick(?:ness)?|across|đường kính)[^\d]{0,30}?(\d+(?:[.,]\d+)?)\s*(?:–|-|—)\s*(\d+(?:[.,]\d+)?)\s*cm/gi)) {
+		if (ok(m[1]) && ok(m[2])) return `${m[1].replace(',', '.')}–${m[2].replace(',', '.')} cm`;
+	}
+	// Single, number first: "10 cm in diameter" / "10 cm diameter"
+	for (const m of text.matchAll(/(\d+(?:[.,]\d+)?)\s*cm\s*(?:\([^)]*\))?\s*(?:in\s+)?(?:diameter|thick(?:ness)?|across|đường kính)/gi)) {
+		if (ok(m[1])) return `~${m[1].replace(',', '.')} cm`;
+	}
+	// Single, keyword first: "diameter of 10 cm" / "đường kính 10 cm"
+	for (const m of text.matchAll(/(?:diameter|thick(?:ness)?|across|đường kính)[^\d]{0,30}?(\d+(?:[.,]\d+)?)\s*cm/gi)) {
+		if (ok(m[1])) return `~${m[1].replace(',', '.')} cm`;
+	}
+	return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -112,13 +150,20 @@ function crawlTaxonomy(rec) {
 	return rec?.gbif?.taxonomy ?? {};
 }
 
+// Full article first (lead + body); fall back to the REST summary — same as merge.
+function wikiText(rec, lang) {
+	const w = (rec?.wikipedia || []).find((x) => x.lang === lang);
+	return w?.extractFull || w?.extract || null;
+}
+
 function crawlHeight(rec) {
 	if (!rec) return null;
-	const sources = [
-		(rec.wikipedia || []).find((w) => w.lang === 'en')?.extract,
-		(rec.wikipedia || []).find((w) => w.lang === 'vi')?.extract,
-	].filter(Boolean);
-	return extractHeight(sources.join(' '));
+	return extractHeight([wikiText(rec, 'en'), wikiText(rec, 'vi')].filter(Boolean).join(' '));
+}
+
+function crawlDiameter(rec) {
+	if (!rec) return null;
+	return extractDiameter([wikiText(rec, 'en'), wikiText(rec, 'vi'), rec.wikispecies?.excerpt].filter(Boolean).join(' '));
 }
 
 function crawlBody(rec) {
@@ -137,6 +182,7 @@ const CHECKS = [
 	{ key: 'family', field: 'family', crawl: (r) => crawlTaxonomy(r).family },
 	{ key: 'genus', field: 'genus', crawl: (r) => crawlTaxonomy(r).genus },
 	{ key: 'height', field: 'height', crawl: crawlHeight },
+	{ key: 'diameter', field: 'diameter', crawl: crawlDiameter },
 ];
 
 const BODY_PLACEHOLDER = /_\(Chưa có nội dung[^)]*\)_/;
@@ -188,6 +234,7 @@ const FIELD_ANCHOR = {
 	family: 'imageUrl',
 	genus: 'family',
 	height: 'photoTone',
+	diameter: 'height',
 };
 
 function applyFixes(fm, fixes, rec) {

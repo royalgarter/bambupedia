@@ -77,8 +77,8 @@ npm run merge-crawl                      # apply to content/species/*.mdx
 ```
 
 `npm run verify` checks every `content/species/*.mdx` for missing
-`imageUrl`, `commonNameEn`/`commonNameVi`, `family`, `genus`, `height`, or a
-placeholder-only body. A gap is only reported as fixable when the crawled data
+`imageUrl`, `commonNameEn`/`commonNameVi`, `family`, `genus`, `height`,
+`diameter`, or a placeholder-only body. A gap is only reported as fixable when the crawled data
 in `.data/species/` actually has a value for it — species whose sources simply
 have no image are flagged but never chased. `--fix` re-runs the crawler for the
 affected slugs only (`--force` when a record exists but is incomplete), then
@@ -86,7 +86,13 @@ writes the missing frontmatter fields (still never overwriting editor-written
 values). Exit code is 1 when anything is missing, so it can gate CI.
 
 `npm run merge-crawl` fills only MISSING frontmatter fields (never overwrites
-what editors wrote): `height` parsed from the Wikipedia extract, `size`
+what editors wrote): `height` parsed from the full Wikipedia article
+(elevations are rejected: >50 m, thousands notation like "1,100 m" (=1100),
+and "0–X m" ranges — plants have no zero lower bound), `diameter`
+parsed from the same text ("10–15 cm in diameter"; the cm value must be
+IMMEDIATELY followed by its keyword — a wide gap would capture unrelated
+prose such as "internode length is 30–60 cm, and diameter is 0.8–1.2 cm" —
+capped at 50 cm, the widest real culm), `size`
 category derived from height (Khổng lồ ≥ 20 m, Lớn ≥ 8 m, else Vừa — drives
 the explorer filter), and `commonNameEn`/`commonNameVi` from crawl
 vernaculars. Junk candidates (wiki list-pages, cross-species redirect leaks)
@@ -153,7 +159,7 @@ Crawls public biodiversity APIs for the species in `content/species/*.mdx`:
 5. **OneZoom** `popularity/list` — phylogenetically-informed popularity score + global species rank (of ~2.23M species)
 6. **GBIF** — full taxonomy + vernacular names
 7. **Wikidata** — labels, sitelinks, P18 image, id claims, and biology facts (parent taxon P171, rank P105, IUCN threat status P141, endemism P183, range map P181) with claim QIDs batch-resolved to labels via `wbgetentities`
-8. **Wikipedia REST** — per-language summaries (titles from Wikidata sitelinks)
+8. **Wikipedia REST** — per-language summaries (titles from Wikidata sitelinks) + full plaintext article (`prop=extracts`) so height/diameter buried outside the lead are found too
 9. **EoL** — search + page details · **IUCN** — redlist link
 10. **Wikispecies** — wikitext excerpt for the scientific name
 11. **Open Tree phylogeny** — `induced_subtree` Newick connecting all crawled species + per-species `node_info` → `.data/phylogeny.json`

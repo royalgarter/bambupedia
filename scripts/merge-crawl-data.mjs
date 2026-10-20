@@ -4,7 +4,8 @@
  *
  * Reads .data/species/<slug>.json (from scripts/crawl-species.mjs) and fills
  * MISSING fields in content/species/<slug>.mdx frontmatter:
- *   - height      — parsed from the Wikipedia extract ("grows to 8 m in height")
+ *   - height      — parsed from the full Wikipedia article ("grows to 8 m in height"; elevations rejected: >50 m, "1,100 m" thousands notation, "0–X m" ranges)
+ *   - diameter    — parsed from the full Wikipedia article ("10–15 cm in diameter"; keyword must follow the cm value immediately; >50 cm rejected)
  *   - size        — derived from height max (≥20 m Khổng lồ, ≥8 m Lớn, else Vừa)
  *   - commonNameEn / commonNameVi — from crawl vernacular names
  *
@@ -29,7 +30,8 @@ const DRY = process.argv.includes('--dry');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function parseFrontmatter(text) {
-	const m = text.match(/^---\n([\s\S]*?)\n---/);
+	// \r? — core.autocrlf=true checks out files with CRLF endings.
+	const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
 	if (!m) return null;
 	return { raw: m[1], body: text.slice(m[0].length) };
 }
@@ -58,13 +60,23 @@ function yamlStr(v) {
 }
 
 // Extract a height phrase from a text. Returns e.g. "10–20 m" or "~8 m".
+// Rejected as non-heights: values >50 m, thousands-notation numbers
+// ("1,100 m" = 1100 m elevation), and ranges starting at 0 ("0–20 m" —
+// plants have no zero lower bound). Keep in sync with verify-crawl.mjs.
 function extractHeight(text) {
 	if (!text) return null;
-	const m = text.match(/(\d+(?:[.,]\d+)?)\s*(?:–|-|—|tới|to)\s*(\d+(?:[.,]\d+)?)\s*m\b/);
-	if (m) return `${m[1].replace(',', '.')}–${m[2].replace(',', '.')} m`;
-	const single = text.match(/(?:grows? (?:up )?to|reaches?|height of|tall)[^\d]{0,20}(\d+(?:[.,]\d+)?)\s*m\b/i)
-		|| text.match(/(\d+(?:[.,]\d+)?)\s*m\s+(?:in height|tall|high)/i);
-	if (single) return `~${single[1].replace(',', '.')} m`;
+	const num = (s) => (/^\d{1,3}([.,]\d{3})+$/.test(s) ? Number(s.replace(/[.,]/g, '')) : Number(s.replace(',', '.')));
+	for (const m of text.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:–|-|—|tới|to)\s*(\d+(?:[.,]\d+)?)\s*m(?:et(?:er|re)s?)?\b/g)) {
+		if (num(m[1]) > 0 && Math.max(num(m[1]), num(m[2])) <= 50) {
+			return `${m[1].replace(',', '.')}–${m[2].replace(',', '.')} m`;
+		}
+	}
+	for (const m of text.matchAll(/(?:grows? (?:up )?to|reaches?|height of|tall|cao (?:tới|khoảng|lên tới))[^\d]{0,20}(\d+(?:[.,]\d+)?)\s*m(?:et(?:er|re)s?)?\b/gi)) {
+		if (num(m[1]) > 0 && num(m[1]) <= 50) return `~${m[1].replace(',', '.')} m`;
+	}
+	for (const m of text.matchAll(/(\d+(?:[.,]\d+)?)\s*m(?:et(?:er|re)s?)?\s+(?:in height|tall|high)/gi)) {
+		if (num(m[1]) > 0 && num(m[1]) <= 50) return `~${m[1].replace(',', '.')} m`;
+	}
 	return null;
 }
 
@@ -75,6 +87,35 @@ function sizeFromHeight(height) {
 	if (maxM >= 20) return 'Khổng lồ';
 	if (maxM >= 8) return 'Lớn';
 	return 'Vừa';
+}
+
+// Extract a culm-diameter phrase from a text. Returns e.g. "10–15 cm" or "~8 cm".
+// Number-first matches require the keyword IMMEDIATELY after the cm value —
+// a wide gap would capture unrelated numbers ("internode length is 30–60 cm,
+// and diameter is 0.8–1.2 cm"). Values starting at 0 or >50 cm are rejected
+// (no real culm that wide; thousands notation "1,500 cm" never passes).
+// Keep in sync with verify-crawl.mjs extractDiameter().
+function extractDiameter(text) {
+	if (!text) return null;
+	const num = (s) => (/^\d{1,3}([.,]\d{3})+$/.test(s) ? Number(s.replace(/[.,]/g, '')) : Number(s.replace(',', '.')));
+	const ok = (v) => num(v) > 0 && num(v) <= 50;
+	// Range, number first: "10–15 cm (4–6 in) in diameter" / "15 cm diameter"
+	for (const m of text.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:–|-|—)\s*(\d+(?:[.,]\d+)?)\s*cm\s*(?:\([^)]*\))?\s*(?:in\s+)?(?:diameter|thick(?:ness)?|across|đường kính)/gi)) {
+		if (ok(m[1]) && ok(m[2])) return `${m[1].replace(',', '.')}–${m[2].replace(',', '.')} cm`;
+	}
+	// Range, keyword first: "diameter of 10–15 cm" / "đường kính 10–15 cm"
+	for (const m of text.matchAll(/(?:diameter|thick(?:ness)?|across|đường kính)[^\d]{0,30}?(\d+(?:[.,]\d+)?)\s*(?:–|-|—)\s*(\d+(?:[.,]\d+)?)\s*cm/gi)) {
+		if (ok(m[1]) && ok(m[2])) return `${m[1].replace(',', '.')}–${m[2].replace(',', '.')} cm`;
+	}
+	// Single, number first: "10 cm in diameter" / "10 cm diameter"
+	for (const m of text.matchAll(/(\d+(?:[.,]\d+)?)\s*cm\s*(?:\([^)]*\))?\s*(?:in\s+)?(?:diameter|thick(?:ness)?|across|đường kính)/gi)) {
+		if (ok(m[1])) return `~${m[1].replace(',', '.')} cm`;
+	}
+	// Single, keyword first: "diameter of 10 cm" / "đường kính 10 cm"
+	for (const m of text.matchAll(/(?:diameter|thick(?:ness)?|across|đường kính)[^\d]{0,30}?(\d+(?:[.,]\d+)?)\s*cm/gi)) {
+		if (ok(m[1])) return `~${m[1].replace(',', '.')} cm`;
+	}
+	return null;
 }
 
 function insertAfter(raw, anchorKey, newLines) {
@@ -90,7 +131,7 @@ function insertAfter(raw, anchorKey, newLines) {
 async function main() {
 	const slugs = (await readdir(DATA_DIR)).filter((f) => f.endsWith('.json'));
 	let updated = 0, skipped = 0, noContent = 0;
-	const summary = { height: 0, size: 0, nameEn: 0, nameVi: 0 };
+	const summary = { height: 0, diameter: 0, size: 0, nameEn: 0, nameVi: 0 };
 
 	for (const file of slugs) {
 		const slug = file.replace(/\.json$/, '');
@@ -112,7 +153,10 @@ async function main() {
 
 		const wikiEn = (rec.wikipedia || []).find((w) => w.lang === 'en');
 		const wikiVi = (rec.wikipedia || []).find((w) => w.lang === 'vi');
-		const height = extractHeight([wikiEn?.extract, wikiVi?.extract, rec.wikispecies?.excerpt].filter(Boolean).join(' '));
+		// Full article first (lead + body); fall back to the REST summary.
+		const wikiText = [wikiEn?.extractFull || wikiEn?.extract, wikiVi?.extractFull || wikiVi?.extract].filter(Boolean).join(' ');
+		const height = extractHeight([wikiText, rec.wikispecies?.excerpt].filter(Boolean).join(' '));
+		const diameter = extractDiameter([wikiText, rec.wikispecies?.excerpt].filter(Boolean).join(' '));
 		const size = height ? sizeFromHeight(height) : null;
 		const nameEn = rec.vernacular?.en || null;
 		const nameVi = rec.vernacular?.vi || null;
@@ -124,6 +168,11 @@ async function main() {
 		if (height && (!h.present || !String(h.value).trim())) {
 			raw = insertAfter(raw, 'photoTone', [`height: ${yamlStr(height)}`]);
 			changes.push(`height=${height}`); summary.height++;
+		}
+		const d = getField(raw, 'diameter');
+		if (diameter && (!d.present || !String(d.value).trim())) {
+			raw = insertAfter(raw, 'height', [`diameter: ${yamlStr(diameter)}`]);
+			changes.push(`diameter=${diameter}`); summary.diameter++;
 		}
 		const s = getField(raw, 'size');
 		if (size && (!s.present || !(Array.isArray(s.value) ? s.value.length : String(s.value).trim()))) {

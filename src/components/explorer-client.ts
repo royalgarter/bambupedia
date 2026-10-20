@@ -49,6 +49,15 @@ if (root) {
     return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
   }
 
+  // The mirror script writes two widths per photo to the CDN; only those URLs can
+  // build a srcset. Cards are ~450px wide inside the results column, so mobile
+  // never needs more than the 400px variant.
+  function srcsetFor(url: string): string {
+    if (!/-800\.jpg$/.test(url)) return '';
+    const small = url.replace(/-800\.jpg$/, '-400.jpg');
+    return `${small} 400w, ${url} 800w`;
+  }
+
   function cardHtml(s: any): string {
     const tone = s.photoTone === 'dark' ? 'dark' : s.photoTone === 'yellow' ? 'yellow' : '';
     const href = `/species/${s._sys?.filename || ''}`;
@@ -59,9 +68,10 @@ if (root) {
       .join('');
     const more = uses.length > 2 ? `<span class="rounded-md bg-stone-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-stone-500">+${uses.length - 2} more</span>` : '';
     const image = s.imageUrl || s.photo || '';
+    const srcset = image ? srcsetFor(image) : '';
     const sizeLabel = ((s.size as string[]) || []).join(', ');
     const imageHtml = image
-      ? `<img src="${esc(image)}" alt="${esc(s.name || '')}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />`
+      ? `<img src="${esc(image)}"${srcset ? ` srcset="${esc(srcset)}" sizes="(min-width: 1024px) 30vw, 92vw"` : ''} alt="${esc(s.name || '')}" width="800" height="600" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" decoding="async" />`
       : `<div class="photo ${tone} flex h-full w-full items-center justify-center" aria-hidden="true">🎋</div>`;
     return `
       <div class="group overflow-hidden rounded-2xl border border-stone-200 bg-white transition-all duration-300 hover:border-emerald-200 hover:shadow-xl hover:shadow-emerald-900/5">

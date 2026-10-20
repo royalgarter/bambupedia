@@ -47,11 +47,11 @@
 .photo {
   display: grid;
   place-items: center;
-  color: #24543c;
+  color: #fff;
   font-size: 48px;
   font-weight: 800;
   background:
-    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 40%),
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 40%),
     repeating-linear-gradient(82deg, #d6e7d5 0 18px, #b8d2bb 18px 22px, #eaf2e5 22px 38px);
   background-size: cover;
   background-position: center;
@@ -60,7 +60,7 @@
 .photo.dark {
   color: #fff;
   background:
-    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 42%),
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 42%),
     repeating-linear-gradient(82deg, #234f3a 0 18px, #16392a 18px 22px, #377055 22px 40px);
   background-size: cover;
   background-position: center;
@@ -69,7 +69,7 @@
 .photo.yellow {
   color: #7a5b12;
   background:
-    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 42%),
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 42%),
     repeating-linear-gradient(82deg, #d6b65a 0 18px, #b18d35 18px 22px, #eee0a0 22px 40px);
   background-size: cover;
   background-position: center;

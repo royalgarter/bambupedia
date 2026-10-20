@@ -114,6 +114,7 @@ async function apiFetch(url, { method = 'GET', body = null, headers = {}, label 
       if (!res.ok) {
         const err = new Error(`HTTP ${res.status} ${label || url}`);
         err.status = res.status;
+        err.retryAfter = Number(res.headers.get('retry-after')) || 0;
         err.body = text.slice(0, 500);
         throw err;
       }
@@ -136,7 +137,8 @@ async function apiFetch(url, { method = 'GET', body = null, headers = {}, label 
       const retriable = !e.status || e.status === 429 || e.status >= 500;
       console.warn(`  ⚠ ${label || url}: ${e.message}${retriable ? ` (retry ${attempt}/3)` : ''}`);
       if (!retriable) break;
-      await sleep(1000 * attempt * 2);
+      // Honour Retry-After (Wikimedia 429 windows are often longer than the default backoff).
+      await sleep(e.retryAfter > 0 ? e.retryAfter * 1000 : 1000 * attempt * 2);
     }
   }
   throw lastErr;
@@ -317,11 +319,27 @@ async function wikipediaSummary(lang, title) {
     title: s.titles?.normalized ?? title,
     pageid: s.pageid,
     extract: s.extract ?? null,
+    extractFull: await wikipediaFullExtract(lang, s.titles?.normalized ?? title),
     description: s.description ?? null,
     thumbnail: s.thumbnail?.source ?? null,
     originalImage: s.originalimage?.source ?? null,
     url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(s.titles?.canonical ?? title.replaceAll(' ', '_'))}`,
   };
+}
+
+/**
+ * Full plaintext article (lead + body) — the REST summary often omits
+ * height/diameter, which usually appear deeper in the article.
+ * Non-fatal: returns null on any failure so the lead extract still works.
+ */
+async function wikipediaFullExtract(lang, title) {
+  try {
+    const url = `https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&formatversion=2&titles=${encodeURIComponent(title)}`;
+    const res = await apiFetch(url, { label: `wiki-full:${lang}:${title}` });
+    return res?.query?.pages?.[0]?.extract ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** OneZoom popularity: OTT ids → phylogenetically-informed popularity + global rank. */
