@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+/**
+ * Tripwire test for scripts/extract-sections.mjs — run: node tests/sections.test.mjs
+ *
+ * 1. The quote gate drops bullets without verbatim evidence and bullets whose
+ *    numbers do not appear in their own quote (the anti-hallucination rule).
+ * 2. The renderer emits exactly the header strings
+ *    SpeciesDetailTemplate.astro splits the body on, in contract order.
+ * 3. spliceSections never overwrites existing editor text without force, and
+ *    preserves unknown headers.
+ */
+
+import assert from 'node:assert/strict';
+import { HEADERS, validateBullets, renderSection, spliceSections, splitSections, isCrawlerMetadata } from '../scripts/extract-sections.mjs';
+
+const BUNDLE = `Zingiber zerumbet is a perennial herb 0.6-2 m tall with a rhizome.
+The leaves are lanceolate, 15-30 cm long. Rhizome rich in zerumbone (30%).
+BOLD records 10 specimens. GenBank accessions for ITS are available.`;
+
+// ── 1. Quote gate ────────────────────────────────────────────────────────────
+{
+	const { kept, dropped } = validateBullets(
+		[
+			{ text: 'Cây thân thảo cao 0,6–2 m.', quote: 'a perennial herb 0.6-2 m tall', source: 'wikipedia-en' },
+			{ text: 'Thân rễ chứa zerumbone.', quote: 'this sentence is nowhere in the sources at all', source: 'epmc-pharmacology' },
+			{ text: 'Hàm lượng zerumbone 45% trong thân rễ.', quote: 'Rhizome rich in zerumbone (30%)', source: 'epmc-pharmacology' },
+			{ text: 'No quote given.', source: 'utp' },
+			{ text: 'Lá 15–30 cm.', quote: 'The leaves are lanceolate, 15-30 cm long', source: 'wikipedia-vi' }
+		],
+		BUNDLE
+	);
+	assert.equal(kept.length, 2, 'only evidence-backed bullets survive');
+	assert.equal(dropped.quoteMissing, 1, 'fabricated quote rejected');
+	assert.equal(dropped.numberMissing, 1, 'number absent from quote rejected');
+	assert.equal(dropped.noQuote, 1, 'missing quote rejected');
+	assert.equal(kept[0].source, 'wikipedia-en');
+	assert.equal(kept[0].text, 'Cây thân thảo cao 0,6–2 m.');
+	// Case/whitespace differences inside the quote are tolerated.
+	assert.deepEqual(validateBullets([{ text: 'Rhizome.', quote: 'rhizome   RICH in zerumbone' }], BUNDLE).kept.length, 1);
+}
+
+// ── 2. Renderer contract ─────────────────────────────────────────────────────
+{
+	const md = renderSection('Công dụng', { paragraph: 'Dùng làm thuốc.', bullets: [{ text: 'Chữa đau bụng.', source: 'pfaf' }] }, ['https://pfaf.org/x']);
+	assert.ok(md.startsWith('## Công dụng\n'), 'header line first');
+	assert.ok(md.includes('- Chữa đau bụng. (Nguồn: Plants For A Future)'), 'bullet cites a readable source');
+	assert.ok(md.includes('> Nguồn: https://pfaf.org/x'), 'source footer');
+	assert.equal(renderSection('Dược lý', { paragraph: '', bullets: [] }, []), '', 'empty section renders nothing');
+
+	// Round trip: every rendered header must parse back to the same string.
+	for (const h of HEADERS) {
+		const one = renderSection(h, { paragraph: 'x', bullets: [] }, []);
+		assert.deepEqual(splitSections(`\n${one}\n`).map((s) => s.header), [h], `header "${h}" survives the template splitter`);
+	}
+}
+
+// ── 3. Splice safety ─────────────────────────────────────────────────────────
+{
+	const body = '\n## Công dụng\n\nEditor text that must survive.\n\n## Mục lạ\n\nkeep me\n';
+	const rendered = {
+		'Công dụng': '## Công dụng\n\nGENERATED',
+		'Dược lý': '## Dược lý\n\nGENERATED',
+	};
+	const dry = spliceSections(body, rendered);
+	assert.deepEqual(dry.changed, ['Dược lý'], 'non-empty section is not replaced');
+	assert.ok(dry.body.includes('Editor text that must survive.'), 'editor text preserved');
+	assert.ok(dry.body.includes('## Mục lạ\n\nkeep me'), 'unknown header preserved');
+	assert.ok(dry.body.indexOf('## Dược lý') > dry.body.indexOf('## Công dụng'), 'canonical order kept');
+	assert.equal(dry.body.match(/^## Dược lý$/gm).length, 1, 'renderer header is not duplicated');
+
+	const forced = spliceSections(body, rendered, { force: true });
+	assert.ok(forced.body.includes('GENERATED'), 'force replaces');
+	assert.ok(!forced.body.includes('Editor text that must survive.'), 'force is explicit about replacing');
+
+	// Idempotent: splicing the same build twice changes nothing the second time.
+	const once = spliceSections(body, rendered).body;
+	assert.deepEqual(spliceSections(once, rendered).changed, [], 'second run is a no-op');
+
+	// Crawler metadata is regenerable; authored prose is not.
+	const meta = '**Họ:** Bambusoideae · **Chi:** *Bambusa*\n- Đồng Nai (2025) — 11.425, 107.430\n> Nguồn dữ liệu: OTT 352217 — crawl 2026-09-24';
+	const prose = 'Bambusa affinis là một loài thực vật có hoa trong họ Hòa thảo.\n\n> Nguồn dữ liệu: OTT 352217 — crawl 2026-09-24';
+	assert.equal(isCrawlerMetadata(meta), true, 'metadata block is replaceable');
+	assert.equal(isCrawlerMetadata(prose), false, 'prose is not');
+	assert.deepEqual(spliceSections(`\n## Hình thái\n\n${meta}\n`, { 'Hình thái': '## Hình thái\n\nGENERATED' }).changed, ['Hình thái']);
+	assert.deepEqual(spliceSections(`\n## Hình thái\n\n${prose}\n`, { 'Hình thái': '## Hình thái\n\nGENERATED' }).changed, []);
+}
+
+console.log('tests/sections.test.mjs — all assertions passed');

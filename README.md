@@ -142,7 +142,7 @@ automatically by `npm start` when missing.
 
 ## Data crawlers (`scripts/`)
 
-Three self-contained crawlers enrich the site with public biodiversity data.
+Five self-contained crawlers enrich the site with public biodiversity data.
 None need npm dependencies (Node ≥ 18 built-in `fetch`). Their outputs are
 data-prep artifacts and are gitignored — the site reads content through the
 Tina datalayer; crawler output feeds it via targeted fields (e.g. `imageUrl`).
@@ -216,6 +216,35 @@ npm run phenomics -- paper.pdf "Zingiber zerumbet"            # extract + merge
 npm run phenomics -- paper.pdf 3946339 -o phenomics.json      # save to file only
 npm run phenomics -- paper.pdf "Zingiber zerumbet" --dry-run  # preview changes
 ```
+
+### `fetch-sources.mjs` + `extract-sections.mjs` — fill all 7 body sections
+
+The seven body sections rendered by `src/components/SpeciesDetailTemplate.astro`
+(`Sinh thái & phân bố`, `Công dụng`, `Hình thái`, `Hình thái giải phẫu`,
+`Bột dược liệu`, `Dược lý`, `DNA Barcode / Fingerprinpt`) need literature, which
+the identity crawler never reaches. Two stages fill them:
+
+1. `fetch-sources.mjs` — per species, caches raw text from Wikipedia (en+vi full
+text), Europe PMC (uses / anatomy / powder-microscopy / pharmacology queries),
+PFAF, Useful Tropical Plants, NCBI Nucleotide and BOLD into
+`.data/sources/<slug>/<source>.txt` (+ `manifest.json` with urls).
+2. `extract-sections.mjs` — sends those bundles to Gemini (`GEMINI_API_KEY`,
+model `gemini-flash-latest`) and renders the answer into the MDX body. Every
+bullet must carry a `quote` found verbatim in the sources and every number must
+appear in that quote, otherwise the bullet is dropped — sections with no evidence
+stay empty instead of being invented. Body sections that already hold prose are
+left alone; sections holding only crawler metadata are regenerated. `--force`
+replaces both and re-calls Gemini.
+
+```bash
+node scripts/fetch-sources.mjs --list .data/pilot.txt --force
+node scripts/extract-sections.mjs --list .data/pilot.txt                    # report only (~5 min for 30)
+node scripts/extract-sections.mjs --list .data/pilot.txt --write            # write bodies
+node scripts/extract-sections.mjs --list .data/pilot.txt --concurrency 4    # parallel species
+```
+
+Sections never touch `tina/config.ts` — they live in the existing `body` field.
+Plan + source matrix: `docs/.plan/seven-sections.md`.
 
 ### Other scripts
 
