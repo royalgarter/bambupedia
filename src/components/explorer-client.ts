@@ -86,11 +86,7 @@ if (root) {
             <h3 class="mb-0 line-clamp-1 text-xl font-bold text-stone-900">${esc(s.name)}</h3>
             <p class="m-0 font-serif text-sm italic text-stone-500">${esc(s.latin)}</p>
           </div>
-          <div class="mb-4 grid grid-cols-2 gap-3">
-            <div class="flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600" title="Chiều cao"><span>🌱</span><span>${esc(s.height) || '—'}</span></div>
-            <div class="flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600" title="Đường kính thân"><span>📐</span><span>${esc(s.diameter) || '—'}</span></div>
-            <div class="col-span-2 flex items-center gap-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-600" title="Kích thước"><span>📏</span><span>${esc(sizeLabel) || '—'}</span></div>
-          </div>
+
           ${uses.length ? `<div class="flex flex-wrap gap-2">${useBadges}${more}</div>` : ''}
         </div>
       </div>`;
