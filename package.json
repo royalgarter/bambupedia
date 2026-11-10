@@ -16,12 +16,15 @@
     "crawl": "node scripts/crawl-species.mjs",
     "plantwiki": "node scripts/plantwiki.js",
     "plantwiki:map": "node scripts/plantwiki.js --sync-map",
-    "plantwiki:astro": "node scripts/plantwiki.js --sync-map --to-astro",
-    "phenomics": "node scripts/plantwiki-phenomics.js",
-    "type-check": "astro check",
-"merge-crawl": "node scripts/merge-crawl-data.mjs",
+    "plantwiki:astro": "node scripts/plantwiki.js --sync-map --to-astro",		"phenomics": "node scripts/plantwiki-phenomics.js",
+		"type-check": "astro check",
+		"merge-crawl": "node scripts/merge-crawl-data.mjs",
 		"mirror-images": "node scripts/mirror-species-images.mjs",
-		"verify": "node scripts/verify-crawl.mjs"
+		"verify": "node scripts/verify-crawl.mjs",
+		"fetch-sources": "node scripts/fetch-sources.mjs",
+		"fetch-sources:all": "node scripts/fetch-sources.mjs --all",
+		"extract-sections": "node scripts/extract-sections.mjs",
+		"help": "node scripts/help.mjs"
   },
   "engines": {
     "node": ">=22"

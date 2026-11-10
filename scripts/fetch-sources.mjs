@@ -290,8 +290,10 @@ async function collectNames() {
 	}
 	const named = arg('names');
 	if (named) return named.split(',').map((s) => s.trim()).filter(Boolean);
-	if (ALL) return (await readdir(CONTENT_DIR)).filter((f) => f.endsWith('.mdx')).map((f) => path.join('content/species', f)).reduce(
-		async (acc, file) => [...(await acc), ...(await namesFrom(file))], Promise.resolve([]));
+	if (ALL) {
+		const files = (await readdir(CONTENT_DIR)).filter((f) => f.endsWith('.mdx')).map((f) => path.join('content/species', f));
+		return Promise.all(files.map(namesFrom));
+	}
 	throw new Error('Pass --list <file>, --names "A,B" or --all');
 }
 
