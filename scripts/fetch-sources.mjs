@@ -102,6 +102,10 @@ function sourceList(name) {
 	// which matches "histology"/"calcium" in unrelated papers.
 	const anatomyQuery = fields(['anatomy', 'anatomical', 'stomata', 'trichome', 'histology', 'histological']);
 	const powderQuery = fields(['powder', 'pharmacognosy', 'pharmacognostic', 'micromorphology', 'starch grain', 'calcium oxalate', 'ash value', 'physicochemical']);
+	// Full text is where anatomy/powder descriptions actually live; abstracts only
+	// mention the species (e.g. turmeric as a histology stain).
+	const anatomyFt = topical(ANATOMY_TERMS);
+	const powderFt = topical(POWDER_TERMS);
 	return [
 		{
 			id: 'wikipedia-en',
@@ -134,6 +138,20 @@ function sourceList(name) {
 			parse: (j) => epmcText(j),
 		},
 		{
+			id: 'epmc-anatomy-ft',
+			url: epmcUrl(`TITLE:"${name}" AND (${anatomyFt})`),
+			as: 'json',
+			parse: (j) => openAccessIds(j),
+			expand: (ids) => fullTextBundle(ids, ANATOMY_TERMS, name, { structural: true }),
+		},
+		{
+			id: 'epmc-powder-ft',
+			url: epmcUrl(`TITLE:"${name}" AND (${powderFt})`),
+			as: 'json',
+			parse: (j) => openAccessIds(j),
+			expand: (ids) => fullTextBundle(ids, POWDER_TERMS, name),
+		},
+		{
 			id: 'epmc-pharmacology',
 			url: epmcUrl(`"${name}" AND (pharmacological OR antioxidant OR antimicrobial OR "anti-inflammatory" OR cytotoxic OR "essential oil" OR "bioactive compounds")`),
 			as: 'json',
@@ -163,6 +181,69 @@ function sourceList(name) {
 			parse: (j) => JSON.stringify(j, null, 1),
 		},
 	];
+}
+
+const ANATOMY_TERMS = ['anatomy', 'anatomical', 'epidermis', 'epidermal', 'stomata', 'stomatal', 'trichome', 'mesophyll', 'parenchyma', 'vascular bundle', 'transverse section', 'cuticle', 'sclerenchyma', 'palisade'];
+const POWDER_TERMS = ['powder', 'microscopic', 'pharmacognos', 'total ash', 'acid-insoluble', 'extractive', 'moisture content', 'starch grain', 'physicochemical', 'organoleptic', 'fluorescence'];
+
+/** Plain OR of terms, for searching the indexed full text. */
+function topical(terms) {
+	return terms.map((t) => (t.includes(' ') ? `"${t}"` : t)).join(' OR ');
+}
+
+/** Europe PMC article ids of the open-access hits (full text is fetchable). */
+function openAccessIds(json) {
+	return [...new Set((json?.resultList?.result || []).map((h) => h.pmcid).filter(Boolean))].slice(0, 5).join(',');
+}
+
+/** Structural terms only — "Staphylococcus epidermis" must not score as anatomy. */
+const STRUCTURE_TERMS = ['transverse section', 'vascular bundle', 'parenchyma', 'sclerenchyma', 'mesophyll', 'stomata', 'stomatal', 'trichome', 'palisade', 'cuticle', 'endodermis', 'periderm', 'collenchyma', 'xylem', 'phloem', 'sieve tube', 'epidermal cell'];
+/** Author-list / front-matter lines that match every keyword by accident. */
+const FRONT_MATTER = /Conceptualization|Formal Analysis|Writing –|Writing -|Supervision|Data Curation|Funding Acquisition|Methodology,|Investigation,|PMC\d{6,}/;
+
+/**
+ * Download the open-access full texts and keep only substantive paragraphs
+ * about this taxon's anatomy or powder: 2+ distinct topical terms including at
+ * least one structural term, with author lists and reference noise dropped.
+ */
+async function fullTextBundle(ids, terms, name, { structural = false } = {}) {
+	if (!ids) return '';
+	const genus = name.split(' ')[0].toLowerCase();
+	const minScore = 2;
+	const chunks = [];
+	for (const id of ids.split(',').filter(Boolean)) {
+		let xml;
+		try {
+			xml = await get(`https://www.ebi.ac.uk/europepmc/webservices/rest/${id}/fullTextXML`);
+		} catch {
+			continue;
+		}
+		const scored = [...xml.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)]
+			.map((m) => htmlToText(m[1]).replace(/\s+/g, ' ').trim())
+			.filter((p) => p.length >= 120 && p.length <= 1600)
+			.filter((p) => (p.match(/et al\./g) || []).length < 3)
+			.filter((p) => !FRONT_MATTER.test(p))
+			.map((p) => {
+				const low = p.toLowerCase();
+				const hits = terms.filter((t) => low.includes(t)).length;
+				const structural = STRUCTURE_TERMS.some((t) => low.includes(t));
+				const named = low.includes(name.toLowerCase()) ? 2 : low.includes(genus) ? 1 : 0;
+				return { p, score: hits + named, structural };
+			})
+			.filter((x) => x.score >= minScore && (!structural || x.structural))
+			.sort((a, b) => b.score - a.score);
+		if (!scored.length) continue;
+		let used = 0;
+		const kept = [];
+		for (const s of scored) {
+			if (used + s.p.length > 6000) break;
+			kept.push(s.p);
+			used += s.p.length;
+		}
+		chunks.push(`[${id}] ${kept.join(' ')}`);
+		await sleep(DELAY / 2);
+	}
+	return chunks.join('\n\n');
 }
 
 /** OR the terms across TITLE and ABSTRACT (Europe PMC field syntax). */

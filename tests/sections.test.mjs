@@ -47,6 +47,12 @@ BOLD records 10 specimens. GenBank accessions for ITS are available.`;
 	assert.ok(md.includes('> Nguồn: https://pfaf.org/x'), 'source footer');
 	assert.equal(renderSection('Dược lý', { paragraph: '', bullets: [] }, []), '', 'empty section renders nothing');
 
+	// Vietnamese typography: unit case, thousand separators, glued units.
+	const units = renderSection('Sinh thái & phân bố', { paragraph: 'Nhiệt độ 20 - 28°c, mưa 1,000 - 2,000mm, độ cao 2,000 mét.', bullets: [] }, []);
+	assert.ok(units.includes('28 °C'), '°c is upper-cased');
+	assert.ok(units.includes('1.000 - 2.000 mm'), 'thousands take dots and units a space');
+	assert.ok(units.includes('2.000 mét'), 'thousands separator fixed');
+
 	// Round trip: every rendered header must parse back to the same string.
 	for (const h of HEADERS) {
 		const one = renderSection(h, { paragraph: 'x', bullets: [] }, []);

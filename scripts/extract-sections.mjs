@@ -51,7 +51,7 @@ const GROSS = ['Sinh thái & phân bố', 'Công dụng', 'Hình thái', 'DNA Ba
 const MICRO = ['Hình thái giải phẫu', 'Bột dược liệu', 'Dược lý'];
 
 const GROSS_SOURCES = ['wikipedia-en', 'wikipedia-vi', 'pfaf', 'utp', 'ncbi', 'bold'];
-const MICRO_SOURCES = ['epmc-uses', 'epmc-anatomy', 'epmc-powder', 'epmc-pharmacology'];
+const MICRO_SOURCES = ['epmc-uses', 'epmc-anatomy', 'epmc-anatomy-ft', 'epmc-powder', 'epmc-powder-ft', 'epmc-pharmacology'];
 const SOURCE_LIMIT = 18000;
 
 const SOURCE_LABEL = {
@@ -63,7 +63,9 @@ const SOURCE_LABEL = {
 	bold: 'BOLD Systems',
 	'epmc-uses': 'Europe PMC',
 	'epmc-anatomy': 'Europe PMC',
+	'epmc-anatomy-ft': 'Europe PMC (full text)',
 	'epmc-powder': 'Europe PMC',
+	'epmc-powder-ft': 'Europe PMC (full text)',
 	'epmc-pharmacology': 'Europe PMC',
 };
 
@@ -120,14 +122,22 @@ export function validateBullets(bullets, bundle) {
 	return { kept, dropped };
 }
 
+/** Vietnamese typography: "28°c" → "28 °C", "2,000 mét" → "2.000 mét", "15cm" → "15 cm". */
+export function normaliseUnits(text) {
+	return String(text)
+		.replace(/\s*°\s*c\b/gi, ' °C')
+		.replace(/(\d)(mm|cm|km|nm|µm|mg|kg|ml|bp|ha)\b/g, '$1 $2')
+		.replace(/\b\d{1,3}(?:,\d{3})+\b/g, (n) => n.replace(/,/g, '.'));
+}
+
 export function renderSection(header, section, urls) {
-	const paragraph = section.paragraph?.trim() || '';
+	const paragraph = normaliseUnits(section.paragraph?.trim() || '');
 	const bullets = section.bullets || [];
 	if (!paragraph && !bullets.length) return '';
 	const lines = [`## ${header}`, '', paragraph];
 	if (bullets.length) {
 		lines.push('');
-		for (const b of bullets) lines.push(`- ${b.text}${b.source ? ` (Nguồn: ${SOURCE_LABEL[b.source]})` : ''}`);
+		for (const b of bullets) lines.push(`- ${normaliseUnits(b.text)}${b.source ? ` (Nguồn: ${SOURCE_LABEL[b.source]})` : ''}`);
 	}
 	if (urls.length) lines.push('', `> Nguồn: ${urls.join(' · ')} — ${TODAY}`);
 	return lines.join('\n');
@@ -172,7 +182,7 @@ function stripHeader(text, header) {
 	return rest.join('\n').trim();
 }
 
-export function spliceSections(body, rendered, { force = false } = {}) {
+export function spliceSections(body, rendered, { force = false, replace = [] } = {}) {
 	const existing = splitSections(body);
 	const byHeader = new Map(existing.map((s) => [s.header, s.content]));
 	const changed = [];
@@ -180,7 +190,7 @@ export function spliceSections(body, rendered, { force = false } = {}) {
 		const incoming = stripHeader(rendered[header] || '', header);
 		if (!incoming) continue;
 		const old = byHeader.get(header) || '';
-		if (old && !force && !isCrawlerMetadata(old)) continue;
+		if (old && !force && !replace.includes(header) && !isCrawlerMetadata(old)) continue;
 		if (old === incoming) continue;
 		byHeader.set(header, incoming);
 		changed.push(header);
@@ -276,6 +286,8 @@ async function main() {
 	const FORCE = process.argv.includes('--force');
 	const DELAY = Number(arg('delay', '150'));
 	const CONCURRENCY = Math.max(1, Number(arg('concurrency', '4')));
+	// Rebuild only the named sections, keeping everything already cached.
+	const ONLY_SECTIONS = arg('sections') ? arg('sections').split(',').map((s) => s.trim()).filter(Boolean) : null;
 	await mkdir(SECTION_DIR, { recursive: true });
 
 	const listArg = arg('list');
@@ -292,29 +304,30 @@ async function main() {
 		if (!mdx) { console.log(`✕ ${slug}: no content/species/${slug}.mdx`); return null; }
 
 		const cached = FORCE ? null : JSON.parse((await readIf(cachePath)) || 'null');
-		let sections = cached ? cached.sections : null;
+		const sections = cached ? cached.sections : {};
 		let dropped = cached ? cached.droppedBullets || 0 : 0;
-		if (!sections) {
-			sections = {};
-			for (const [headers, ids] of [[GROSS, GROSS_SOURCES], [MICRO, MICRO_SOURCES]]) {
-				const b = await bundle(slug, ids);
-				if (b.text.length < 300) continue;
-				try {
-					const answer = await gemini(model, key, b.text, name, headers);
-					const out = assemble(answer, headers, b.text, b.urls);
-					Object.assign(sections, out.rendered);
-					dropped += out.dropped;
-				} catch (err) {
-					console.log(`  ✕ ${slug}: ${err.message.slice(0, 140)}`);
-				}
-				await sleep(DELAY);
+		let calls = 0;
+		for (const [headers, ids] of [[GROSS, GROSS_SOURCES], [MICRO, MICRO_SOURCES]]) {
+			const target = ONLY_SECTIONS ? headers.filter((h) => ONLY_SECTIONS.includes(h)) : cached ? [] : headers;
+			if (!target.length) continue;
+			const b = await bundle(slug, ids);
+			if (b.text.length < 300) continue;
+			try {
+				const answer = await gemini(model, key, b.text, name, target);
+				const out = assemble(answer, target, b.text, b.urls);
+				Object.assign(sections, out.rendered);
+				dropped += out.dropped;
+				calls++;
+			} catch (err) {
+				console.log(`  ✕ ${slug}: ${err.message.slice(0, 140)}`);
 			}
-			await writeFile(cachePath, JSON.stringify({ name, model, generatedAt: new Date().toISOString(), droppedBullets: dropped, sections }, null, '\t') + '\n', 'utf8');
+			await sleep(DELAY);
 		}
+		if (calls) await writeFile(cachePath, JSON.stringify({ name, model, generatedAt: new Date().toISOString(), droppedBullets: dropped, sections }, null, '\t') + '\n', 'utf8');
 
 		const fm = mdx.match(/^---\r?\n([\s\S]*?)\r?\n---/);
 		const body = mdx.slice(fm ? fm[0].length : 0);
-		const { body: nextBody, changed } = spliceSections(body, sections, { force: FORCE });
+		const { body: nextBody, changed } = spliceSections(body, sections, { force: FORCE, replace: ONLY_SECTIONS || [] });
 		const present = splitSections(nextBody).filter((s) => HEADERS.includes(s.header) && s.content).map((s) => s.header);
 		console.log(`▸ ${slug}: ${present.length}/7 sections filled, +${changed.length} written, ${dropped} bullets rejected`);
 
