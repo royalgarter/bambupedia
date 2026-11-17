@@ -6,6 +6,7 @@ import Map from '../../components/Map.astro';
 import MdxBody from '../../components/MdxBody.astro';
 import { tinaField } from '@tinacms/astro/tina-field';
 import { fetchSpeciesDetail, fetchSpeciesList } from '../../lib/data';
+import { extractSources } from '../../lib/extractSources.mjs';
 import { ChevronRight, Info, Ruler, Maximize2, Sprout, Palette, Thermometer, Globe, BadgeCheck } from '@lucide/astro';
 
 export async function getStaticPaths() {
@@ -16,6 +17,9 @@ export async function getStaticPaths() {
 const { slug } = Astro.params;
 const species = (await fetchSpeciesDetail(slug!)) as any;
 if (!species) return Astro.redirect('/explorer');
+
+// Lift `> Nguồn:` footers out of the body into one section at the bottom.
+const { ast: bodyAst, sources, updated: sourcesUpdated } = extractSources(species.body);
 
 const speciesPhotos: Record<string, string> = {
   'bambusa-vulgaris': '/images/bamboo_species_vulgaris_1790050701342.jpg',
@@ -147,7 +151,7 @@ const classification = [
           <!-- Profile body -->
           <div class="mb-12">
             <h3 class="mb-4 text-2xl font-bold text-stone-900">Hồ sơ loài</h3>
-            <MdxBody content={species.body} fieldRef={species} />
+            <MdxBody content={bodyAst} fieldRef={species} />
           </div>
 
           {
@@ -205,7 +209,7 @@ const classification = [
 
           {
             related.length > 0 && (
-              <div>
+              <div class="mb-12">
                 <h3 class="mb-6 text-2xl font-bold text-stone-900">Loài liên quan</h3>
                 <div class="flex flex-wrap gap-3">
                   {related.map((n: string) => (
@@ -217,6 +221,34 @@ const classification = [
                     </a>
                   ))}
                 </div>
+              </div>
+            )
+          }
+
+          {
+            sources.length > 0 && (
+              <div class="mb-12">
+                <h3 class="mb-4 text-2xl font-bold text-stone-900">
+                  Nguồn tham khảo
+                  {sourcesUpdated && (
+                    <span class="ml-2 text-sm font-medium text-stone-400">cập nhật {sourcesUpdated}</span>
+                  )}
+                </h3>
+                <ul class="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-white">
+                  {sources.map((s: { label: string; url: string }) => (
+                    <li class="flex items-baseline gap-3 px-5 py-3 text-sm">
+                      <span class="w-40 shrink-0 font-bold text-stone-700">{s.label}</span>
+                      <a
+                        href={s.url}
+                        class="min-w-0 flex-1 truncate text-emerald-700 hover:underline"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {s.url.replace(/^https?:\/\//, '')}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )
           }

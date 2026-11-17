@@ -236,6 +236,22 @@ stay empty instead of being invented. Body sections that already hold prose are
 left alone; sections holding only crawler metadata are regenerated. `--force`
 replaces both and re-calls Gemini.
 
+Each section ends with a source footer written as **labeled markdown links to
+human pages** (never raw API endpoints — those respond with JSON):
+
+```md
+> Nguồn: [Wikipedia (en)](https://en.wikipedia.org/wiki/Bambusa_vulgaris) · [Europe PMC](https://europepmc.org/search?query=…) — 2026-11-10
+```
+
+API URLs are converted by `humanUrl()` (exported from `extract-sections.mjs`):
+Wikipedia `api.php` → `/wiki/<title>`, Europe PMC REST → `europepmc.org/search`,
+NCBI `esearch.fcgi` → `ncbi.nlm.nih.gov/nuccore`. Existing footers were migrated
+by `scripts/migrate-source-links.mjs` (dry-run default, `--write` to apply).
+At render time the detail page lifts every `> Nguồn:` blockquote out of the body
+AST and shows them as one **"Nguồn tham khảo"** list at the bottom of
+`/species/[slug]` (date kept once in the section header). `> Nguồn dữ liệu:`
+crawler footers stay inline in the body.
+
 ```bash
 node scripts/fetch-sources.mjs --list .data/pilot.txt --force
 node scripts/extract-sections.mjs --list .data/pilot.txt                    # report only (~5 min for 30)

@@ -116,8 +116,13 @@ Deterministic renderer (`renderBody`) turns the JSON into:
 - <bullet> (Nguồn: PFAF)
 - <bullet> (Nguồn: Europe PMC)
 
-> Nguồn: <urls> — 2026-11-XX
+> Nguồn: <labeled markdown links to human pages> — 2026-11-XX
 ```
+
+<!-- [26-11-11] Footer URLs must be human pages (labeled markdown links), not
+raw API endpoints; the detail page extracts these blockquotes into a single
+"Nguồn tham khảo" section at the bottom. See README "fetch-sources +
+extract-sections". -->
 
 `spliceSections()` writes a section only when the MDX body section is empty
 (missing or whitespace). `--force` overwrites. Existing editor text is never

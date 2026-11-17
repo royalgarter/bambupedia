@@ -11,7 +11,9 @@
  */
 
 import assert from 'node:assert/strict';
-import { HEADERS, validateBullets, renderSection, spliceSections, splitSections, isCrawlerMetadata } from '../scripts/extract-sections.mjs';
+import { HEADERS, validateBullets, renderSection, spliceSections, splitSections, isCrawlerMetadata, humanUrl, labelForUrl, sourceLink } from '../scripts/extract-sections.mjs';
+import { extractSources } from '../src/lib/extractSources.mjs';
+import { migrateFooterLine } from '../scripts/migrate-source-links.mjs';
 
 const BUNDLE = `Zingiber zerumbet is a perennial herb 0.6-2 m tall with a rhizome.
 The leaves are lanceolate, 15-30 cm long. Rhizome rich in zerumbone (30%).
@@ -44,7 +46,7 @@ BOLD records 10 specimens. GenBank accessions for ITS are available.`;
 	const md = renderSection('Công dụng', { paragraph: 'Dùng làm thuốc.', bullets: [{ text: 'Chữa đau bụng.', source: 'pfaf' }] }, ['https://pfaf.org/x']);
 	assert.ok(md.startsWith('## Công dụng\n'), 'header line first');
 	assert.ok(md.includes('- Chữa đau bụng. (Nguồn: Plants For A Future)'), 'bullet cites a readable source');
-	assert.ok(md.includes('> Nguồn: https://pfaf.org/x'), 'source footer');
+	assert.ok(md.includes('> Nguồn: [Plants For A Future](https://pfaf.org/x)'), 'source footer is a labeled human link');
 	assert.equal(renderSection('Dược lý', { paragraph: '', bullets: [] }, []), '', 'empty section renders nothing');
 
 	// Vietnamese typography: unit case, thousand separators, glued units.
@@ -89,6 +91,52 @@ BOLD records 10 specimens. GenBank accessions for ITS are available.`;
 	assert.equal(isCrawlerMetadata(prose), false, 'prose is not');
 	assert.deepEqual(spliceSections(`\n## Hình thái\n\n${meta}\n`, { 'Hình thái': '## Hình thái\n\nGENERATED' }).changed, ['Hình thái']);
 	assert.deepEqual(spliceSections(`\n## Hình thái\n\n${prose}\n`, { 'Hình thái': '## Hình thái\n\nGENERATED' }).changed, []);
+}
+
+// ── 4. Source link humanisation + footer extraction ──────────────────────────
+{
+	// API endpoints become human pages; unknown hosts pass through.
+	assert.equal(
+		humanUrl('https://en.wikipedia.org/w/api.php?action=query&format=json&titles=Bambusa%20vulgaris'),
+		'https://en.wikipedia.org/wiki/Bambusa_vulgaris'
+	);
+	assert.equal(
+		humanUrl('https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%22X%22&format=json&resultType=core'),
+		'https://europepmc.org/search?query=%22X%22'
+	);
+	assert.equal(
+		humanUrl('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=nuccore&retmode=json&term=%22X%22'),
+		'https://www.ncbi.nlm.nih.gov/nuccore/?term=%22X%22'
+	);
+	assert.equal(humanUrl('https://pfaf.org/user/Plant.aspx?LatinName=X'), 'https://pfaf.org/user/Plant.aspx?LatinName=X');
+	assert.equal(labelForUrl('https://vi.wikipedia.org/w/api.php?titles=X'), 'Wikipedia (vi)');
+	assert.equal(sourceLink('https://pfaf.org/x'), '[Plants For A Future](https://pfaf.org/x)');
+
+	// extractSources lifts `> Nguồn:` blockquotes, keeps `> Nguồn dữ liệu:`.
+	const footer = {
+		type: 'blockquote',
+		children: [
+			{ type: 'text', text: 'Nguồn: ' },
+			{ type: 'a', url: 'https://en.wikipedia.org/w/api.php?titles=X', children: [{ type: 'text', text: 'Wikipedia (en)' }] },
+			{ type: 'text', text: ' — 2026-11-10' },
+		],
+	};
+	const crawler = { type: 'blockquote', children: [{ type: 'text', text: 'Nguồn dữ liệu: OTT 1 — crawl 2026-09-24' }] };
+	const root = { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', text: 'prose' }] }, footer, crawler] };
+	const { ast, sources, updated } = extractSources(root);
+	assert.equal(sources.length, 1, 'one source lifted');
+	assert.equal(sources[0].url, 'https://en.wikipedia.org/wiki/X', 'human url in extracted source');
+	assert.equal(updated, '2026-11-10', 'footer date kept');
+	assert.equal(ast.children.length, 2, 'footer removed, prose + crawler footer kept');
+	assert.ok(JSON.stringify(ast.children).includes('Nguồn dữ liệu'), 'crawler footer untouched');
+	assert.equal(extractSources(root).sources.length, 1, 'input AST not mutated');
+
+	// Migration rewrites raw-URL footers, idempotent on new format.
+	const raw = '> Nguồn: https://pfaf.org/x · https://en.wikipedia.org/w/api.php?titles=Y — 2026-11-10';
+	const migrated = migrateFooterLine(raw);
+	assert.equal(migrated, '> Nguồn: [Plants For A Future](https://pfaf.org/x) · [Wikipedia (en)](https://en.wikipedia.org/wiki/Y) — 2026-11-10');
+	assert.equal(migrateFooterLine(migrated), null, 'migration is idempotent');
+	assert.equal(migrateFooterLine('> Nguồn dữ liệu: OTT 1 — crawl 2026-09-24'), null, 'crawler footers untouched');
 }
 
 console.log('tests/sections.test.mjs — all assertions passed');

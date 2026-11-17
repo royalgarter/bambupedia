@@ -69,6 +69,64 @@ const SOURCE_LABEL = {
 	'epmc-pharmacology': 'Europe PMC',
 };
 
+/**
+ * Convert a machine/API source URL into the human page it represents.
+ * Unknown URLs pass through unchanged (pfaf, tropical.theferns.info …).
+ */
+export function humanUrl(raw) {
+	let u;
+	try {
+		u = new URL(raw);
+	} catch {
+		return raw;
+	}
+	// Wikipedia action API → article page
+	if (/^[a-z]{2,3}\.wikipedia\.org$/.test(u.hostname) && u.pathname === '/w/api.php') {
+		const title = u.searchParams.get('titles');
+		if (title) return `https://${u.hostname}/wiki/${title.replace(/ /g, '_')}`;
+	}
+	// Europe PMC REST search → UI search page
+	if (u.hostname === 'www.ebi.ac.uk' && u.pathname.startsWith('/europepmc/webservices/rest/search')) {
+		const q = u.searchParams.get('query');
+		if (q) return `https://europepmc.org/search?query=${encodeURIComponent(q)}`;
+	}
+	// NCBI E-utilities esearch → nucleotide search UI
+	if (u.hostname === 'eutils.ncbi.nlm.nih.gov' && u.pathname.includes('esearch.fcgi')) {
+		const term = u.searchParams.get('term');
+		const db = u.searchParams.get('db') || 'nuccore';
+		if (term) return `https://www.ncbi.nlm.nih.gov/${db}/?term=${encodeURIComponent(term)}`;
+	}
+	return raw;
+}
+
+/** Human-readable label for a source URL (by host). */
+export function labelForUrl(raw) {
+	let host = '';
+	try {
+		host = new URL(raw).hostname;
+	} catch {
+		return 'Nguồn';
+	}
+	const map = {
+		'en.wikipedia.org': 'Wikipedia (en)',
+		'vi.wikipedia.org': 'Wikipedia (vi)',
+		'www.ebi.ac.uk': 'Europe PMC',
+		'europepmc.org': 'Europe PMC',
+		'eutils.ncbi.nlm.nih.gov': 'NCBI Nucleotide',
+		'www.ncbi.nlm.nih.gov': 'NCBI Nucleotide',
+		'pfaf.org': 'Plants For A Future',
+		'tropical.theferns.info': 'Useful Tropical Plants',
+		'www.boldsystems.org': 'BOLD Systems',
+		'portal.boldsystems.org': 'BOLD Systems',
+	};
+	return map[host] || host.replace(/^www\./, '');
+}
+
+/** One footer entry: `[Label](human-page-url)`. */
+export function sourceLink(raw) {
+	return `[${labelForUrl(raw)}](${humanUrl(raw)})`;
+}
+
 const SECTION_BRIEF = {
 	'Sinh thái & phân bố': 'sinh cảnh (rừng, độ cao, đất, khí hậu), vùng phân bố tự nhiên theo quốc gia/tỉnh',
 	'Công dụng': 'công dụng thực phẩm, dược liệu, thủ công, nghi lễ; bộ phận dùng; cách chế biến',
@@ -139,7 +197,7 @@ export function renderSection(header, section, urls) {
 		lines.push('');
 		for (const b of bullets) lines.push(`- ${normaliseUnits(b.text)}${b.source ? ` (Nguồn: ${SOURCE_LABEL[b.source]})` : ''}`);
 	}
-	if (urls.length) lines.push('', `> Nguồn: ${urls.join(' · ')} — ${TODAY}`);
+	if (urls.length) lines.push('', `> Nguồn: ${[...new Set(urls)].map(sourceLink).join(' · ')} — ${TODAY}`);
 	return lines.join('\n');
 }
 
