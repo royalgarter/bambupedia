@@ -15,6 +15,7 @@
  *   - diameter (crawl: parsed from the full Wikipedia article, same rules as merge-crawl)
  *   - body content (non-placeholder MDX body)
  *   - crawl record exists at all (else slug is flagged "not-crawled")
+ *   - body parses as MDX (a parse failure renders raw markdown on the page)
  *
  * Usage:
  *   node scripts/verify-crawl.mjs                 # report only
@@ -29,6 +30,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseMDX } from '@tinacms/mdx';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -187,6 +189,18 @@ const CHECKS = [
 
 const BODY_PLACEHOLDER = /_\(Chưa có nội dung[^)]*\)_/;
 
+// MDX parse tripwire: a body that fails remark-mdx (e.g. bare `<850`, `KYUM<JPN>`)
+// becomes Tina's invalid_markdown node and renders as raw markdown in a <pre>.
+function mdxParseError(body) {
+	try {
+		const tree = parseMDX(body, { name: 'body', type: 'rich-text', isBody: true });
+		const bad = JSON.stringify(tree).includes('"invalid_markdown"');
+		return bad ? 'body is not valid MDX (will render raw markdown)' : null;
+	} catch (e) {
+		return `body MDX parse failed: ${e.message}`;
+	}
+}
+
 function verifySpecies(slug, mdxText, rec) {
 	const fm = parseFrontmatter(mdxText);
 	if (!fm) return { slug, errors: ['no-frontmatter'], fixable: [] };
@@ -200,6 +214,8 @@ function verifySpecies(slug, mdxText, rec) {
 		|| (BODY_PLACEHOLDER.test(fm.body) && fm.body.replace(BODY_PLACEHOLDER, '').replace(/^>.*$/gm, '').trim() === '');
 	if (bodyMissing && crawlBody(rec)) missing.push('body');
 
+	const mdxError = mdxParseError(fm.body);
+
 	// A missing field is only fixable if the crawl record actually has a value.
 	const fixable = missing.filter((k) => {
 		const c = CHECKS.find((x) => x.key === k);
@@ -207,7 +223,7 @@ function verifySpecies(slug, mdxText, rec) {
 	});
 	if (!rec) fixable.unshift('not-crawled');
 
-	return { slug, missing, fixable, fm };
+	return { slug, missing, fixable, fm, errors: mdxError ? [`mdx: ${mdxError}`] : undefined };
 }
 
 // ---------------------------------------------------------------------------
