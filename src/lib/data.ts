@@ -75,6 +75,7 @@ export type CmsSpecies = {
 export type CmsTaxon = {
   name?: string | null;
   rank?: string | null;
+  order?: number | null;
   descriptionVi?: string | null;
   parent?: { name?: string | null } | null;
   childrenSummary?: string | null;
@@ -99,7 +100,9 @@ export async function listSpecies() {
 
 // -- Taxa -----------------------------------------------------------------------
 export async function listTaxa() {
-  const result = await client.queries.taxaConnection({ sort: 'name' });
+  // Same 50-document default as species — pass -1 so the taxonomy tree never
+  // silently truncates once content/taxa grows past 50 nodes.
+  const result = await client.queries.taxaConnection({ sort: 'name', first: -1 });
   return ((result as any).data.taxaConnection.edges ?? [])
     .flatMap((edge: any) => (edge?.node ? [edge.node] : []));
 }

@@ -1,213 +1,354 @@
 ---
-// Taxonomy page rebuilt after the ZIP template's Taxonomy.tsx.
-// Data comes from the CMS taxa collection (subfamily → tribe → subtribe/genus).
+// Taxonomy browser — bamboo only (Poaceae › Bambusoideae).
+// Hierarchy + descriptions come from content/taxa (CMS); species/genus counts
+// are derived from species frontmatter — see README "Taxonomy data contract".
+// Core logic lives in src/lib/taxonomy-map.mjs (shared with verify:taxonomy).
 import PageShell from '../layouts/PageShell.astro';
-import { fetchTaxa, fetchSpeciesList } from '../lib/data';
-import { TreeDeciduous, ChevronRight, Info, Database, BookOpen, Share2 } from '@lucide/astro';
+import { loadBambooTaxonomy, type TaxonNode } from '../lib/taxonomy';
+import { TreeDeciduous, ChevronRight, Info, Search, Share2, BookOpen } from '@lucide/astro';
 
-const taxa = await fetchTaxa();
-const allSpecies = await fetchSpeciesList();
-
-// Live genus → species counts from the species DB, so the taxonomy page
-// reflects crawled data instead of only hand-curated taxa entries.
-const genusCounts = new globalThis.Map<string, number>();
-for (const s of allSpecies) {
-  const g = s.genus;
-  if (!g) continue;
-  genusCounts.set(g, (genusCounts.get(g) || 0) + 1);
-}
-// Genera found in species data but missing from the taxa collection.
-const knownGenera = new Set(taxa.filter((t: any) => t.rank === 'genus').map((t: any) => t.name));
-const missingGenera = [...genusCounts.keys()]
-  .filter((g) => !knownGenera.has(g))
-  .sort()
-  .map((name) => ({ name, descriptionVi: null, count: genusCounts.get(name) || 0 }));
-
-const root = taxa.find((t: any) => t.rank === 'subfamily') || null;
-const tribes = taxa
-  .filter((t: any) => t.rank === 'tribe')
-  .sort((a: any, b: any) => (a.name || '').localeCompare(b.name || ''));
+const { root, stats, unplaced, virtualGenera } = await loadBambooTaxonomy();
 
 const rankLabel: Record<string, string> = {
-  subfamily: 'Phân họ',
-  tribe: 'Tông',
-  subtribe: 'Phân tông',
-  genus: 'Chi',
+	family: 'Họ',
+	subfamily: 'Phân họ',
+	tribe: 'Tông',
+	subtribe: 'Phân tông',
+	genus: 'Chi',
 };
 
-const tribesWithChildren = tribes.map((t: any) => ({
-  ...t,
-  children: taxa
-    .filter((c: any) => c.parent?.name === t.name)
-    .sort((a: any, b: any) => (a.name || '').localeCompare(b.name || '')),
-}));
+const tribes = root.children;
+const statCards = [
+	{ value: stats.species, label: 'Loài' },
+	{ value: stats.genera, label: 'Chi' },
+	{ value: stats.tribes, label: 'Tông' },
+	{ value: stats.subtribes, label: 'Phân tông' },
+];
 
-const genera = taxa.filter((t: any) => t.rank === 'genus');
+interface GenusGroup {
+	key: string;
+	name: string | null;
+	descriptionVi: string | null;
+	count: number;
+	genera: TaxonNode[];
+}
+
+// Subtribes first, then any genus attached straight to the tribe (defensive —
+// a CMS edit could skip a subtribe level).
+const groupsOf = (node: TaxonNode): GenusGroup[] => {
+	const subs = node.children.filter((c) => c.rank === 'subtribe');
+	const loose = node.children.filter((c) => c.rank === 'genus');
+	const groups: GenusGroup[] = subs.map((s) => ({
+		key: s.name,
+		name: s.name,
+		descriptionVi: s.descriptionVi,
+		count: s.speciesCount,
+		genera: s.children.filter((g) => g.rank === 'genus'),
+	}));
+	if (loose.length) {
+		groups.push({
+			key: `${node.name}-direct`,
+			name: null,
+			descriptionVi: null,
+			count: loose.reduce((n, g) => n + g.speciesCount, 0),
+			genera: loose,
+		});
+	}
+	return groups;
+};
+
+const searchText = (s: { name: string; latin: string | null; commonNameVi: string | null }) =>
+	`${s.name} ${s.latin || ''} ${s.commonNameVi || ''}`.toLowerCase();
 ---
 
 <PageShell activePath="/taxonomy">
-  <main class="bg-stone-50 pt-24 pb-20">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="mb-16 max-w-4xl">
-        <span class="mb-4 block text-xs font-bold tracking-[0.2em] text-emerald-600 uppercase">Phân loại khoa học</span>
-        <h1 class="mb-6 text-5xl font-black text-stone-900">Cây phân loại học</h1>
-        <p class="text-xl leading-relaxed text-stone-600">
-          Khám phá cây tiến hóa của phân họ Bambusoideae. Dữ liệu phân loại được đồng bộ với các nghiên cứu thực vật học và di truyền học mới nhất.
-        </p>
-      </div>
+	<main class="bg-stone-50 pt-24 pb-20">
+		<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+			<div class="mb-10 max-w-4xl">
+				<span class="mb-4 block text-xs font-bold tracking-[0.2em] text-emerald-600 uppercase">Phân loại khoa học</span>
+				<h1 class="mb-6 text-5xl font-black text-stone-900">Cây phân loại học</h1>
+				<p class="text-xl leading-relaxed text-stone-600">
+					Thứ bậc của phân họ Bambusoideae (họ Lúa Poaceae) — đồng bộ với nội dung CMS; số đếm loài tính trực tiếp từ cơ sở dữ liệu loài.
+				</p>
+			</div>
 
-      <div class="grid gap-12 lg:grid-cols-12">
-        <!-- Main content -->
-        <div class="space-y-12 lg:col-span-8">
-          {
-            root && (
-              <div class="group relative overflow-hidden rounded-[2.5rem] bg-emerald-900 p-10 text-white shadow-2xl">
-                <div class="absolute top-0 right-0 h-64 w-64 translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-800 opacity-30 blur-3xl transition-transform duration-700 group-hover:scale-125" />
-                <div class="relative z-10">
-                  <div class="mb-6 flex items-center gap-4">
-                    <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 backdrop-blur-md">
-                      <TreeDeciduous size={32} class="text-emerald-400" />
-                    </div>
-                    <div>
-                      <p class="text-xs font-bold tracking-[0.2em] text-emerald-400 uppercase">Phân họ</p>
-                      <h2 class="text-4xl font-black">{root.name}</h2>
-                    </div>
-                  </div>
-                  <p class="max-w-xl text-lg text-emerald-100/80">{root.descriptionVi}</p>
-                </div>
-              </div>
-            )
-          }
+			{
+				(unplaced.length > 0 || virtualGenera.length > 0) && (
+					<div class="mb-8 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+						{unplaced.length > 0 && <p>Chi chưa có node phân loại: {unplaced.join(', ')}</p>}
+						{virtualGenera.length > 0 && <p>Chi hiển thị từ bảng ánh xạ (chưa có node trong CMS): {virtualGenera.join(', ')}</p>}
+					</div>
+				)
+			}
 
-          <div class="grid gap-6 md:grid-cols-1">
-            {
-              tribesWithChildren.map((tribe: any) => (
-                <div class="group rounded-3xl border border-stone-200 bg-white p-8 transition-all hover:border-emerald-300 hover:shadow-xl">
-                  <div class="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-center">
-                    <div class="flex items-center gap-4">
-                      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-stone-100 transition-colors group-hover:bg-emerald-100">
-                        <ChevronRight size={24} class="text-stone-400 transition-colors group-hover:text-emerald-600" />
-                      </div>
-                      <div>
-                        <p class="text-[10px] font-bold tracking-widest text-stone-400 uppercase">{rankLabel[tribe.rank || ''] || tribe.rank}</p>
-                        <h3 class="text-2xl font-black text-stone-900">{tribe.name}</h3>
-                      </div>
-                    </div>
-                    <div class="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700">
-                      {tribe.childrenSummary || (tribe.children.length > 0 ? `${tribe.children.length} phân nhóm` : 'Chi tiết đang cập nhật')}
-                    </div>
-                  </div>
+			<div class="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+				{
+					statCards.map((s) => (
+						<div class="rounded-2xl border border-stone-200 bg-white p-5 text-center shadow-sm">
+							<p class="text-3xl font-black text-stone-900">{s.value}</p>
+							<p class="mt-1 text-xs font-bold tracking-widest text-stone-400 uppercase">{s.label}</p>
+						</div>
+					))
+				}
+			</div>
 
-                  <p class="mb-8 leading-relaxed text-stone-600">{tribe.descriptionVi}</p>
+			<div class="grid gap-12 lg:grid-cols-12">
+				<!-- Tree -->
+				<div class="space-y-8 lg:col-span-8">
+					{
+						root && (
+							<div class="group relative overflow-hidden rounded-[2.5rem] bg-emerald-900 p-10 text-white shadow-2xl">
+								<div class="absolute top-0 right-0 h-64 w-64 translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-800 opacity-30 blur-3xl transition-transform duration-700 group-hover:scale-125" />
+								<div class="relative z-10">
+									<div class="mb-6 flex items-center gap-4">
+										<div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 backdrop-blur-md">
+											<TreeDeciduous size={32} class="text-emerald-400" />
+										</div>
+										<div>
+											<p class="flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-emerald-400 uppercase">
+												Họ Poaceae <ChevronRight size={12} /> {rankLabel[root.rank]}
+											</p>
+											<h2 class="text-4xl font-black">{root.name}</h2>
+										</div>
+									</div>
+									<p class="max-w-xl text-lg text-emerald-100/80">{root.descriptionVi}</p>
+									<div class="mt-6 flex flex-wrap gap-2 text-sm font-bold">
+										<span class="rounded-full bg-white/10 px-4 py-1.5">{stats.species} loài</span>
+										<span class="rounded-full bg-white/10 px-4 py-1.5">{stats.genera} chi</span>
+										<span class="rounded-full bg-white/10 px-4 py-1.5">{stats.tribes} tông</span>
+									</div>
+								</div>
+							</div>
+						)
+					}
 
-                  {tribe.children.length > 0 && (
-                    <div class="flex flex-wrap gap-2">
-                      {tribe.children.map((sub: any) => (
-                        <span class="cursor-default rounded-xl border border-stone-100 bg-stone-50 px-4 py-2 text-xs font-bold text-stone-500 transition-all hover:border-stone-300">
-                          {sub.name}
-                          <span class="ml-2 font-medium text-stone-400">{rankLabel[sub.rank || ''] || ''}</span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))
-            }
-          </div>
+					<!-- Search + tribe filter -->
+					<div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+						<label class="relative block" for="taxon-search">
+							<span class="sr-only">Tìm chi hoặc loài</span>
+							<Search size={18} class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-stone-400" />
+							<input
+								id="taxon-search"
+								type="search"
+								placeholder="Tìm chi hoặc loài (Bambusa, Moso, tre vàng…)"
+								class="h-12 w-full rounded-xl border border-stone-200 bg-stone-50 pr-4 pl-11 text-sm text-stone-900 transition placeholder:text-stone-400 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-400/40 focus:outline-none"
+							/>
+						</label>
+						<div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Lọc theo tông">
+							<button
+								type="button"
+								data-tribe-chip="all"
+								aria-pressed="true"
+								class="tribe-chip rounded-full border border-emerald-600 bg-emerald-600 px-4 py-1.5 text-sm font-bold text-white transition"
+							>
+								Tất cả
+							</button>
+							{
+								tribes.map((t) => (
+									<button
+										type="button"
+										data-tribe-chip={t.name.toLowerCase()}
+										aria-pressed="false"
+										class="tribe-chip rounded-full border border-stone-200 bg-white px-4 py-1.5 text-sm font-bold text-stone-600 transition hover:border-emerald-300"
+									>
+										{t.name}
+										<span class="ml-1.5 text-xs font-medium text-stone-400">{t.speciesCount}</span>
+									</button>
+								))
+							}
+						</div>
+					</div>
 
-          {
-            (genera.length > 0 || missingGenera.length > 0) && (
-              <div>
-                <h2 class="mb-8 text-3xl font-black text-stone-900">Các chi đã ghi nhận</h2>
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {genera.map((g: any) => (
-                    <a
-                      href={`/explorer?q=${encodeURIComponent(g.name || '')}`}
-                      class="rounded-2xl border border-stone-200 bg-white p-6 transition-all hover:border-emerald-300 hover:shadow-lg"
-                    >
-                      <div class="flex items-baseline justify-between gap-2">
-                        <p class="text-lg font-black text-stone-900 italic">{g.name}</p>
-                        {genusCounts.get(g.name || '') && (
-                          <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">{genusCounts.get(g.name)} loài</span>
-                        )}
-                      </div>
-                      <p class="mt-1 text-xs text-stone-500">{g.descriptionVi || g.childrenSummary || 'Xem các loài thuộc chi này →'}</p>
-                    </a>
-                  ))}
-                  {missingGenera.map((g) => (
-                    <a
-                      href={`/explorer?q=${encodeURIComponent(g.name)}`}
-                      class="rounded-2xl border border-dashed border-stone-300 bg-white p-6 transition-all hover:border-emerald-300 hover:shadow-lg"
-                    >
-                      <div class="flex items-baseline justify-between gap-2">
-                        <p class="text-lg font-black text-stone-900 italic">{g.name}</p>
-                        <span class="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-bold text-stone-600">{g.count} loài</span>
-                      </div>
-                      <p class="mt-1 text-xs text-stone-500">Chi mới crawl — đang bổ sung mô tả →</p>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )
-          }
-        </div>
+					<p id="taxon-empty" class="hidden rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-8 text-center text-sm text-stone-500">
+						Không tìm thấy chi hoặc loài nào khớp.
+					</p>
 
-        <!-- Sidebar -->
-        <aside class="space-y-6 lg:col-span-4">
-          <div class="rounded-3xl border border-stone-200 bg-white p-8 shadow-sm">
-            <h3 class="mb-6 flex items-center gap-2 text-lg font-bold text-stone-900">
-              <Info size={20} class="text-emerald-600" />
-              Tổng quan hệ thống
-            </h3>
+					<!-- Tribes -->
+					{
+						tribes.map((tribe) => (
+							<section
+								class="tribe-block rounded-3xl border border-stone-200 bg-white p-6 sm:p-8"
+								data-tribe={tribe.name.toLowerCase()}
+							>
+								<header class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+									<div>
+										<p class="text-[10px] font-bold tracking-widest text-stone-400 uppercase">{rankLabel[tribe.rank || ''] || tribe.rank}</p>
+										<h3 class="text-2xl font-black text-stone-900">{tribe.name}</h3>
+									</div>
+									<span class="self-start rounded-full bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 sm:self-auto">
+										{tribe.speciesCount} loài
+									</span>
+								</header>
 
-            <div class="space-y-6">
-              <div class="flex items-start gap-4">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                  <Database size={20} />
-                </div>
-                <div>
-                  <p class="mb-1 text-sm font-bold text-stone-900">Cơ sở dữ liệu cập nhật</p>
-                  <p class="text-xs leading-relaxed text-stone-500">
-                    Phản ánh hệ thống APG IV và các nghiên cứu phát sinh chủng loại học gần đây.
-                  </p>
-                </div>
-              </div>
+								{tribe.descriptionVi && <p class="mb-6 text-sm leading-relaxed text-stone-600">{tribe.descriptionVi}</p>}
+								{tribe.children.length === 0 && <p class="text-sm text-stone-400">Chưa có loài trong database.</p>}
 
-              <div class="flex items-start gap-4">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-                  <BookOpen size={20} />
-                </div>
-                <div>
-                  <p class="mb-1 text-sm font-bold text-stone-900">Tài liệu nghiên cứu</p>
-                  <p class="text-xs leading-relaxed text-stone-500">
-                    Truy cập kho tạp chí thực vật học và các lần sửa đổi phân loại đã được lập chỉ mục.
-                  </p>
-                </div>
-              </div>
-            </div>
+								<div class="space-y-4">
+									{groupsOf(tribe).map((group) => (
+										<div class="subtribe-block rounded-2xl border border-stone-100 bg-stone-50 p-4">
+											{group.name && (
+												<div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+													<h4 class="text-sm font-black tracking-wide text-stone-700 uppercase">{group.name}</h4>
+													<span class="text-xs font-bold text-stone-400">
+														{rankLabel.subtribe} · {group.count} loài
+													</span>
+												</div>
+											)}
+											{group.descriptionVi && <p class="mb-3 text-xs leading-relaxed text-stone-500">{group.descriptionVi}</p>}
+											<div class="space-y-2">
+												{group.genera.map((g) => (
+													<details class="genus-block group overflow-hidden rounded-xl border border-stone-200 bg-white" data-genus={g.name.toLowerCase()}>
+														<summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 select-none hover:bg-stone-50">
+															<span class="flex min-w-0 items-center gap-2">
+																<ChevronRight size={14} class="shrink-0 text-stone-400 transition-transform group-open:rotate-90" />
+																<span class="truncate font-serif text-base font-bold text-stone-900 italic">{g.name}</span>
+															</span>
+															<span class="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">{g.speciesCount} loài</span>
+														</summary>
+														{g.descriptionVi && <p class="border-t border-stone-100 px-4 py-3 text-xs leading-relaxed text-stone-500">{g.descriptionVi}</p>}
+														<ul class="divide-y divide-stone-100 border-t border-stone-100">
+															{g.species.map((sp) => (
+																<li data-species={searchText(sp)}>
+																	<a
+																		href={`/species/${sp.slug}`}
+																		class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-2.5 transition hover:bg-emerald-50"
+																	>
+																		<span class="font-medium text-stone-800">{sp.name}</span>
+																		{sp.latin && <span class="min-w-0 truncate font-serif text-sm text-stone-500 italic">{sp.latin}</span>}
+																		{sp.commonNameVi && <span class="text-sm text-stone-400">{sp.commonNameVi}</span>}
+																		{sp.verified && (
+																			<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Đã xác thực</span>
+																		)}
+																	</a>
+																</li>
+															))}
+															{g.species.length === 0 && <li class="px-4 py-3 text-sm text-stone-400">Chưa có loài trong database.</li>}
+														</ul>
+													</details>
+												))}
+											</div>
+										</div>
+									))}
+								</div>
+							</section>
+						))
+					}
+				</div>
 
-            <div class="mt-10 border-t border-stone-100 pt-10">
-              <a
-                href="/explorer"
-                class="flex w-full items-center justify-center gap-2 rounded-2xl bg-stone-900 py-4 font-bold text-white transition-colors hover:bg-stone-800"
-              >
-                <Share2 size={18} /> Mở Bamboo Explorer
-              </a>
-            </div>
-          </div>
+				<!-- Sidebar -->
+				<aside class="space-y-6 lg:col-span-4">
+					<div class="rounded-3xl border border-stone-200 bg-white p-8 shadow-sm">
+						<h3 class="mb-6 flex items-center gap-2 text-lg font-bold text-stone-900">
+							<Info size={20} class="text-emerald-600" />
+							Phạm vi & nguồn dữ liệu
+						</h3>
+						<ul class="space-y-4 text-sm leading-relaxed text-stone-600">
+							<li>Phạm vi: phân họ <b>Bambusoideae</b> (họ Poaceae) — {stats.species} loài trong database.</li>
+							<li>Thứ bậc phân loại lấy từ collection <b>taxa</b>, chỉnh sửa qua admin CMS.</li>
+							<li>Số đếm loài tính trực tiếp từ frontmatter của từng file loài.</li>
+							<li>Chi chưa có node được ánh xạ bằng bảng kiểm tra tay (<code class="text-xs">GENUS_TRIBE</code>).</li>
+							<li>Họ Gừng (Zingiberaceae) không nằm trên trang này.</li>
+						</ul>
+						<div class="mt-6 flex flex-wrap gap-3 border-t border-stone-100 pt-6">
+							<a href="/explorer" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100">
+								Khám phá loài
+							</a>
+							<a href="/research" class="flex items-center gap-1.5 rounded-xl border border-stone-200 px-4 py-2 text-sm font-bold text-stone-600 transition hover:bg-stone-50">
+								<BookOpen size={14} /> Nghiên cứu
+							</a>
+						</div>
+					</div>
 
-          <div class="group relative overflow-hidden rounded-3xl bg-emerald-900 p-8 text-white">
-            <div class="absolute right-0 bottom-0 h-32 w-32 translate-x-1/2 translate-y-1/2 rounded-full bg-emerald-800 opacity-50 blur-2xl transition-transform duration-700 group-hover:scale-150"></div>
-            <h4 class="relative z-10 mb-4 text-xl font-bold">Cập nhật phân loại</h4>
-            <p class="relative z-10 mb-6 text-sm leading-relaxed text-emerald-100/80">
-              Tông Bambuseae vừa được cập nhật lớn dựa trên dữ liệu giải trình tự gen mới tại Nam Trung Quốc.
-            </p>
-            <a href="/research" class="relative z-10 text-sm font-black tracking-widest text-emerald-400 uppercase transition-colors hover:text-white">
-              Xem lịch sử sửa đổi
-            </a>
-          </div>
-        </aside>
-      </div>
-    </div>
-  </main>
+					<div class="group relative overflow-hidden rounded-3xl bg-emerald-900 p-8 text-white">
+						<div class="absolute right-0 bottom-0 h-32 w-32 translate-x-1/2 translate-y-1/2 rounded-full bg-emerald-800 opacity-50 blur-2xl transition-transform duration-700 group-hover:scale-150"></div>
+						<h4 class="relative z-10 mb-4 text-xl font-bold">Tra cứu chi tiết</h4>
+						<p class="relative z-10 mb-6 text-sm leading-relaxed text-emerald-100/80">
+							Lọc theo kích thước, màu thân, công dụng và khu vực trong Bamboo Explorer.
+						</p>
+						<a
+							href="/explorer"
+							class="relative z-10 flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-black text-emerald-900 transition hover:bg-emerald-50"
+						>
+							<Share2 size={16} /> Mở Bamboo Explorer
+						</a>
+					</div>
+				</aside>
+			</div>
+		</div>
+	</main>
 </PageShell>
+
+<style>
+	summary::-webkit-details-marker {
+		display: none;
+	}
+</style>
+
+<script>
+	const input = document.getElementById('taxon-search') as HTMLInputElement | null;
+	const empty = document.getElementById('taxon-empty');
+	const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tribe-chip]'));
+
+	const setChip = (el: HTMLButtonElement, on: boolean) => {
+		el.classList.toggle('bg-emerald-600', on);
+		el.classList.toggle('text-white', on);
+		el.classList.toggle('border-emerald-600', on);
+		el.classList.toggle('bg-white', !on);
+		el.classList.toggle('text-stone-600', !on);
+		el.classList.toggle('border-stone-200', !on);
+		el.setAttribute('aria-pressed', String(on));
+	};
+
+	let tribe = 'all';
+
+	function apply() {
+		const q = (input?.value || '').trim().toLowerCase();
+		let visibleBlocks = 0;
+
+		document.querySelectorAll<HTMLElement>('.tribe-block').forEach((block) => {
+			const tribeOk = tribe === 'all' || block.dataset.tribe === tribe;
+			let visibleGenera = 0;
+
+			block.querySelectorAll<HTMLElement>('.genus-block').forEach((genus) => {
+				const nameMatch = !q || (genus.dataset.genus || '').includes(q);
+				let visibleRows = 0;
+				genus.querySelectorAll<HTMLElement>('[data-species]').forEach((row) => {
+					const match = !q || nameMatch || (row.dataset.species || '').includes(q);
+					row.classList.toggle('hidden', !match);
+					if (match) visibleRows++;
+				});
+				const show = tribeOk && (!q || nameMatch || visibleRows > 0);
+				genus.classList.toggle('hidden', !show);
+				if (show) {
+					visibleGenera++;
+					if (q) genus.setAttribute('open', '');
+				}
+			});
+
+			block.querySelectorAll<HTMLElement>('.subtribe-block').forEach((sub) => {
+				const hasVisible = Array.from(sub.querySelectorAll('.genus-block')).some(
+					(g) => !g.classList.contains('hidden'),
+				);
+				const hide = q ? !hasVisible : false;
+				sub.classList.toggle('hidden', hide);
+				if (q && hasVisible) sub.setAttribute('open', '');
+			});
+
+			const showBlock = tribeOk && (!q || visibleGenera > 0);
+			block.classList.toggle('hidden', !showBlock);
+			if (showBlock) visibleBlocks++;
+		});
+
+		empty?.classList.toggle('hidden', visibleBlocks > 0);
+	}
+
+	input?.addEventListener('input', apply);
+
+	chips.forEach((chip) => {
+		chip.addEventListener('click', () => {
+			tribe = chip.dataset.tribeChip || 'all';
+			chips.forEach((c) => setChip(c, c === chip));
+			apply();
+		});
+	});
+</script>

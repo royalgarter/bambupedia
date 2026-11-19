@@ -149,16 +149,19 @@ const taxaSchema = {
   path: 'content/taxa',
   format: 'json' as const,
   ui: {
-    defaultItem: () => ({ rank: 'Genus' }),
+    defaultItem: () => ({ rank: 'genus' }),
   },
   fields: [
     { name: 'name', label: 'Name', type: 'string' as const, isTitle: true, required: true },
     {
+      // Lowercase — matches content/taxa/*.json and the filters in
+      // src/pages/taxonomy.astro (mixed-case ranks never rendered).
       name: 'rank',
       label: 'Rank',
       type: 'string' as const,
-      options: ['Subfamily', 'Tribe', 'Subtribe', 'Genus'],
+      options: ['family', 'subfamily', 'tribe', 'subtribe', 'genus'],
     },
+    { name: 'order', label: 'Order (display sort)', type: 'number' as const },
     { name: 'descriptionVi', label: 'Description (VI)', type: 'string' as const, ui: { component: 'textarea' } },
     { name: 'parent', label: 'Parent taxon', type: 'reference' as const, collections: ['taxa'] },
     { name: 'childrenSummary', label: 'Children summary', type: 'string' as const },

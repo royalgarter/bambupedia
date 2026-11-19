@@ -1,0 +1,8 @@
+{
+  "name": "Phyllostachyinae",
+  "rank": "subtribe",
+  "descriptionVi": "Phân tông Phyllostachyinae — chi Phyllostachys, tre ôn đới mọc tản, có nguồn gốc chủ yếu từ Trung Quốc.",
+  "parent": "content/taxa/arundinarieae.json",
+  "childrenSummary": "Phyllostachys",
+  "order": 0
+}

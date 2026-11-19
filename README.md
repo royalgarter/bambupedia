@@ -287,19 +287,42 @@ Plan + source matrix: `docs/.plan/seven-sections.md`.
 | Collection | Path | Description |
 |---|---|---|
 | `species` | `content/species/*.mdx` | Species profile: morphology, ecology, uses, distribution |
-| `taxa` | `content/taxa/*.json` | Taxonomy tree nodes (subfamily → tribe → sub-tribe → genus) |
+| `taxa` | `content/taxa/*.json` | Taxonomy tree nodes (family → subfamily → tribe → sub-tribe → genus) — see "Taxonomy data contract" |
 | `galleryItem` | `content/gallery/*.json` | Photo library records with metadata |
 | `communityNote` | `content/community/*.json` | Community contribution cards |
 | `economySector` | `content/economy/*.json` | Bamboo industry sector cards |
 | `global` | `content/global/index.json` | Site title, tagline, hero, stats, nav |
 | `TinaUserCollection` | `content/users/index.json` | CMS login accounts (self-hosted auth) |
 
+### Taxonomy data contract
+
+Source-of-truth split for `/taxonomy` (plan: `docs/.plan/taxonomy.md`):
+
+- **`species` frontmatter is authoritative for counts** — genus → species tallies
+  come from `content/species/*.mdx`, never from hand-written `childrenSummary`.
+- **`taxa` JSON is authoritative for hierarchy and prose** — ranks, `parent`
+  references, `order` (display sort), `descriptionVi`.
+- **Ranks are lowercase** (`family` / `subfamily` / `tribe` / `subtribe` /
+  `genus`) — both in the JSON and in `tina/config.ts` options. Mixed-case ranks
+  from older admin entries are normalised at read time in `src/lib/taxonomy.ts`.
+- **Scope is bamboo only**: the page renders the `Poaceae › Bambusoideae`
+  subtree. Non-bamboo nodes (e.g. `Zingiber` → `Zingiberaceae`) may exist in
+  `content/taxa/` for data completeness but are excluded from the page.
+- **Tribe/subtribe are derived, not scraped**: `GENUS_TRIBE` in
+  `src/lib/taxonomy-map.mjs` (hand-checked, shared by the page via
+  `src/lib/taxonomy.ts` and by `verify:taxonomy`) fills gaps left by species
+  frontmatter (264/267 bamboo species have no `tribe` field).
+- Verification gate: `npm run verify:taxonomy` (`scripts/verify-taxonomy.mjs`) —
+  no orphan genera, no non-bamboo genus under `Bambusoideae`, resolvable
+  parents, valid ranks, counts sum to the bamboo species total.
+
 ## Pages
 
 - `/` — hero, topic cards, featured species, map + stats, explorer teaser
 - `/species` — database list
 - `/species/[slug]` — species profile with tabs, quick facts, map, ID gallery
-- `/taxonomy` — scientific tree browser
+- `/taxonomy` — scientific tree browser (bamboo only: `Poaceae › Bambusoideae`;
+  species-derived genus counts, interactive expand + search)
 - `/explorer` — filterable species discovery tool
 - `/map` — geographic distribution view
 - `/gallery` — visual database

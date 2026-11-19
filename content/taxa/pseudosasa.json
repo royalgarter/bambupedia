@@ -1,0 +1,8 @@
+{
+  "name": "Pseudosasa",
+  "rank": "genus",
+  "descriptionVi": "Chi tre ôn đới Á Đông, mọc tản, dùng làm cảnh quan và vật liệu nhẹ; database ghi nhận P. japonica.",
+  "parent": "content/taxa/arundinariinae.json",
+  "childrenSummary": "P. japonica",
+  "order": 0
+}

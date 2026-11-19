@@ -3,6 +3,6 @@
   "rank": "subtribe",
   "descriptionVi": "Phân tông tre nhiệt đới chính",
   "parent": "content/taxa/bambuseae.json",
-  "childrenSummary": "Bambusa · Dendrocalamus · Gigantochloa · Guadua",
-  "order": 4
+  "childrenSummary": "Bambusa · Dendrocalamus · Gigantochloa",
+  "order": 0
 }

@@ -21,6 +21,7 @@
 		"merge-crawl": "node scripts/merge-crawl-data.mjs",
 		"mirror-images": "node scripts/mirror-species-images.mjs",
 		"verify": "node scripts/verify-crawl.mjs",
+		"verify:taxonomy": "node scripts/verify-taxonomy.mjs",
 		"fetch-sources": "node scripts/fetch-sources.mjs",
 		"fetch-sources:all": "node scripts/fetch-sources.mjs --all",
 		"extract-sections": "node scripts/extract-sections.mjs",
