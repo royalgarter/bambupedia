@@ -1,0 +1,17 @@
+{
+  "name": "Sợi tre viscose / lyocell",
+  "sectorSlugs": [
+    "fiber"
+  ],
+  "form": "Sợi cellulos tái tạo",
+  "description": "Bột tre hòa tan kéo thành sợi (viscose) hoặc quy trình vòng khép kín (lyocell). Phần lớn thị trường là viscose — cần yêu cầu nhà cung cấp kiểm soát CS₂ và nước thải; lyocell sạch hơn nhưng giá cao.",
+  "regions": [
+    "Trung Quốc",
+    "Ấn Độ",
+    "Việt Nam"
+  ],
+  "standards": [
+    "OEKO-TEX",
+    "Kiểm soát phát thải CS₂"
+  ]
+}

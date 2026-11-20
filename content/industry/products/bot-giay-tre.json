@@ -1,0 +1,16 @@
+{
+  "name": "Bột giấy tre",
+  "sectorSlugs": [
+    "fiber"
+  ],
+  "form": "Bột giấy",
+  "description": "Bột tre cho giấy in, giấy vệ sinh, giấy gói — thay thế bột gỗ, tăng trưởng ~6,7%/năm theo ước tính thị trường. Nguồn nguyên liệu từ thân tre già và phế phẩm.",
+  "regions": [
+    "Trung Quốc",
+    "Việt Nam",
+    "Ấn Độ"
+  ],
+  "standards": [
+    "FSC chain-of-custody (nếu có rừng chứng nhận)"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "title": "Thực phẩm & măng",
+  "iconKey": "utensils",
+  "subtitle": "Măng tươi, khô, đóng hộp và chế biến",
+  "summary": "Măng là một trong 10 nhóm hàng thương mại chính của ngành tre (HS 200591). Thương mại chủ yếu tập trung ở châu Á: Trung Quốc xuất ~76% măng chế biến, Nhật Bản là thị trường nhập lớn nhất. Việt Nam vừa là nước sản xuất vừa trong nhóm 5 nước xuất khẩu măng lớn nhất thế giới.",
+  "seoDescription": "Ứng dụng thực phẩm của tre: măng tươi, khô, đóng hộp; thương mại toàn cầu và loài tre lấy măng.",
+  "processSteps": [
+    {
+      "title": "Trồng & chăm sóc",
+      "body": "Vườn tre lấy măng (măng lúa, măng mai, măng bương…) bón phân hữu cơ, giữ ẩm — không dùng thuốc diệt cỏ."
+    },
+    {
+      "title": "Thu hoạch măng",
+      "body": "Chọn măng đúng độ tuổi vào sáng sớm; măng non đạt tiêu chuẩn kích thước, màu sắc."
+    },
+    {
+      "title": "Chế biến",
+      "body": "Luộc/ông chua để khử độc, làm tươi đóng lạnh, sấy khô, đóng hộp hoặc lên men."
+    },
+    {
+      "title": "Kiểm định & xuất khẩu",
+      "body": "Hạn chế dư lượng, kiểm dịch thực vật; đóng gói theo mã HS 200591 cho thị trường đích."
+    }
+  ],
+  "marketStats": [
+    {
+      "label": "Xuất khẩu măng chế biến toàn cầu (2024)",
+      "value": "240,4 triệu USD",
+      "note": "HS 200591; Trung Quốc chiếm 76%, Nhật Bản nhập 121,1 triệu USD (BACI/UN Comtrade)"
+    },
+    {
+      "label": "Xuất khẩu măng (2020,UNCTAD)",
+      "value": "~260 triệu USD",
+      "note": "Chủ yếu Trung Quốc → Nhật, Việt Nam, Hàn Quốc, Mỹ, EU"
+    },
+    {
+      "label": "Xếp hạng xuất khẩu măng của Việt Nam (2024)",
+      "value": "Thứ 5 thế giới",
+      "note": "7,4 triệu USD; sản lượng tre VN ~250.000 tấn/năm (UN Comtrade, INBAR)"
+    },
+    {
+      "label": "Măng trong tổng xuất khẩu tre (2018)",
+      "value": "12%",
+      "note": "Nhóm hàng chế biến lớn thứ 2 sau đồ dùng hằng ngày (FAO)"
+    }
+  ],
+  "standards": [
+    "Kiểm dịch thực vật theo quy định thị trường đích (Nhật, EU, Mỹ)",
+    "MS/Xác nhận an toàn thực phẩm tại quốc gia xuất khẩu"
+  ],
+  "featuredSpecies": [
+    "dendrocalamus-asper",
+    "dendrocalamus-latiflorus",
+    "phyllostachys-edulis",
+    "bambusa-oldhamii",
+    "dendrocalamus-hamiltonii",
+    "bambusa-tuldoides"
+  ],
+  "sources": [
+    {
+      "label": "UNCTAD — Commodities at a Glance: Special issue on bamboo (2022)",
+      "url": "https://unctad.org/system/files/official-document/ditccom2021d3_en.pdf"
+    },
+    {
+      "label": "FAO — Thống kê tre (Non-wood forest products)",
+      "url": "https://www.fao.org/forestry/nwfp/statistics/bamboo/en"
+    },
+    {
+      "label": "TradeWeave — HS 200591 world trade 2024 (BACI)",
+      "url": "https://tradeweave.org/product/200591"
+    },
+    {
+      "label": "INBAR — Hồ sơ quốc gia Việt Nam",
+      "url": "https://www.inbar.int/country/viet-nam/"
+    }
+  ]
+}

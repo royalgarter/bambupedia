@@ -1,0 +1,16 @@
+{
+  "name": "Sàn ván tre ép",
+  "sectorSlugs": [
+    "construction"
+  ],
+  "form": "Sàn / ván lát",
+  "description": "Ván ép thanh (laminated) hoặc ép khối từ thân tre, độ cứng và độ mài mòn tốt; thay thế sàn gỗ trong nhà ở, văn phòng. Cần kiểm soát độ ẩm và kết nối chắc chắn.",
+  "regions": [
+    "EU",
+    "Bắc Mỹ",
+    "Trung Quốc"
+  ],
+  "standards": [
+    "ISO 23478:2022 (cơ tính ván ép)"
+  ]
+}

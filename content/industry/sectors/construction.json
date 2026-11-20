@@ -1,0 +1,86 @@
+{
+  "title": "Xây dựng & kết cấu",
+  "iconKey": "hardhat",
+  "subtitle": "Kết cấu, sàn ván, giàn giáo tre",
+  "summary": "Tre thân tròn và sản phẩm tre kỹ thuật (glulam, scrimber, panel) thay thế dần gỗ và bê tông trong công trình thấp tầng. Chuẩn ISO do INBAR điều phối (ISO/TC 165) đã có thiết kế, thử nghiệm và đặc tả sản phẩm — nền tảng để thi công có kiểm chứng. Đây là ngành dùng nhiều nhất về khối lượng nguyên liệu tre.",
+  "imageUrl": "/images/bamboo_products_industry_1790067024840.jpg",
+  "seoDescription": "Ứng dụng tre trong xây dựng: dầm glulam, sàn ván, giàn giáo, tiêu chuẩn ISO và loài tre phù hợp.",
+  "processSteps": [
+    {
+      "title": "Trồng & thu hoạch",
+      "body": "Vườn tre đạt tuổi khai thác (thường 3–5 năm), chặt chọn thân theo mùa khô để giảm sâu bệnh và nấm."
+    },
+    {
+      "title": "Sấy & xử lý",
+      "body": "Sấy đạt độ ẩm mục tiêu, xử lý chống mối mọt (tản nhiệt/ngâm) theo tiêu chuẩn bảo vệ gỗ."
+    },
+    {
+      "title": "Chế biến kỹ thuật",
+      "body": "Tách nan, ép dọc (scrimber) hoặc dính lam (glulam) thành tấm/dầm định cỡ; kiểm định cơ học theo ISO 23478."
+    },
+    {
+      "title": "Thi công",
+      "body": "Kết nối bằng vít/bulong và keo; thiết kế theo ISO 22156 (thân tròn) hoặc ISO 7567 (glulam)."
+    },
+    {
+      "title": "Vận hành & tái chế",
+      "body": "Bảo dưỡng định kỳ; phế phẩm chế biến dùng làm nhiên liệu hoặc biochar."
+    }
+  ],
+  "marketStats": [
+    {
+      "label": "Xuất khẩu tre & mây toàn cầu (2023)",
+      "value": "6,97 tỷ USD",
+      "note": "CAGR 8,06%/năm giai đoạn 2013–2023; UN Comtrade qua INBAR"
+    },
+    {
+      "label": "Giá trị sản xuất ngành tre Trung Quốc (2023)",
+      "value": "55 tỷ USD",
+      "note": "≈7 triệu ha rừng tre, ~29 triệu việc làm (INBAR/FAO COFO 27)"
+    },
+    {
+      "label": "Tiêu chuẩn ISO cho tre (ISO/TC 165)",
+      "value": "6 tiêu chuẩn",
+      "note": "ISO 19624, 22156, 22157, 23478, 5257, 7567 — công bố 2018–2024"
+    },
+    {
+      "label": "EU — thị trường nhập khẩu lớn nhất (2023)",
+      "value": "32,4% tổng nhập",
+      "note": "1,76 tỷ USD mọi mặt hàng tre; Hoa Kỳ 1,17 tỷ USD (UN Comtrade)"
+    }
+  ],
+  "standards": [
+    "ISO 19624:2018 — Phân cấp thân tre",
+    "ISO 22156:2021 — Thiết kế kết cấu thân tròn (tòa ≤7 tầng)",
+    "ISO 22157:2019 — Thử nghiệm cơ – lý thân tre",
+    "ISO 23478:2022 — Thử sản phẩm tre kỹ thuật (glulam, scrimber)",
+    "ISO 5257:2023 — Thử mẫu nhỏ (phương pháp thay thế)",
+    "ISO 7567:2024 — Đặc tả dầm dính lam tre"
+  ],
+  "featuredSpecies": [
+    "guadua-angustifolia",
+    "dendrocalamus-giganteus",
+    "phyllostachys-edulis",
+    "bambusa-balcooa",
+    "bambusa-blumeana",
+    "dendrocalamus-asper"
+  ],
+  "sources": [
+    {
+      "label": "INBAR — Báo cáo thương mại tre & mây toàn cầu 2023 (UN Comtrade)",
+      "url": "https://www.inbar.int/library/"
+    },
+    {
+      "label": "ISO 22156:2021 — Thiết kế kết cấu thân tre tròn",
+      "url": "https://www.iso.org/standard/73831.html"
+    },
+    {
+      "label": "ISO 23478:2022 — Sản phẩm tre kỹ thuật: phương pháp thử",
+      "url": "https://www.iso.org/standard/75683.html"
+    },
+    {
+      "label": "ISO 7567:2024 — Glued laminated bamboo (ISO/TC 165)",
+      "url": "https://www.iso.org/standard/83076.html"
+    }
+  ]
+}

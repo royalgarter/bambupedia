@@ -1,107 +1,38 @@
 ---
-// Industry page ported from the ZIP template's Industry.tsx, fed by the
-// CMS economy collection (sectors + investor data).
+// Industry hub page — loads all five collections + species, then renders the
+// full hub (plan docs/.plan/industry.md B4).
 import PageShell from '../layouts/PageShell.astro';
-import { fetchEconomy } from '../lib/data';
-import { Factory, Building2, ShoppingBag, Package, Recycle, ChevronRight } from '@lucide/astro';
+import Industry from '../components/Industry.astro';
+import {
+	listIndustrySectors,
+	listIndustryProducts,
+	listIndustryOrganizations,
+	listIndustryProjects,
+	listIndustryReports,
+	listSpecies,
+} from '../lib/data';
 
-const sectors = await fetchEconomy();
-
-const catIcons = [Building2, ShoppingBag, Package, Recycle];
+const [sectors, products, organizations, projects, reports, species] = await Promise.all([
+	listIndustrySectors(),
+	listIndustryProducts(),
+	listIndustryOrganizations(),
+	listIndustryProjects(),
+	listIndustryReports(),
+	listSpecies(),
+]);
 ---
 
 <PageShell activePath="/industry">
-  <main class="bg-stone-50 pt-24 pb-20">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="mb-16 max-w-4xl">
-        <div class="mb-6 inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-700">
-          <Factory size={16} />
-          Ứng dụng công nghiệp và tiêu dùng
-        </div>
-        <h1 class="mb-6 text-5xl leading-tight font-black text-stone-900">
-          Tre: <span class="text-emerald-600">nguyên liệu của tương lai</span>
-        </h1>
-        <p class="text-xl leading-relaxed text-stone-600">
-          Khám phá cách tre đang làm thay đổi các ngành công nghiệp toàn cầu — từ kết cấu xây dựng đến sản phẩm tiêu dùng cao cấp,
-          và tác động kinh tế, môi trường của loại vật liệu đa dụng này.
-        </p>
-      </div>
-
-      <!-- Sector cards -->
-      <div class="mb-20 grid gap-8 md:grid-cols-3">
-        {
-          sectors.map((s: any, i: number) => {
-            const I = catIcons[i % catIcons.length] as any;
-            return (
-              <div class="group cursor-pointer rounded-3xl border border-stone-200 bg-white p-8 shadow-sm transition-all hover:shadow-xl">
-                <div class="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
-                  <I size={24} />
-                </div>
-                <h3 class="mb-2 text-xl font-bold text-stone-900">{s.icon} {s.title}</h3>
-                <p class="mb-4 text-sm text-stone-500">{s.subtitle}</p>
-                <div class="space-y-2">
-                  {(s.chainCards || []).map((c: any) => (
-                    <div class="flex items-start gap-2 rounded-xl bg-stone-50 p-3">
-                      <ChevronRight size={14} class="mt-0.5 shrink-0 text-emerald-600" />
-                      <div>
-                        <p class="text-sm font-bold text-stone-700">{c.title}</p>
-                        <p class="text-xs text-stone-500">{c.body}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-          })
-        }
-      </div>
-
-      <!-- Chain overview -->
-      <div class="mb-20">
-        <h2 class="mb-10 text-3xl font-black text-stone-900">Chuỗi giá trị tre</h2>
-        <div class="grid gap-6 md:grid-cols-2">
-          {
-            ['Nguyên liệu thô → Chế biến → Thị trường', 'Trồng trọt → Sấy & xử lý → Than tre & sợi'].map((step) => (
-              <div class="rounded-3xl border border-stone-200 bg-white p-8 shadow-sm">
-                <p class="text-sm font-black tracking-widest text-emerald-600 uppercase">Quy trình</p>
-                <p class="mt-3 text-lg font-bold text-stone-900">{step}</p>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-
-      <!-- Industrial partners CTA -->
-      <div class="group relative overflow-hidden rounded-[3rem] bg-emerald-900 p-12 text-white md:p-20">
-        <div class="absolute top-0 right-0 h-96 w-96 translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-800 opacity-50 blur-3xl transition-transform duration-1000 group-hover:scale-110"></div>
-        <div class="relative z-10 grid items-center gap-12 lg:grid-cols-2">
-          <div>
-            <h2 class="mb-6 text-4xl font-black md:text-5xl">Hợp tác vì một <br />ngành tre bền vững</h2>
-            <p class="mb-10 max-w-xl text-lg leading-relaxed text-emerald-100/80">
-              Chúng tôi hợp tác với các nhà sản xuất và nhà thiết kế toàn cầu để kiểm chứng chuỗi cung ứng tre và chứng nhận vật liệu.
-              Tham gia mạng lưới đối tác ngay hôm nay.
-            </p>
-            <div class="flex flex-col gap-4 sm:flex-row">
-              <a href="/community" class="rounded-2xl bg-white px-8 py-4 font-bold text-emerald-900 shadow-lg transition-all hover:bg-emerald-50">
-                Trở thành đối tác
-              </a>
-              <a href="/research" class="rounded-2xl border border-emerald-700 bg-emerald-800 px-8 py-4 font-bold text-white transition-all hover:bg-emerald-700">
-                Xem nghiên cứu
-              </a>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-4">
-            <div class="flex aspect-square flex-col items-center justify-center rounded-3xl border border-emerald-700/50 bg-emerald-800/50 p-6 text-center">
-              <span class="mb-2 text-3xl font-black">500+</span>
-              <span class="text-xs font-bold tracking-widest text-emerald-300 uppercase">Đối tác</span>
-            </div>
-            <div class="flex aspect-square flex-col items-center justify-center rounded-3xl bg-white p-6 text-center text-emerald-900">
-              <span class="mb-2 text-3xl font-black">12M</span>
-              <span class="text-xs font-bold tracking-widest text-emerald-600 uppercase">Tấn CO2 hấp thụ</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </main>
+	<main class="bg-stone-50 pt-24 pb-20">
+		<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+			<Industry
+				sectors={sectors as any}
+				products={products as any}
+				organizations={organizations as any}
+				projects={projects as any}
+				reports={reports as any}
+				species={species as any}
+			/>
+		</div>
+	</main>
 </PageShell>

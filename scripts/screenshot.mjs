@@ -25,6 +25,7 @@ const PAGES = [
   { name: 'gallery', path: '/gallery' },
   { name: 'community', path: '/community' },
   { name: 'industry', path: '/industry' },
+  { name: 'industry-detail', path: '/industry/construction' },
   { name: 'research', path: '/research' },
   { name: '404', path: '/nonexistent-page' },
   { name: 'admin', path: '/admin/index.html' },

@@ -14,3 +14,7 @@ tina/__generated__
 tsconfig.tsbuildinfo
 /bun.lock
 /package-lock.json
+
+# local junk
+.DS_Store
+.screenshots/

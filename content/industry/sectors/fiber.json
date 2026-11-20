@@ -1,0 +1,78 @@
+{
+  "title": "Sợi, dệt may & giấy",
+  "iconKey": "layers",
+  "subtitle": "Sợi viscose/lyocell, bột giấy, tissue",
+  "summary": "Treo cung cấp nguyên liệu cho sợi cellulos tái tạo (viscose, lyocell) và bột giấy. Sợi tre trên thị trường phần lớn là viscose hóa học — chu trình mở gây rủi ro môi trường; lyocell vòng khép kín sạch hơn nhưng đắt hơn. Bột giấy tre tăng trưởng ổn định thay thế bột gỗ.",
+  "imageUrl": "",
+  "seoDescription": "Sợi tre, bột giấy tre và dệt may: quy trình, số liệu thị trường, cảnh báo viscose và loài tre nguyên liệu.",
+  "processSteps": [
+    {
+      "title": "Thu hoạch nguyên liệu",
+      "body": "Thân tre già (thường 3–4 năm), thân non và bã sau chế biến đều dùng được cho bột."
+    },
+    {
+      "title": "Ngâm & tách sợi",
+      "body": "Ngâm, bóc tách sơ hoặc nghiền; bã chứa lignin cao."
+    },
+    {
+      "title": "Tạo bột & tạo sợi",
+      "body": "Bột giấy: sàng, tẩy. Sợi: hòa tan bột vào dung dịch xi-măng cellulose → kéo sợi (viscose) hoặc dung môi vòng khép kín (lyocell)."
+    },
+    {
+      "title": "Dệt & hoàn thiện",
+      "body": "Dệt/knit, nhuộm và hoàn thiện thành vải, giấy, tissue; kiểm tra cơ tính và dư lượng hóa chất."
+    }
+  ],
+  "marketStats": [
+    {
+      "label": "Bột giấy tre toàn cầu (2023)",
+      "value": "1,71 tỷ USD",
+      "note": "Dự báo 2,87 tỷ USD vào 2031, CAGR 6,7% (Data Insights Reports — ước tính thương mại)"
+    },
+    {
+      "label": "Sợi viscose (mọi nguồn, 2023)",
+      "value": "5,11 tỷ USD",
+      "note": "CAGR 9,74% tới 2030; tre là một trong các nguồn nguyên liệu (360iResearch)"
+    },
+    {
+      "label": "Thị trường sợi tre (2025)",
+      "value": "5,91 tỷ USD",
+      "note": "Dự báo 11,59 tỷ USD vào 2031, CAGR 11,88% (TechSci Research — ước tính)"
+    },
+    {
+      "label": "Sợi cellulos tái tạo toàn cầu (2024)",
+      "value": "~8,4 triệu tấn",
+      "note": "Sản lượng kỷ lục; tre là một phần của danh mục (Textile Exchange)"
+    }
+  ],
+  "standards": [
+    "OEKO-TEX / FSC chain-of-custody cho bột giấy",
+    "Kiểm soát CS₂ và nước thải cho nhà máy viscose"
+  ],
+  "featuredSpecies": [
+    "bambusa-textilis",
+    "phyllostachys-edulis",
+    "bambusa-farinacea",
+    "dendrocalamus-giganteus",
+    "bambusa-nutans",
+    "phyllostachys-heteroclada"
+  ],
+  "sources": [
+    {
+      "label": "Data Insights Reports — Global Bamboo Pulp Market",
+      "url": "https://www.datainsightsreports.com/reports/global-bamboo-pulp-market-19328"
+    },
+    {
+      "label": "360iResearch — Viscose Staple Fibre Market 2024–2030",
+      "url": "https://www.marketresearch.com/360iResearch-v4164/Viscose-Staple-Fibre-Source-Bamboo-35919248/"
+    },
+    {
+      "label": "TechSci Research — Bamboo Fiber Market 2031",
+      "url": "https://www.techsciresearch.com/report/bamboo-fiber-market/14355.html"
+    },
+    {
+      "label": "UNCTAD — Commodities at a Glance: Special issue on bamboo (2022)",
+      "url": "https://unctad.org/system/files/official-document/ditccom2021d3_en.pdf"
+    }
+  ]
+}

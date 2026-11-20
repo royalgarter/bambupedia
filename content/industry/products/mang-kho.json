@@ -1,0 +1,14 @@
+{
+  "name": "Măng sấy khô",
+  "sectorSlugs": [
+    "food"
+  ],
+  "form": "Sấy khô",
+  "description": "Măng sấy khô bảo quản lâu, dùng trong nấu ăn và công nghiệp chế biến; quy trình sấy cần kiểm soát độ ẩm cuối để chống nấm mốc.",
+  "regions": [
+    "Trung Quốc",
+    "Việt Nam",
+    "Đông Nam Á"
+  ],
+  "standards": []
+}

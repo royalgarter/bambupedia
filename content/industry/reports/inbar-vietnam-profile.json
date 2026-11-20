@@ -1,0 +1,19 @@
+{
+  "title": "INBAR — Hồ sơ ngành tre Việt Nam",
+  "sectorSlugs": [
+    "craft",
+    "fiber",
+    "food",
+    "landscape"
+  ],
+  "category": "market",
+  "publishedAt": "2022",
+  "summary": "Số liệu quốc gia về tài nguyên, việc làm và thương mại tre của Việt Nam.",
+  "keyFindings": [
+    "1,5 triệu ha rừng tre (khảo sát viễn thám 2019) — hơn 10% tổng diện tích rừng cả nước.",
+    "≈10 triệu người có việc làm trực tiếp/gián tiếp từ tre; sản lượng ~250.000 tấn/năm.",
+    "Xuất khẩu tre 79,1 triệu USD (2019), xếp thứ 5 thế giới; nhập khẩu 23,6 triệu USD.",
+    "~200 loài tre thuộc hơn 20 chi có mặt tại Việt Nam."
+  ],
+  "sourceUrl": "https://www.inbar.int/country/viet-nam/"
+}

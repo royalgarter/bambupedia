@@ -1,0 +1,16 @@
+{
+  "name": "INBAR — Tổ chức Quốc tế về Tre và Mây",
+  "type": "research",
+  "sectorSlugs": [
+    "construction",
+    "food",
+    "fiber",
+    "energy",
+    "craft",
+    "landscape"
+  ],
+  "country": "Trung Quốc (trụ sở Bắc Kinh)",
+  "website": "https://www.inbar.int",
+  "summary": "Tổ chức liên chính phủ về tre và mây; điều phối ISO/TC 165 (chuẩn kết cấu tre), công bố báo cáo thương mại hằng năm và hỗ trợ dự án chuỗi giá trị tại 40+ quốc gia thành viên.",
+  "verified": true
+}

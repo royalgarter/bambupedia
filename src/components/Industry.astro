@@ -1,0 +1,760 @@
+---
+// Industry hub (plan docs/.plan/industry.md B4). Server renders every panel
+// and card so the page stays readable with JS off; the island enhances with
+// tabs, facets, search, species suggestions, ROI and the detail dialog.
+import {
+	ChevronRight,
+	ExternalLink,
+	Factory,
+	Flame,
+	Hammer,
+	HardHat,
+	Layers,
+	Search,
+	ScrollText,
+	Trees,
+	Utensils,
+	X,
+} from '@lucide/astro';
+import SpeciesCard from './SpeciesCard.astro';
+import { calcRoi } from '../lib/industry.mjs';
+
+interface Props {
+	sectors: any[];
+	products: any[];
+	organizations: any[];
+	projects: any[];
+	reports: any[];
+	species: any[];
+}
+const { sectors, products, organizations, projects, reports, species } = Astro.props;
+
+const SECTOR_LABELS: Record<string, string> = {
+	construction: 'Xây dựng',
+	food: 'Thực phẩm',
+	fiber: 'Sợi & giấy',
+	energy: 'Năng lượng',
+	craft: 'Thủ công',
+	landscape: 'Cảnh quan',
+};
+const SECTOR_ICONS: Record<string, any> = {
+	hardhat: HardHat,
+	utensils: Utensils,
+	layers: Layers,
+	flame: Flame,
+	hammer: Hammer,
+	trees: Trees,
+};
+const ORG_TYPE_VN: Record<string, string> = {
+	manufacturer: 'Nhà sản xuất',
+	brand: 'Thương hiệu',
+	certifier: 'Chứng nhận',
+	research: 'Nghiên cứu',
+	retailer: 'Bán lẻ',
+	cooperative: 'Hợp tác xã',
+};
+const PROJECT_TYPE_VN: Record<string, string> = {
+	pilot: 'Thí điểm',
+	investment: 'Đầu tư',
+	'case-study': 'Nghiên cứu tình huống',
+	policy: 'Chính sách',
+	infrastructure: 'Hạ tầng',
+};
+const PROJECT_STATUS_VN: Record<string, string> = {
+	planned: 'Sắp triển khai',
+	active: 'Đang triển khai',
+	completed: 'Đã hoàn thành',
+};
+const REPORT_CAT_VN: Record<string, string> = {
+	market: 'Thị trường',
+	policy: 'Chính sách',
+	technical: 'Kỹ thuật',
+	environmental: 'Môi trường',
+};
+const NEED_PURPOSE_LABELS = {
+	construction: 'Xây dựng & kết cấu',
+	food: 'Thực phẩm & măng',
+	fiber: 'Sợi & giấy',
+	energy: 'Năng lượng & biochar',
+	craft: 'Thủ công & nội thất',
+	landscape: 'Cảnh quan & sinh thái',
+};
+
+const TABS = [
+	{ id: 'sectors', label: 'Ngành ứng dụng', count: sectors.length },
+	{ id: 'products', label: 'Sản phẩm', count: products.length },
+	{ id: 'organizations', label: 'Doanh nghiệp', count: organizations.length },
+	{ id: 'projects', label: 'Dự án', count: projects.length },
+	{ id: 'reports', label: 'Báo cáo', count: reports.length },
+];
+
+const uniq = (values: (string | null | undefined)[]) =>
+	[...new Set(values.filter((v): v is string => Boolean(v)))].sort((a, b) => a.localeCompare(b, 'vi'));
+
+const regionOptions = uniq(products.flatMap((p) => p.regions || [])).map((v) => ({ value: v, label: v }));
+const orgTypeOptions = uniq(organizations.map((o) => o.type)).map((v) => ({ value: v, label: ORG_TYPE_VN[v] || v }));
+const projectTypeOptions = uniq(projects.map((p) => p.type)).map((v) => ({ value: v, label: PROJECT_TYPE_VN[v] || v }));
+const reportCatOptions = uniq(reports.map((r) => r.category)).map((v) => ({ value: v, label: REPORT_CAT_VN[v] || v }));
+
+const FACET_CONFIG: Record<string, { param: string; label: string; options: { value: string; label: string }[] }> = {
+	sectors: { param: '', label: '', options: [] },
+	products: { param: 'region', label: 'Khu vực', options: regionOptions },
+	organizations: { param: 'type', label: 'Loại hình', options: orgTypeOptions },
+	projects: { param: 'type', label: 'Loại dự án', options: projectTypeOptions },
+	reports: { param: 'type', label: 'Nhóm báo cáo', options: reportCatOptions },
+};
+
+const taggedSpecies = species.filter((s) => Array.isArray(s.applicationTags) && s.applicationTags.length > 0);
+const suggestionData = taggedSpecies.map((s) => ({
+	_sys: { filename: s._sys?.filename },
+applicationTags: s.applicationTags || [],
+	climate: s.climate || [],
+	growthHabit: s.growthHabit || [],
+	size: s.size || [],
+}));
+
+const HERO_STATS = [
+	{ value: '6,97 tỷ USD', label: 'xuất khẩu tre & mây toàn cầu (2023)' },
+	{ value: '8,06%', label: 'tăng trưởng thương mại/năm, 2013–2023' },
+	{ value: '1,55 tỷ USD', label: 'đồ dùng hằng ngày bằng tre (2023)' },
+	{ value: '240,4 triệu USD', label: 'măng chế biến xuất khẩu (2024)' },
+];
+
+const ROI_DEFAULTS = {
+	areaHa: 10,
+	yieldPerHa: 20,
+	pricePerTon: 1_500_000,
+	capex: 500_000_000,
+	opexAnnual: 150_000_000,
+	lossPct: 10,
+};
+const roiDefault = calcRoi(ROI_DEFAULTS);
+
+const nfInt = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
+const nfOne = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
+const fmtInt = (n: number) => nfInt.format(Math.round(n));
+const fmtOne = (n: number) => nfOne.format(n);
+
+const sectorsAttr = (item: any) => (item.sectorSlugs || []).join(',');
+const searchText = (...parts: (string | null | undefined)[]) =>
+	parts.filter(Boolean).join(' ').toLowerCase();
+const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
+	`rounded-full px-2.5 py-1 text-[11px] font-bold ${cls}`;
+---
+
+<div id="industry-root" class="space-y-16" data-facet-config={JSON.stringify(FACET_CONFIG)} data-suggestions={JSON.stringify(suggestionData)}>
+	<!-- Hero -->
+	<header class="max-w-4xl">
+		<div class="mb-6 inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-700">
+			<Factory size={16} />
+			Ứng dụng công nghiệp và tiêu dùng
+		</div>
+		<h1 class="mb-6 text-5xl leading-tight font-black text-stone-900">
+			Tre: <span class="text-emerald-600">nguyên liệu của tương lai</span>
+		</h1>
+		<p class="mb-8 text-xl leading-relaxed text-stone-600">
+			Khám phá cách tre đang làm thay đổi các ngành công nghiệp toàn cầu — từ kết cấu xây dựng đến sản phẩm tiêu dùng cao cấp,
+			và tác động kinh tế, môi trường của loại vật liệu đa dụng này.
+		</p>
+		<dl class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+			{
+				HERO_STATS.map((s) => (
+					<div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+						<dt class="text-lg font-black text-emerald-700">{s.value}</dt>
+						<dd class="mt-1 text-xs leading-snug font-medium text-stone-500">{s.label}</dd>
+					</div>
+				))
+			}
+		</dl>
+		<p class="mt-3 text-xs text-stone-400">
+			Nguồn: INBAR Trade Report 2023 (UN Comtrade), BACI 2024 — số liệu thương mại, xem tab Báo cáo.
+		</p>
+	</header>
+
+	<!-- Tabs + facets + panels -->
+	<section aria-labelledby="industry-tabs-label" class="scroll-mt-28" id="industry-catalog">
+		<h2 id="industry-tabs-label" class="mb-6 text-3xl font-black text-stone-900">Khám phá theo ngành</h2>
+
+		<div class="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="Nhóm nội dung ngành" id="industry-tablist">
+			{
+				TABS.map((t, i) => (
+					<button
+						type="button"
+						role="tab"
+						id={`tab-${t.id}`}
+						aria-controls={`panel-${t.id}`}
+						aria-selected={i === 0 ? 'true' : 'false'}
+						tabindex={i === 0 ? '0' : '-1'}
+						data-tab={t.id}
+						class="industry-tab rounded-xl px-4 py-2.5 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+					>
+						{t.label}
+						<span class="ml-1.5 rounded-md bg-white/70 px-1.5 py-0.5 text-[11px]">{t.count}</span>
+					</button>
+				))
+			}
+		</div>
+
+		<!-- Shared controls -->
+		<div class="mb-8 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
+			<div class="flex flex-col gap-4 lg:flex-row lg:items-end">
+				<fieldset class="flex-1">
+					<legend class="mb-2 text-xs font-bold tracking-widest text-stone-500 uppercase">Ngành</legend>
+					<div class="flex flex-wrap gap-2" id="sector-chips">
+						{
+							Object.entries(SECTOR_LABELS).map(([slug, label]) => (
+								<button
+									type="button"
+									class="sector-chip opt rounded-lg border border-stone-100 bg-stone-50 px-3 py-1.5 text-xs font-bold text-stone-600 transition-all hover:border-emerald-200 hover:text-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+									data-sector={slug}
+									aria-pressed="false"
+								>
+									{label}
+								</button>
+							))
+						}
+					</div>
+				</fieldset>
+
+				<div id="facet-wrap" hidden>
+					<label for="facet-select" class="mb-2 block text-xs font-bold tracking-widest text-stone-500 uppercase" id="facet-label">Bộ lọc</label>
+					<select
+						id="facet-select"
+						class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none lg:w-56"
+					>
+						<option value="">Tất cả</option>
+					</select>
+				</div>
+
+				<div class="relative flex-1">
+					<label for="industry-search" class="sr-only">Tìm trong tab đang mở</label>
+					<Search size={18} class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-stone-400" />
+					<input
+						id="industry-search"
+						type="search"
+						placeholder="Tìm sản phẩm, doanh nghiệp, dự án, báo cáo…"
+						class="h-12 w-full rounded-xl border border-stone-200 bg-white pr-4 pl-11 text-sm text-stone-900 placeholder-stone-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+					/>
+				</div>
+			</div>
+		</div>
+
+		<!-- Panel: sectors -->
+		<div role="tabpanel" id="panel-sectors" aria-labelledby="tab-sectors" data-panel="sectors">
+			<p class="mb-4 text-sm font-medium text-stone-500" data-count-for="sectors" aria-live="polite">{sectors.length} ngành</p>
+			<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+				{
+					sectors.map((s) => {
+						const Icon = SECTOR_ICONS[s.iconKey] || Trees;
+						return (
+							<a
+								href={`/industry/${s._sys?.filename || ''}`}
+								class="industry-item group flex flex-col rounded-3xl border border-stone-200 bg-white p-7 shadow-sm transition-all hover:border-emerald-200 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+								data-item
+								data-sectors={s._sys?.filename || ''}
+								data-region=""
+								data-type=""
+								data-text={searchText(s.title, s.subtitle, s.summary)}
+							>
+								<div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+									<Icon size={22} />
+								</div>
+								<h3 class="mb-1 text-xl font-bold text-stone-900 group-hover:text-emerald-700">{s.title}</h3>
+								{s.subtitle && <p class="mb-3 text-sm font-semibold text-emerald-600">{s.subtitle}</p>}
+								<p class="mb-4 line-clamp-3 text-sm leading-relaxed text-stone-600">{s.summary}</p>
+								{s.marketStats?.[0] && (
+									<p class="mb-4 rounded-xl bg-stone-50 px-3 py-2 text-xs font-bold text-stone-700">
+										{s.marketStats[0].value} — {s.marketStats[0].label}
+									</p>
+								)}
+								<span class="mt-auto flex items-center gap-1 text-sm font-black text-emerald-700">
+									Xem chi tiết <ChevronRight size={16} />
+								</span>
+							</a>
+						);
+					})
+				}
+			</div>
+			<div class="panel-empty rounded-3xl border border-dashed border-stone-300 bg-white p-12 text-center" data-empty-for="sectors" hidden>
+				<p class="font-bold text-stone-700">Không có ngành nào khớp bộ lọc.</p>
+				<p class="mt-1 text-sm text-stone-500">Thử bỏ bớt chip ngành hoặc từ khóa.</p>
+			</div>
+		</div>
+
+		<!-- Panel: products -->
+		<div role="tabpanel" id="panel-products" aria-labelledby="tab-products" data-panel="products">
+			<p class="mb-4 text-sm font-medium text-stone-500" data-count-for="products" aria-live="polite">{products.length} sản phẩm</p>
+			<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+				{
+					products.map((p) => (
+						<article
+							class="industry-item flex flex-col rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"
+							data-item
+							data-sectors={sectorsAttr(p)}
+							data-region={(p.regions || []).join(',')}
+							data-type=""
+							data-text={searchText(p.name, p.form, p.description, (p.regions || []).join(' '))}
+						>
+							<div class="mb-3 flex flex-wrap gap-2">
+								{p.form && <span class={chip('bg-emerald-50 text-emerald-700')}>{p.form}</span>}
+								{(p.regions || []).slice(0, 3).map((r: string) => <span class={chip('bg-stone-100 text-stone-600')}>{r}</span>)}
+							</div>
+							<h3 class="mb-2 text-lg font-bold text-stone-900">{p.name}</h3>
+							<p class="mb-4 line-clamp-3 text-sm leading-relaxed text-stone-600">{p.description}</p>
+							<button
+								type="button"
+								class="mt-auto self-start rounded-xl border border-stone-200 px-4 py-2 text-sm font-bold text-stone-700 transition-all hover:border-emerald-300 hover:text-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+								data-detail={`detail-product-${p._sys?.filename || ''}`}
+							>
+								Chi tiết
+							</button>
+						</article>
+					))
+				}
+			</div>
+			<div class="panel-empty rounded-3xl border border-dashed border-stone-300 bg-white p-12 text-center" data-empty-for="products" hidden>
+				<p class="font-bold text-stone-700">Không có sản phẩm nào khớp bộ lọc.</p>
+				<p class="mt-1 text-sm text-stone-500">Thử đổi ngành, khu vực hoặc từ khóa.</p>
+			</div>
+		</div>
+
+		<!-- Panel: organizations -->
+		<div role="tabpanel" id="panel-organizations" aria-labelledby="tab-organizations" data-panel="organizations">
+			<p class="mb-4 text-sm font-medium text-stone-500" data-count-for="organizations" aria-live="polite">{organizations.length} tổ chức</p>
+			<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+				{
+					organizations.map((o) => (
+						<article
+							class="industry-item flex flex-col rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"
+							data-item
+							data-sectors={sectorsAttr(o)}
+							data-region=""
+							data-type={o.type || ''}
+							data-text={searchText(o.name, o.country, o.summary, ORG_TYPE_VN[o.type] || o.type)}
+						>
+							<div class="mb-3 flex flex-wrap gap-2">
+								<span class={chip('bg-emerald-50 text-emerald-700')}>{ORG_TYPE_VN[o.type] || o.type}</span>
+								{o.country && <span class={chip('bg-stone-100 text-stone-600')}>{o.country}</span>}
+								{o.verified && <span class={chip('bg-emerald-100 text-emerald-800')}>Đã xác minh</span>}
+							</div>
+							<h3 class="mb-2 text-lg font-bold text-stone-900">{o.name}</h3>
+							<p class="mb-4 line-clamp-3 text-sm leading-relaxed text-stone-600">{o.summary}</p>
+							<button
+								type="button"
+								class="mt-auto self-start rounded-xl border border-stone-200 px-4 py-2 text-sm font-bold text-stone-700 transition-all hover:border-emerald-300 hover:text-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+								data-detail={`detail-organization-${o._sys?.filename || ''}`}
+							>
+								Chi tiết
+							</button>
+						</article>
+					))
+				}
+			</div>
+			<div class="panel-empty rounded-3xl border border-dashed border-stone-300 bg-white p-12 text-center" data-empty-for="organizations" hidden>
+				<p class="font-bold text-stone-700">Không có tổ chức nào khớp bộ lọc.</p>
+				<p class="mt-1 text-sm text-stone-500">Thử đổi ngành, loại hình hoặc từ khóa.</p>
+			</div>
+		</div>
+
+		<!-- Panel: projects -->
+		<div role="tabpanel" id="panel-projects" aria-labelledby="tab-projects" data-panel="projects">
+			<p class="mb-4 text-sm font-medium text-stone-500" data-count-for="projects" aria-live="polite">{projects.length} dự án</p>
+			<div class="grid gap-8 md:grid-cols-2">
+				{
+					projects.map((p) => (
+						<article
+							class="industry-item flex flex-col rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"
+							data-item
+							data-sectors={sectorsAttr(p)}
+							data-region=""
+							data-type={p.type || ''}
+							data-text={searchText(p.title, p.location, p.summary, PROJECT_TYPE_VN[p.type] || p.type, PROJECT_STATUS_VN[p.status] || p.status)}
+						>
+							<div class="mb-3 flex flex-wrap gap-2">
+								<span class={chip('bg-emerald-50 text-emerald-700')}>{PROJECT_TYPE_VN[p.type] || p.type}</span>
+								<span class={chip(p.status === 'completed' ? 'bg-stone-100 text-stone-600' : p.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-50 text-amber-700')}>
+									{PROJECT_STATUS_VN[p.status] || p.status}
+								</span>
+								{p.year && <span class={chip('bg-stone-100 text-stone-600')}>{p.year}</span>}
+							</div>
+							<h3 class="mb-2 text-lg font-bold text-stone-900">{p.title}</h3>
+							{p.location && <p class="mb-2 text-sm font-semibold text-stone-500">{p.location}</p>}
+							<p class="mb-4 line-clamp-3 text-sm leading-relaxed text-stone-600">{p.summary}</p>
+							<button
+								type="button"
+								class="mt-auto self-start rounded-xl border border-stone-200 px-4 py-2 text-sm font-bold text-stone-700 transition-all hover:border-emerald-300 hover:text-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+								data-detail={`detail-project-${p._sys?.filename || ''}`}
+							>
+								Chi tiết
+							</button>
+						</article>
+					))
+				}
+			</div>
+			<div class="panel-empty rounded-3xl border border-dashed border-stone-300 bg-white p-12 text-center" data-empty-for="projects" hidden>
+				<p class="font-bold text-stone-700">Không có dự án nào khớp bộ lọc.</p>
+				<p class="mt-1 text-sm text-stone-500">Thử đổi ngành, loại dự án hoặc từ khóa.</p>
+			</div>
+		</div>
+
+		<!-- Panel: reports -->
+		<div role="tabpanel" id="panel-reports" aria-labelledby="tab-reports" data-panel="reports">
+			<p class="mb-4 text-sm font-medium text-stone-500" data-count-for="reports" aria-live="polite">{reports.length} báo cáo</p>
+			<div class="grid gap-8 md:grid-cols-2">
+				{
+					reports.map((r) => (
+						<article
+							class="industry-item flex flex-col rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"
+							data-item
+							data-sectors={sectorsAttr(r)}
+							data-region=""
+							data-type={r.category || ''}
+							data-text={searchText(r.title, r.summary, REPORT_CAT_VN[r.category] || r.category, r.publishedAt, (r.keyFindings || []).join(' '))}
+						>
+							<div class="mb-3 flex flex-wrap gap-2">
+								<span class={chip('bg-emerald-50 text-emerald-700')}>{REPORT_CAT_VN[r.category] || r.category}</span>
+								{r.publishedAt && <span class={chip('bg-stone-100 text-stone-600')}>{r.publishedAt}</span>}
+								<span class={chip('bg-stone-100 text-stone-600')}>
+									<ScrollText size={12} class="mr-1 inline" />
+									{(r.keyFindings || []).length} điểm chính
+								</span>
+							</div>
+							<h3 class="mb-2 text-lg font-bold text-stone-900">{r.title}</h3>
+							<p class="mb-4 line-clamp-3 text-sm leading-relaxed text-stone-600">{r.summary}</p>
+							<button
+								type="button"
+								class="mt-auto self-start rounded-xl border border-stone-200 px-4 py-2 text-sm font-bold text-stone-700 transition-all hover:border-emerald-300 hover:text-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+								data-detail={`detail-report-${r._sys?.filename || ''}`}
+							>
+								Chi tiết
+							</button>
+						</article>
+					))
+				}
+			</div>
+			<div class="panel-empty rounded-3xl border border-dashed border-stone-300 bg-white p-12 text-center" data-empty-for="reports" hidden>
+				<p class="font-bold text-stone-700">Không có báo cáo nào khớp bộ lọc.</p>
+				<p class="mt-1 text-sm text-stone-500">Thử đổi ngành, nhóm báo cáo hoặc từ khóa.</p>
+			</div>
+		</div>
+	</section>
+
+	<!-- Species suggestions -->
+	<section aria-labelledby="suggestions-label" class="scroll-mt-28" id="industry-suggestions">
+		<div class="mb-6 max-w-3xl">
+			<h2 id="suggestions-label" class="mb-2 text-3xl font-black text-stone-900">Gợi ý loài theo nhu cầu</h2>
+			<p class="text-stone-600">
+				Chọn mục đích sử dụng và điều kiện sinh thái — hệ thống gợi ý loài tre phù hợp trong dữ liệu {taggedSpecies.length} loài đã gắn ứng dụng.
+			</p>
+		</div>
+
+		<div class="mb-8 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
+			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+				<div>
+					<label for="need-purpose" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Mục đích</label>
+					<select id="need-purpose" class="need-input w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+						<option value="">Tất cả mục đích</option>
+						{Object.entries(NEED_PURPOSE_LABELS).map(([v, l]) => <option value={v}>{l}</option>)}
+					</select>
+				</div>
+				<div>
+					<label for="need-climate" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Khí hậu</label>
+					<select id="need-climate" class="need-input w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+						<option value="">Tất cả</option>
+						<option value="Nhiệt đới">Nhiệt đới</option>
+						<option value="Cận nhiệt">Cận nhiệt</option>
+						<option value="Ôn đới">Ôn đới</option>
+					</select>
+				</div>
+				<div>
+					<label for="need-habit" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Dạng mọc</label>
+					<select id="need-habit" class="need-input w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+						<option value="">Tất cả</option>
+						<option value="Bụi">Bụi</option>
+						<option value="Tản">Tản</option>
+					</select>
+				</div>
+				<div>
+					<label for="need-size" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Quy mô</label>
+					<select id="need-size" class="need-input w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+						<option value="">Tất cả</option>
+						<option value="Nhỏ">Nhỏ</option>
+						<option value="Vừa">Vừa</option>
+						<option value="Lớn">Lớn</option>
+						<option value="Khổng lồ">Khổng lồ</option>
+					</select>
+				</div>
+				<div class="flex items-end">
+					<button
+						type="button"
+						id="need-reset"
+						class="w-full rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-stone-800 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+					>
+						Đặt lại
+					</button>
+				</div>
+			</div>
+			<p class="mt-4 text-sm font-medium text-stone-500" id="suggestion-count" aria-live="polite">
+				{taggedSpecies.length} loài phù hợp
+			</p>
+		</div>
+
+		<div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3" id="suggestion-grid">
+			{
+				taggedSpecies.map((s) => (
+					<div data-species-slug={s._sys?.filename || ''}>
+						<SpeciesCard species={s as any} />
+					</div>
+				))
+			}
+		</div>
+		<div class="rounded-3xl border border-dashed border-stone-300 bg-white p-12 text-center" id="suggestion-empty" hidden>
+			<p class="font-bold text-stone-700">Chưa có loài nào khớp tổ hợp này.</p>
+			<p class="mt-1 text-sm text-stone-500">Thử nới một tiêu chí (ví dụ bỏ quy mô).</p>
+		</div>
+	</section>
+
+	<!-- ROI calculator -->
+	<section aria-labelledby="roi-label" class="scroll-mt-28" id="industry-roi">
+		<div class="mb-6 max-w-3xl">
+			<h2 id="roi-label" class="mb-2 text-3xl font-black text-stone-900">Máy tính lợi nhuận trồng tre</h2>
+			<p class="text-stone-600">
+				Nhập tham số của bạn để ước tính sản lượng, doanh thu, lợi nhuận và thời gian hoàn vốn.
+				<span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700">Ước tính minh hoạ — không phải cam kết đầu tư</span>
+			</p>
+		</div>
+
+		<div class="grid gap-8 lg:grid-cols-5">
+			<form class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm lg:col-span-2" id="roi-form" onsubmit="return false">
+				<div class="grid gap-4 sm:grid-cols-2">
+					<div>
+						<label for="roi-area" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Diện tích (ha)</label>
+						<input id="roi-area" data-roi="areaHa" type="number" min="0" step="0.5" value={ROI_DEFAULTS.areaHa} class="roi-input w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+					</div>
+					<div>
+						<label for="roi-yield" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Năng suất (t/ha/năm)</label>
+						<input id="roi-yield" data-roi="yieldPerHa" type="number" min="0" step="1" value={ROI_DEFAULTS.yieldPerHa} class="roi-input w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+					</div>
+					<div>
+						<label for="roi-price" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Giá bán (đ/t)</label>
+						<input id="roi-price" data-roi="pricePerTon" type="number" min="0" step="100000" value={ROI_DEFAULTS.pricePerTon} class="roi-input w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+					</div>
+					<div>
+						<label for="roi-capex" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Vốn đầu tư (đ)</label>
+						<input id="roi-capex" data-roi="capex" type="number" min="0" step="1000000" value={ROI_DEFAULTS.capex} class="roi-input w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+					</div>
+					<div>
+						<label for="roi-opex" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Vận hành/năm (đ)</label>
+						<input id="roi-opex" data-roi="opexAnnual" type="number" min="0" step="1000000" value={ROI_DEFAULTS.opexAnnual} class="roi-input w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+					</div>
+					<div>
+						<label for="roi-loss" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Hao hụt (%)</label>
+						<input id="roi-loss" data-roi="lossPct" type="number" min="0" max="100" step="1" value={ROI_DEFAULTS.lossPct} class="roi-input w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+					</div>
+				</div>
+			</form>
+
+			<div class="grid gap-4 sm:grid-cols-2 lg:col-span-3">
+				<div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+					<p class="text-xs font-bold tracking-widest text-stone-500 uppercase">Sản lượng thu</p>
+					<p class="mt-2 text-3xl font-black text-stone-900"><span id="roi-net">{fmtOne(roiDefault.netYieldTon)}</span> <span class="text-base font-bold text-stone-500">t/năm</span></p>
+					<p class="mt-1 text-xs text-stone-400">Sau hao hụt (thô <span id="roi-gross">{fmtOne(roiDefault.grossYieldTon)}</span> t)</p>
+				</div>
+				<div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+					<p class="text-xs font-bold tracking-widest text-stone-500 uppercase">Doanh thu/năm</p>
+					<p class="mt-2 text-3xl font-black text-emerald-700"><span id="roi-revenue">{fmtInt(roiDefault.revenue)}</span> <span class="text-base font-bold text-stone-500">đ</span></p>
+				</div>
+				<div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+					<p class="text-xs font-bold tracking-widest text-stone-500 uppercase">Lợi nhuận/năm</p>
+					<p class="mt-2 text-3xl font-black text-stone-900"><span id="roi-profit">{fmtInt(roiDefault.annualProfit)}</span> <span class="text-base font-bold text-stone-500">đ</span></p>
+					<p class="mt-1 text-xs text-stone-400">Doanh thu − vận hành</p>
+				</div>
+				<div class="rounded-3xl border border-stone-200 bg-emerald-50 p-6">
+					<p class="text-xs font-bold tracking-widest text-emerald-800 uppercase">Hoàn vốn</p>
+					<p class="mt-2 text-3xl font-black text-emerald-800">
+						<span id="roi-payback">{roiDefault.paybackYears !== null ? fmtOne(roiDefault.paybackYears) : '—'}</span>
+						<span class="text-base font-bold text-emerald-700">năm</span>
+					</p>
+					<p class="mt-1 text-xs text-emerald-700">CAPEX ÷ lợi nhuận/năm</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- CTA -->
+	<section class="grid gap-8 md:grid-cols-2" aria-label="Hành động tiếp theo">
+		<div class="rounded-3xl border border-emerald-100 bg-emerald-50 p-8">
+			<h3 class="mb-2 text-xl font-black text-emerald-900">Xem case studies thực tế</h3>
+			<p class="mb-5 text-sm leading-relaxed text-emerald-700">
+				Dự án chuỗi giá trị tre tại Ethiopia, Kenya, Guyana, Trung Quốc — số liệu quy mô và kết quả cụ thể.
+			</p>
+			<a
+				href="#panel-projects"
+				data-case-studies
+				class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+			>
+				Case studies <ChevronRight size={16} />
+			</a>
+		</div>
+		<div class="rounded-3xl border border-stone-200 bg-white p-8 shadow-sm">
+			<h3 class="mb-2 text-xl font-black text-stone-900">Trở thành đối tác</h3>
+			<p class="mb-5 text-sm leading-relaxed text-stone-600">
+				Nhà nghiên cứu, nhà sản xuất, chuyên gia — đóng góp dữ liệu, dự án và sản phẩm cho nền tảng tri thức tre.
+			</p>
+			<a
+				href="/community"
+				class="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-stone-800 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+			>
+				Tham gia cộng đồng <ChevronRight size={16} />
+			</a>
+		</div>
+	</section>
+
+	<!-- Detail templates (inert until the dialog clones them) -->
+	{
+		products.map((p) => (
+			<template id={`detail-product-${p._sys?.filename || ''}`}>
+				<div class="p-7">
+					<p class="mb-2 text-xs font-bold tracking-widest text-emerald-700 uppercase">Sản phẩm</p>
+					<h2 class="mb-3 text-2xl font-black text-stone-900">{p.name}</h2>
+					<div class="mb-4 flex flex-wrap gap-2">
+						{p.form && <span class={chip('bg-emerald-50 text-emerald-700')}>{p.form}</span>}
+						{(p.regions || []).map((r: string) => <span class={chip('bg-stone-100 text-stone-600')}>{r}</span>)}
+					</div>
+					<p class="mb-4 text-sm leading-relaxed text-stone-700">{p.description}</p>
+					{(p.standards || []).length > 0 && (
+						<div class="mb-4">
+							<p class="mb-1 text-xs font-bold tracking-widest text-stone-500 uppercase">Tiêu chuẩn / chứng nhận</p>
+							<ul class="list-inside list-disc space-y-1 text-sm text-stone-700">
+								{(p.standards || []).map((s: string) => <li>{s}</li>)}
+							</ul>
+						</div>
+					)}
+					{(p.regions || []).length > 0 && (
+						<p class="text-sm text-stone-500"><span class="font-bold text-stone-700">Thị trường:</span> {(p.regions || []).join(' · ')}</p>
+					)}
+					{p.externalUrl && (
+						<a href={p.externalUrl} target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:underline">
+							Nguồn tham khảo <ExternalLink size={14} />
+						</a>
+					)}
+				</div>
+			</template>
+		))
+	}
+	{
+		organizations.map((o) => (
+			<template id={`detail-organization-${o._sys?.filename || ''}`}>
+				<div class="p-7">
+					<p class="mb-2 text-xs font-bold tracking-widest text-emerald-700 uppercase">Tổ chức</p>
+					<h2 class="mb-3 text-2xl font-black text-stone-900">{o.name}</h2>
+					<div class="mb-4 flex flex-wrap gap-2">
+						<span class={chip('bg-emerald-50 text-emerald-700')}>{ORG_TYPE_VN[o.type] || o.type}</span>
+						{o.country && <span class={chip('bg-stone-100 text-stone-600')}>{o.country}</span>}
+						{o.verified && <span class={chip('bg-emerald-100 text-emerald-800')}>Đã xác minh</span>}
+					</div>
+					<p class="mb-4 text-sm leading-relaxed text-stone-700">{o.summary}</p>
+					{o.website && (
+						<a href={o.website} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:underline">
+							Website <ExternalLink size={14} />
+						</a>
+					)}
+				</div>
+			</template>
+		))
+	}
+	{
+		projects.map((p) => (
+			<template id={`detail-project-${p._sys?.filename || ''}`}>
+				<div class="p-7">
+					<p class="mb-2 text-xs font-bold tracking-widest text-emerald-700 uppercase">Dự án</p>
+					<h2 class="mb-3 text-2xl font-black text-stone-900">{p.title}</h2>
+					<div class="mb-4 flex flex-wrap gap-2">
+						<span class={chip('bg-emerald-50 text-emerald-700')}>{PROJECT_TYPE_VN[p.type] || p.type}</span>
+						<span class={chip('bg-stone-100 text-stone-600')}>{PROJECT_STATUS_VN[p.status] || p.status}</span>
+						{p.year && <span class={chip('bg-stone-100 text-stone-600')}>{p.year}</span>}
+					</div>
+					<p class="mb-3 text-sm font-semibold text-stone-600">{p.location}</p>
+					{p.capacity && (
+						<p class="mb-3 rounded-xl bg-stone-50 px-3 py-2 text-sm font-bold text-stone-700">Quy mô: {p.capacity}</p>
+					)}
+					<p class="mb-4 text-sm leading-relaxed text-stone-700">{p.summary}</p>
+					{p.sourceUrl && (
+						<a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:underline">
+							Nguồn (INBAR) <ExternalLink size={14} />
+						</a>
+					)}
+				</div>
+			</template>
+		))
+	}
+	{
+		reports.map((r) => (
+			<template id={`detail-report-${r._sys?.filename || ''}`}>
+				<div class="p-7">
+					<p class="mb-2 text-xs font-bold tracking-widest text-emerald-700 uppercase">Báo cáo</p>
+					<h2 class="mb-3 text-2xl font-black text-stone-900">{r.title}</h2>
+					<div class="mb-4 flex flex-wrap gap-2">
+						<span class={chip('bg-emerald-50 text-emerald-700')}>{REPORT_CAT_VN[r.category] || r.category}</span>
+						{r.publishedAt && <span class={chip('bg-stone-100 text-stone-600')}>{r.publishedAt}</span>}
+					</div>
+					<p class="mb-4 text-sm leading-relaxed text-stone-700">{r.summary}</p>
+					{(r.keyFindings || []).length > 0 && (
+						<div class="mb-4">
+							<p class="mb-2 text-xs font-bold tracking-widest text-stone-500 uppercase">Điểm chính</p>
+							<ul class="list-inside list-disc space-y-1.5 text-sm text-stone-700">
+								{(r.keyFindings || []).map((k: string) => <li>{k}</li>)}
+							</ul>
+						</div>
+					)}
+					{r.sourceUrl && (
+						<a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:underline">
+							Nguồn <ExternalLink size={14} />
+						</a>
+					)}
+				</div>
+			</template>
+		))
+	}
+
+	<!-- Detail dialog -->
+	<dialog
+		id="industry-dialog"
+		class="m-auto w-full max-w-2xl rounded-3xl border border-stone-200 bg-white p-0 shadow-2xl backdrop:bg-stone-900/50"
+		aria-label="Chi tiết"
+	>
+		<div class="relative">
+			<button
+				type="button"
+				id="industry-dialog-close"
+				class="absolute top-4 right-4 z-10 rounded-full bg-white/90 p-2 text-stone-500 shadow-sm transition-colors hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+				aria-label="Đóng"
+			>
+				<X size={18} />
+			</button>
+			<div id="industry-dialog-body"></div>
+		</div>
+	</dialog>
+</div>
+
+<style>
+	#industry-root .industry-tab {
+		background: #fff;
+		border: 1px solid var(--color-stone-200, #e7e5e4);
+		color: var(--color-stone-600, #57534e);
+	}
+	#industry-root .industry-tab[aria-selected='true'] {
+		background: var(--color-emerald-600, #059669);
+		border-color: var(--color-emerald-600, #059669);
+		color: #fff;
+	}
+	#industry-root .sector-chip[aria-pressed='true'] {
+		background: var(--color-emerald-600, #059669);
+		border-color: var(--color-emerald-600, #059669);
+		color: #fff;
+	}
+</style>
+
+<script>
+	import './industry-client';
+</script>

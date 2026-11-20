@@ -63,6 +63,8 @@ export type CmsSpecies = {
   body?: any;
   identification?: { label?: string | null; glyph?: string | null; photoTone?: string | null }[] | null;
   useCards?: { icon?: string | null; title?: string | null; subtitle?: string | null }[] | null;
+  // Sector ↔ species link keys (README "Industry data contract").
+  applicationTags?: string[] | null;
   distributionPins?: { pinClass?: string | null }[] | null;
   relatedSpeciesNames?: string[] | null;
   contributorCount?: number | null;
@@ -121,12 +123,97 @@ export async function listCommunityNotes() {
     .flatMap((edge: any) => (edge?.node ? [edge.node] : []));
 }
 
-// -- Economy ---------------------------------------------------------------------------
-export async function listEconomySectors() {
-  const result = await client.queries.economySectorConnection();
-  return ((result as any).data.economySectorConnection.edges ?? [])
-    .flatMap((edge: any) => (edge?.node ? [edge.node] : []));
+// -- Industry hub (/industry) --------------------------------------------------
+export type CmsIndustrySector = {
+  title?: string | null;
+  iconKey?: string | null;
+  subtitle?: string | null;
+  summary?: string | null;
+  imageUrl?: string | null;
+  seoDescription?: string | null;
+  processSteps?: { title?: string | null; body?: string | null }[] | null;
+  marketStats?: { label?: string | null; value?: string | null; note?: string | null }[] | null;
+  standards?: string[] | null;
+  featuredSpecies?: string[] | null;
+  sources?: { label?: string | null; url?: string | null }[] | null;
+  _sys?: { filename?: string | null } | null;
+};
+
+export type CmsIndustryProduct = {
+  name?: string | null;
+  sectorSlugs?: string[] | null;
+  form?: string | null;
+  description?: string | null;
+  imageUrl?: string | null;
+  regions?: string[] | null;
+  standards?: string[] | null;
+  externalUrl?: string | null;
+  _sys?: { filename?: string | null } | null;
+};
+
+export type CmsIndustryOrganization = {
+  name?: string | null;
+  type?: string | null;
+  sectorSlugs?: string[] | null;
+  country?: string | null;
+  website?: string | null;
+  summary?: string | null;
+  verified?: boolean | null;
+  _sys?: { filename?: string | null } | null;
+};
+
+export type CmsIndustryProject = {
+  title?: string | null;
+  sectorSlugs?: string[] | null;
+  type?: string | null;
+  location?: string | null;
+  status?: string | null;
+  year?: number | null;
+  capacity?: string | null;
+  investmentUsd?: number | null;
+  summary?: string | null;
+  sourceUrl?: string | null;
+  _sys?: { filename?: string | null } | null;
+};
+
+export type CmsIndustryReport = {
+  title?: string | null;
+  sectorSlugs?: string[] | null;
+  category?: string | null;
+  publishedAt?: string | null;
+  summary?: string | null;
+  keyFindings?: string[] | null;
+  sourceUrl?: string | null;
+  _sys?: { filename?: string | null } | null;
+};
+
+// Every connection passes `first: -1` — Tina defaults to 50 documents.
+async function listAll(query: (args: any) => any, key: string) {
+  const result = await query({ first: -1 });
+  return ((result as any).data[key].edges ?? []).flatMap((edge: any) =>
+    edge?.node ? [edge.node] : [],
+  );
 }
+
+export const listIndustrySectors = () =>
+  listAll((a) => client.queries.industrySectorConnection(a), 'industrySectorConnection');
+export const listIndustryProducts = () =>
+  listAll((a) => client.queries.industryProductConnection(a), 'industryProductConnection');
+export const listIndustryOrganizations = () =>
+  listAll((a) => client.queries.industryOrganizationConnection(a), 'industryOrganizationConnection');
+export const listIndustryProjects = () =>
+  listAll((a) => client.queries.industryProjectConnection(a), 'industryProjectConnection');
+export const listIndustryReports = () =>
+  listAll((a) => client.queries.industryReportConnection(a), 'industryReportConnection');
+
+export const fetchIndustrySectors = () => listIndustrySectors();
+export const fetchIndustryProducts = () => listIndustryProducts();
+export const fetchIndustryOrganizations = () => listIndustryOrganizations();
+export const fetchIndustryProjects = () => listIndustryProjects();
+export const fetchIndustryReports = () => listIndustryReports();
+
+/** @deprecated economySector was renamed industrySector; use listIndustrySectors. */
+export const fetchEconomy = async () => await listIndustrySectors();
 
 // Convenience aliases matching the old Next.js fetcher names
 export const fetchGlobal = async () => (await getConfig() as any).data.global;
@@ -134,7 +221,6 @@ export const fetchSpeciesList = async () => await listSpecies();
 export const fetchTaxa = async () => await listTaxa();
 export const fetchGallery = async () => await listGallery();
 export const fetchCommunity = async () => await listCommunityNotes();
-export const fetchEconomy = async () => await listEconomySectors();
 
 export async function fetchSpeciesDetail(slug: string) {
   const res = await getSpecies(slug);

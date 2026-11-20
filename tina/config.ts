@@ -19,6 +19,9 @@ const speciesFilterOptions = {
   regions: ['Việt Nam', 'Đông Nam Á', 'Trung Quốc', 'Ấn Độ', 'Châu Mỹ'],
 }
 
+// Sector ↔ species link keys (README "Industry data contract").
+const applicationTagOptions = ['construction', 'food', 'fiber', 'energy', 'craft', 'landscape']
+
 const optionList = (name: string, options: string[], label: string) => [
   {
     name,
@@ -90,6 +93,11 @@ const speciesSchema = {
         { name: 'subtitle', label: 'Subtitle', type: 'string' as const },
       ],
     },
+
+    // --- industry application tags --------------------------------------------
+    // Source of truth for the sector ↔ species link on /industry (README
+    // "Industry data contract"); useCards stays display-only.
+    ...optionList('applicationTags', applicationTagOptions, 'Application tags'),
 
     // --- profile (MDX body) ----------------------------------------------------
     {
@@ -198,26 +206,168 @@ const communityNoteSchema = {
   ],
 }
 
-const economySectorSchema = {
-  label: 'Economy',
-  name: 'economySector',
-  path: 'content/economy',
+// -- Industry hub (/industry) --------------------------------------------------
+// Slug = file name. Cross-references are string[] of slugs (Tina reference
+// lists are unsupported) — see README "Industry data contract".
+
+const sectorSlugsField = {
+  name: 'sectorSlugs',
+  label: 'Sector slugs',
+  type: 'string' as const,
+  list: true,
+  options: applicationTagOptions,
+}
+
+const sourcesField = {
+  name: 'sources',
+  label: 'Sources (label + URL)',
+  type: 'object' as const,
+  list: true,
+  ui: { itemProps: (item: any) => ({ label: item?.label ?? 'Source' }) },
+  fields: [
+    { name: 'label', label: 'Label', type: 'string' as const },
+    { name: 'url', label: 'URL (human-readable page)', type: 'string' as const },
+  ],
+}
+
+const industrySectorSchema = {
+  label: 'Industry sectors',
+  name: 'industrySector',
+  path: 'content/industry/sectors',
   format: 'json' as const,
   fields: [
     { name: 'title', label: 'Title', type: 'string' as const, isTitle: true, required: true },
-    { name: 'icon', label: 'Icon (emoji)', type: 'string' as const },
-    { name: 'subtitle', label: 'Subtitle', type: 'string' as const },
     {
-      name: 'chainCards',
-      label: 'Chain cards',
+      name: 'iconKey',
+      label: 'Icon key',
+      type: 'string' as const,
+      options: ['hardhat', 'utensils', 'layers', 'flame', 'hammer', 'trees'],
+    },
+    { name: 'subtitle', label: 'Subtitle', type: 'string' as const },
+    { name: 'summary', label: 'Summary', type: 'string' as const, ui: { component: 'textarea' } },
+    { name: 'imageUrl', label: 'Image URL (hotlinked)', type: 'string' as const },
+    { name: 'seoDescription', label: 'SEO description', type: 'string' as const },
+    {
+      name: 'processSteps',
+      label: 'Value-chain steps',
       type: 'object' as const,
       list: true,
-      ui: { itemProps: (item: any) => ({ label: item?.title ?? 'Card' }) },
+      ui: { itemProps: (item: any) => ({ label: item?.title ?? 'Step' }) },
       fields: [
         { name: 'title', label: 'Title', type: 'string' as const },
         { name: 'body', label: 'Body', type: 'string' as const, ui: { component: 'textarea' } },
       ],
     },
+    {
+      name: 'marketStats',
+      label: 'Market stats (illustrative + source noted)',
+      type: 'object' as const,
+      list: true,
+      ui: { itemProps: (item: any) => ({ label: `${item?.value ?? '?'} ${item?.label ?? ''}`.trim() }) },
+      fields: [
+        { name: 'label', label: 'Label', type: 'string' as const },
+        { name: 'value', label: 'Value', type: 'string' as const },
+        { name: 'note', label: 'Note / estimate caveat', type: 'string' as const },
+      ],
+    },
+    { name: 'standards', label: 'Standards / certifications', type: 'string' as const, list: true },
+    {
+      // Display order for the species rail on the sector page; the actual
+      // sector ↔ species link is species.applicationTags (contract).
+      name: 'featuredSpecies',
+      label: 'Featured species (filenames, display order)',
+      type: 'string' as const,
+      list: true,
+    },
+    sourcesField,
+  ],
+}
+
+const industryProductSchema = {
+  label: 'Industry products',
+  name: 'industryProduct',
+  path: 'content/industry/products',
+  format: 'json' as const,
+  fields: [
+    { name: 'name', label: 'Name', type: 'string' as const, isTitle: true, required: true },
+    sectorSlugsField,
+    { name: 'form', label: 'Product form', type: 'string' as const },
+    { name: 'description', label: 'Description', type: 'string' as const, ui: { component: 'textarea' } },
+    { name: 'imageUrl', label: 'Image URL (hotlinked)', type: 'string' as const },
+    { name: 'regions', label: 'Market regions', type: 'string' as const, list: true },
+    { name: 'standards', label: 'Standards / certifications', type: 'string' as const, list: true },
+    { name: 'externalUrl', label: 'External URL', type: 'string' as const },
+  ],
+}
+
+const industryOrganizationSchema = {
+  label: 'Industry organizations',
+  name: 'industryOrganization',
+  path: 'content/industry/organizations',
+  format: 'json' as const,
+  fields: [
+    { name: 'name', label: 'Name', type: 'string' as const, isTitle: true, required: true },
+    {
+      name: 'type',
+      label: 'Type',
+      type: 'string' as const,
+      options: ['manufacturer', 'brand', 'certifier', 'research', 'retailer', 'cooperative'],
+    },
+    sectorSlugsField,
+    { name: 'country', label: 'Country', type: 'string' as const },
+    { name: 'website', label: 'Website', type: 'string' as const },
+    { name: 'summary', label: 'Summary', type: 'string' as const, ui: { component: 'textarea' } },
+    { name: 'verified', label: 'Verified', type: 'boolean' as const },
+  ],
+}
+
+const industryProjectSchema = {
+  label: 'Industry projects',
+  name: 'industryProject',
+  path: 'content/industry/projects',
+  format: 'json' as const,
+  fields: [
+    { name: 'title', label: 'Title', type: 'string' as const, isTitle: true, required: true },
+    sectorSlugsField,
+    {
+      name: 'type',
+      label: 'Type',
+      type: 'string' as const,
+      options: ['pilot', 'investment', 'case-study', 'policy', 'infrastructure'],
+    },
+    { name: 'location', label: 'Location', type: 'string' as const },
+    {
+      name: 'status',
+      label: 'Status',
+      type: 'string' as const,
+      options: ['planned', 'active', 'completed'],
+    },
+    { name: 'year', label: 'Year', type: 'number' as const },
+    { name: 'capacity', label: 'Capacity / scale', type: 'string' as const },
+    { name: 'investmentUsd', label: 'Investment (USD)', type: 'number' as const },
+    { name: 'summary', label: 'Summary', type: 'string' as const, ui: { component: 'textarea' } },
+    { name: 'sourceUrl', label: 'Source URL', type: 'string' as const },
+  ],
+}
+
+const industryReportSchema = {
+  label: 'Industry reports',
+  name: 'industryReport',
+  path: 'content/industry/reports',
+  format: 'json' as const,
+  fields: [
+    { name: 'title', label: 'Title', type: 'string' as const, isTitle: true, required: true },
+    sectorSlugsField,
+    {
+      name: 'category',
+      label: 'Category',
+      type: 'string' as const,
+      options: ['market', 'policy', 'technical', 'environmental'],
+    },
+    { name: 'publishedAt', label: 'Published (YYYY-MM-DD)', type: 'string' as const },
+    { name: 'summary', label: 'Summary', type: 'string' as const, ui: { component: 'textarea' } },
+    { name: 'keyFindings', label: 'Key findings', type: 'string' as const, list: true },
+    { name: 'sourceUrl', label: 'Source URL', type: 'string' as const },
   ],
 }
 
@@ -322,7 +472,11 @@ export const schema = defineSchema({
     taxaSchema,
     galleryItemSchema,
     communityNoteSchema,
-    economySectorSchema,
+    industrySectorSchema,
+    industryProductSchema,
+    industryOrganizationSchema,
+    industryProjectSchema,
+    industryReportSchema,
     globalSchema,
   ] as any,
 })

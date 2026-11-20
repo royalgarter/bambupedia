@@ -1,0 +1,13 @@
+{
+  "name": "FSC — Forest Stewardship Council",
+  "type": "certifier",
+  "sectorSlugs": [
+    "construction",
+    "fiber",
+    "landscape"
+  ],
+  "country": "Đức (Bonn)",
+  "website": "https://fsc.org",
+  "summary": "Chứng nhận quản lý rừng và chuỗi kiểm định — điều kiện đầu ra cho tre/nhưng sản phẩm gỗ nhập khẩu vào nhiều thị trường; Ethiopia đang triển khai quy trình chứng nhận rừng tre FSC.",
+  "verified": true
+}

@@ -1,0 +1,13 @@
+{
+  "name": "SGS",
+  "type": "certifier",
+  "sectorSlugs": [
+    "construction",
+    "food",
+    "fiber"
+  ],
+  "country": "Thụy Sĩ",
+  "website": "https://www.sgs.com",
+  "summary": "Tổ chức thử nghiệm, kiểm định và chứng nhận độc lập — kiểm định cơ tính vật liệu, ATTP và chuỗi cung ứng cho nhà xuất khẩu.",
+  "verified": true
+}

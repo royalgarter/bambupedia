@@ -1,0 +1,73 @@
+{
+  "title": "Thủ công & nội thất",
+  "iconKey": "hammer",
+  "subtitle": "Nội thất, đồ đan lát, hàng dùng hằng ngày",
+  "summary": "Đồ dùng hằng ngày bằng tre (HS 442191) là nhóm xuất khẩu lớn nhất của ngành — tăng gần 40% chỉ trong năm 2023. Đồ đan lát truyền thống cộng với nội thất tre hiện đại tạo sinh kế cho hàng triệu hộ, đặc biệt tại Việt Nam và Trung Quốc.",
+  "seoDescription": "Nội thất tre, đồ đan lát và hàng dùng hằng ngày: số liệu xuất khẩu, quy trình và loài tre thủ công.",
+  "processSteps": [
+    {
+      "title": "Chọn & xử lý nguyên liệu",
+      "body": "Chọn thân thẳng, kích thước đồng đều; sấy, nhuộm hoặc đánh bóng bề mặt."
+    },
+    {
+      "title": "Tách nan / tạo phôi",
+      "body": "Bóc nan, uốn ép (nội thất) hoặc đan tay (giỏ, chiếu, thảm)."
+    },
+    {
+      "title": "Lắp ráp & hoàn thiện",
+      "body": "Ghép mộng/keo, mài nhẵn, sơn dầu hoặc sơn nước an toàn."
+    },
+    {
+      "title": "Kiểm định & phân phối",
+      "body": "An toàn hóa chất (formaldehyde), chất lượng xuất xưởng; bán lẻ/nhãn hàng."
+    }
+  ],
+  "marketStats": [
+    {
+      "label": "Đồ dùng hằng ngày bằng tre (2023)",
+      "value": "1,55 tỷ USD",
+      "note": "Tăng 39,6% so với 2022; châu Á xuất khẩu 82,75% (UN Comtrade qua INBAR)"
+    },
+    {
+      "label": "Nhóm đồ đan lát trong xuất khẩu tre (2018)",
+      "value": "13%",
+      "note": "Sản phẩm mây tre đan (FAO)"
+    },
+    {
+      "label": "Đồ dùng bàn/duới nhà & dao kéo (2018)",
+      "value": "23%",
+      "note": "Nhóm hàng lớn nhất (HS 442191, FAO)"
+    },
+    {
+      "label": "Việt Nam — việc làm từ tre",
+      "value": "~10 triệu",
+      "note": "Ước tính trực tiếp & gián tiếp (INBAR)"
+    }
+  ],
+  "standards": [
+    "Chống formaldehyde cho nội thất (CARB/E1 hoặc tương đương)",
+    "Kiểm tra chất lượng sơn/hoàn thiện"
+  ],
+  "featuredSpecies": [
+    "bambusa-vulgaris",
+    "bambusa-multiplex",
+    "bambusa-ventricosa",
+    "bambusa-textilis",
+    "phyllostachys-bambusoides",
+    "guadua-angustifolia"
+  ],
+  "sources": [
+    {
+      "label": "INBAR — Báo cáo thương mại tre & mây toàn cầu 2023 (UN Comtrade)",
+      "url": "https://www.inbar.int/library/"
+    },
+    {
+      "label": "FAO — Thống kê tre (Non-wood forest products)",
+      "url": "https://www.fao.org/forestry/nwfp/statistics/bamboo/en"
+    },
+    {
+      "label": "INBAR — Hồ sơ quốc gia Việt Nam",
+      "url": "https://www.inbar.int/country/viet-nam/"
+    }
+  ]
+}

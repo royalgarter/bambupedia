@@ -1,0 +1,77 @@
+{
+  "title": "Cảnh quan & sinh thái",
+  "iconKey": "trees",
+  "subtitle": "Vườn cảnh, hàng rào sinh thái, phục hồi đất",
+  "summary": "Tre cảnh quan giữ vai trò trang trí, chắn gió, chống xói mòn và phục hồi đất thoái hóa. Rừng tre Việt Nam chiếm hơn 10% tổng diện tích rừng cả nước; sáng kiến phục hồi bằng tre của INBAR đã được Liên Hợp Quốc công nhận là World Restoration Flagship.",
+  "imageUrl": "/images/bamboo_hero_forest_1790067038548.jpg",
+  "seoDescription": "Tre trong cảnh quan và sinh thái: vườn cảnh, hàng rào, phục hồi đất, số liệu rừng tre và loài phù hợp.",
+  "processSteps": [
+    {
+      "title": "Chọn loài & bố trí",
+      "body": "Chọn theo mục đích (cảnh, chắn gió, chống xói mòn) và hình thái mọc — tản cần rào chắn根, bụi tạo khóm."
+    },
+    {
+      "title": "Trồng & chăm sóc",
+      "body": "Hố trồng, phân hữu cơ, tưới giai đoạn đầu; kiểm soát sự lây lan của loài tản."
+    },
+    {
+      "title": "Cắt tỉa & quản lý",
+      "body": "Cắt luân phiên tạo khoảng thở, thu thân non; duy trì mật độ."
+    },
+    {
+      "title": "Bảo tồn & mở rộng",
+      "body": "Lưu giữ giống địa phương; trồng phục hồi trên đất thoái hóa, ven suối, đê."
+    }
+  ],
+  "marketStats": [
+    {
+      "label": "Rừng tre Việt Nam (khảo sát viễn thám 2019)",
+      "value": "1,5 triệu ha",
+      "note": ">10% tổng diện tích rừng cả nước (INBAR & đối tác)"
+    },
+    {
+      "label": "Rừng tre Ethiopia (2018)",
+      "value": "1,47 triệu ha",
+      "note": "~750.000 người phụ thuộc vào tre (INBAR)"
+    },
+    {
+      "label": "Phục hồi bằng tre — 9 quốc gia",
+      "value": "200.000 ha",
+      "note": "UN World Restoration Flagship (2025); mục tiêu +300.000 ha tới 2030"
+    },
+    {
+      "label": "Trồng mới & quản lý bền vững (Đông Phi, 2020–2024)",
+      "value": "~10.000 ha",
+      "note": "Dutch-Sino-East Africa Phase II (INBAR)"
+    }
+  ],
+  "standards": [
+    "Không áp dụng tiêu chuẩn kết cấu — quản lý giống và an toàn lây lan tại địa phương"
+  ],
+  "featuredSpecies": [
+    "bambusa-multiplex",
+    "bambusa-ventricosa",
+    "phyllostachys-nigra",
+    "phyllostachys-aurea",
+    "pseudosasa-japonica",
+    "bambusa-chungii"
+  ],
+  "sources": [
+    {
+      "label": "INBAR — Hồ sơ quốc gia Việt Nam",
+      "url": "https://www.inbar.int/country/viet-nam/"
+    },
+    {
+      "label": "INBAR — Hồ sơ quốc gia Ethiopia",
+      "url": "https://www.inbar.int/country/ethiopia/"
+    },
+    {
+      "label": "INBAR — Bamboo and land restoration (UN World Restoration Flagship)",
+      "url": "https://www.inbar.int/wp-content/uploads/2026/04/Bamboo-and-land-restoration-1.pdf"
+    },
+    {
+      "label": "INBAR — Dutch-Sino-East Africa Programme Phase II (2020–2024)",
+      "url": "https://www.inbar.int/project/sino-east-africa-bamboo-development-programme-phase-ii/"
+    }
+  ]
+}

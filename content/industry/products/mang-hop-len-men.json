@@ -1,0 +1,16 @@
+{
+  "name": "Măng đóng hộp & lên men",
+  "sectorSlugs": [
+    "food"
+  ],
+  "form": "Chế biến sẵn",
+  "description": "Măng  muối chua, đóng hộp hoặc pouch — nhóm hàng chế biến tăng trưởng ổn định. Kiểm soát muối/pH và vật liệu đóng gói tiếp xúc thực phẩm.",
+  "regions": [
+    "Nhật Bản",
+    "EU",
+    "Bắc Mỹ"
+  ],
+  "standards": [
+    "Vật liệu tiếp xúc ATTP"
+  ]
+}

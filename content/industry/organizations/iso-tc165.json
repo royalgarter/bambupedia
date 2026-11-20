@@ -1,0 +1,11 @@
+{
+  "name": "ISO/TC 165 — Cấu trúc tre (via ISO)",
+  "type": "certifier",
+  "sectorSlugs": [
+    "construction"
+  ],
+  "country": "Thụy Sĩ (Geneva)",
+  "website": "https://www.iso.org",
+  "summary": "Ủy ban kỹ thuật ISO xây dựng bộ chuẩn tre: ISO 19624, 22156, 22157, 23478, 5257, 7567 — do INBAR vận hành nhóm chuyên gia từ 2013.",
+  "verified": true
+}

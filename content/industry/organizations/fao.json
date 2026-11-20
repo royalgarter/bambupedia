@@ -1,0 +1,14 @@
+{
+  "name": "FAO — Tổ chức Lương thực và Nông nghiệp LHQ",
+  "type": "research",
+  "sectorSlugs": [
+    "food",
+    "fiber",
+    "landscape",
+    "energy"
+  ],
+  "country": "Ý (Rome)",
+  "website": "https://www.fao.org",
+  "summary": "Thu thập thống kê thương mại tre phi gỗ toàn cầu, tham vấn chính sách cùng INBAR (COFO) và hỗ trợ số liệu ngành tre quốc gia.",
+  "verified": true
+}

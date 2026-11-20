@@ -1,0 +1,72 @@
+{
+  "title": "Năng lượng & biochar",
+  "iconKey": "flame",
+  "subtitle": "Than tre, viên n nhiên liệu, biochar",
+  "summary": "Than tre (HS 440210) là một trong 10 nhóm hàng thương mại chính của ngành. Than/biomass tre nấu nướng thay củi giảm áp lực rừng tự nhiên, còn biochar cải thiện đất và lưu trữ carbon dài hạn. Đây là ngành có bằng chứng tác động xã hội rõ nhất ở châu Phi.",
+  "seoDescription": "Than tre, viên nén sinh khối và biochar: thị trường, dự án năng lượng sạch và loài tre nguyên liệu.",
+  "processSteps": [
+    {
+      "title": "Thu gom nguyên liệu",
+      "body": "Cành, đoạn ngắn, thân vụn sau chế biến và tre trồng riêng cho năng lượng."
+    },
+    {
+      "title": "Sấy & nén",
+      "body": "Sấy giảm độ ẩm; ép viên nén từ bã (briquette/pellet)."
+    },
+    {
+      "title": "Carbon hóa / khí hóa",
+      "body": "Nung chậm trong lò thiếu khí → than tre; khí hóa sinh khối tạo nhiệt/power."
+    },
+    {
+      "title": "Sản phẩm & ứng dụng",
+      "body": "Than nấu nướng, viên nhiên liệu; biochar bón đất — cần kiểm tra kim loại nặng và quy trình phát thải."
+    }
+  ],
+  "marketStats": [
+    {
+      "label": "Than tre (HS 440210) trong thương mại tre",
+      "value": "1/10 nhóm hàng chính",
+      "note": "Xếp cùng măng, panel, đồ dùng hằng ngày (INBAR Trade Report 2023)"
+    },
+    {
+      "label": "Hộ gia đình được đào tạo sản xuất than tre (Đông Phi, 2020–2024)",
+      "value": "1.546 hộ",
+      "note": "Chương trình Dutch-Sino-East Africa Phase II (INBAR)"
+    },
+    {
+      "label": "Hộ dùng bếp cải tiến qua chương trình",
+      "value": "8.799 hộ",
+      "note": "Cơ chế PPP thị trường, giảm phụ thuộc củi (INBAR Phase II)"
+    },
+    {
+      "label": "Phục hồi rừng bằng tre (9 quốc gia)",
+      "value": "200.000 ha",
+      "note": "UN World Restoration Flagship 2025; mục tiêu thêm 300.000 ha tới 2030"
+    }
+  ],
+  "standards": [
+    "ISO 17225 (nhiên liệu sinh khối đốt)",
+    "Kiểm soát phát thải lò carbon hóa"
+  ],
+  "featuredSpecies": [
+    "bambusa-vulgaris",
+    "dendrocalamus-giganteus",
+    "bambusa-blumeana",
+    "dendrocalamus-strictus",
+    "bambusa-bambos"
+  ],
+  "sources": [
+    {
+      "label": "INBAR — Báo cáo thương mại tre & mây toàn cầu 2023 (UN Comtrade)",
+      "url": "https://www.inbar.int/library/"
+    },
+    {
+      "label": "INBAR — Dutch-Sino-East Africa Programme Phase II (2020–2024)",
+      "url": "https://www.inbar.int/project/sino-east-africa-bamboo-development-programme-phase-ii/"
+    },
+    {
+      "label": "INBAR — Bamboo and land restoration (UN World Restoration Flagship)",
+      "url": "https://www.inbar.int/wp-content/uploads/2026/04/Bamboo-and-land-restoration-1.pdf"
+    }
+  ]
+}

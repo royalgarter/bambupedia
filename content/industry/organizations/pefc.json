@@ -1,0 +1,12 @@
+{
+  "name": "PEFC",
+  "type": "certifier",
+  "sectorSlugs": [
+    "construction",
+    "fiber"
+  ],
+  "country": "Thụy Sĩ (Geneva)",
+  "website": "https://www.pefc.org",
+  "summary": "Hệ thống chứng nhận quản lý rừng bền vững quốc tế, phổ biến tại châu Âu cho sản phẩm gỗ và tre.",
+  "verified": true
+}

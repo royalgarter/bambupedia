@@ -1,0 +1,17 @@
+{
+  "name": "Măng tươi & đông lạnh",
+  "sectorSlugs": [
+    "food"
+  ],
+  "form": "Tươi / làm lạnh",
+  "description": "Măng non luộc sơ và làm lạnh nhanh giữ vị và độ giòn; chủ yếu xuất khẩu sang Nhật, Hàn, Mỹ, EU theo mã HS 200591. Yêu cầu kiểm dịch và dư lượng chặt.",
+  "regions": [
+    "Nhật Bản",
+    "Hàn Quốc",
+    "Hoa Kỳ",
+    "EU"
+  ],
+  "standards": [
+    "Kiểm dịch thực vật thị trường đích"
+  ]
+}

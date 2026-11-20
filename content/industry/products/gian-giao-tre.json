@@ -1,0 +1,14 @@
+{
+  "name": "Giàn giáo tre",
+  "sectorSlugs": [
+    "construction"
+  ],
+  "form": "Giàn giáo",
+  "description": "Giàn giáo thân tròn truyền thống vẫn phổ biến ở châu Á và nhiều công trình châu Âu; chi phí thấp, carbon lưu trữ. Lưu ý: ISO 22156 loại trừ giàn giáo khỏi phạm vi — cần quy trình nội bộ riêng.",
+  "regions": [
+    "Đông Nam Á",
+    "Trung Quốc",
+    "EU"
+  ],
+  "standards": []
+}

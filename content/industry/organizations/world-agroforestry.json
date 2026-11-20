@@ -1,0 +1,13 @@
+{
+  "name": "World Agroforestry (ICRAF)",
+  "type": "research",
+  "sectorSlugs": [
+    "landscape",
+    "food",
+    "energy"
+  ],
+  "country": "Kenya (Nairobi)",
+  "website": "https://www.worldagroforestry.org",
+  "summary": "Nghiên cứu lâm nghiệp nhiệt đới — hệ thống canh tác tre trong nông lâm kết hợp, carbon và sinh kế nông hộ.",
+  "verified": true
+}

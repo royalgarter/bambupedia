@@ -1,0 +1,17 @@
+{
+  "title": "FAO — Thống kê tre toàn cầu (Non-wood forest products)",
+  "sectorSlugs": [
+    "food",
+    "fiber",
+    "craft"
+  ],
+  "category": "market",
+  "publishedAt": "2018",
+  "summary": "Trang thống kê của FAO về thương mại tre theo nhóm hàng và quốc gia.",
+  "keyFindings": [
+    "Tổng xuất khẩu tre năm 2018 đạt 2,9 tỷ USD.",
+    "Đồ dùng hằng ngày chiếm 23% giá trị xuất khẩu, măng 12%, nhóm đan lát 13%.",
+    "Trung Quốc là nhà xuất khẩu lớn nhất, tập trung ở HS 442191 và măng."
+  ],
+  "sourceUrl": "https://www.fao.org/forestry/nwfp/statistics/bamboo/en"
+}

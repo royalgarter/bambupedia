@@ -266,6 +266,7 @@ Plan + source matrix: `docs/.plan/seven-sections.md`.
 
 - `ensure-env.mjs` — auto-generates `NEXTAUTH_SECRET` (runs on `npm start`)
 - `merge-crawl-data.mjs` — merge crawler output into CMS frontmatter (missing fields only)
+- `enrich-species-use-cards.mjs` — hand-curated `applicationTags` + `useCards` map for industry sectors (dry-run default, `--write` to apply)
 - `verify-crawl.mjs` — completeness check + targeted recrawl fix pass (`npm run verify`)
 - `build-tina-backend.mjs` — esbuild bundle of the Tina backend (part of `npm run build`)
 - `start-prod.mjs` — production launcher (`npm start`)
@@ -290,7 +291,11 @@ Plan + source matrix: `docs/.plan/seven-sections.md`.
 | `taxa` | `content/taxa/*.json` | Taxonomy tree nodes (family → subfamily → tribe → sub-tribe → genus) — see "Taxonomy data contract" |
 | `galleryItem` | `content/gallery/*.json` | Photo library records with metadata |
 | `communityNote` | `content/community/*.json` | Community contribution cards |
-| `economySector` | `content/economy/*.json` | Bamboo industry sector cards |
+| `industrySector` | `content/industry/sectors/*.json` | Industry/application sectors for `/industry` (was `economySector`) — see "Industry data contract" |
+| `industryProduct` | `content/industry/products/*.json` | Products made from bamboo, linked to sectors via `sectorSlugs` |
+| `industryOrganization` | `content/industry/organizations/*.json` | Companies, brands, certifiers and research partners |
+| `industryProject` | `content/industry/projects/*.json` | Projects, pilots and investment cases |
+| `industryReport` | `content/industry/reports/*.json` | Market/technical reports and analyses |
 | `global` | `content/global/index.json` | Site title, tagline, hero, stats, nav |
 | `TinaUserCollection` | `content/users/index.json` | CMS login accounts (self-hosted auth) |
 
@@ -316,6 +321,30 @@ Source-of-truth split for `/taxonomy` (plan: `docs/.plan/taxonomy.md`):
   no orphan genera, no non-bamboo genus under `Bambusoideae`, resolvable
   parents, valid ranks, counts sum to the bamboo species total.
 
+### Industry data contract
+
+Source-of-truth split for `/industry` (plan: `docs/.plan/industry.md`):
+
+- **Slug = file name** (`_sys.filename`). Every cross-reference between
+  industry collections is a `string[]` of slugs (`sectorSlugs`) — Tina's
+  `reference` type does not support `list: true` in this version (same
+  constraint as `global.featuredSpecies`).
+- **`industrySector` is authoritative for sector content** — `title`,
+  `iconKey`, `summary`, `processSteps`, `marketStats`, `standards`,
+  `featuredSpecies` (display order for the species rail), `sources`.
+- **`species.frontmatter.applicationTags` is authoritative for the
+  sector ↔ species link** (`construction`, `food`, `fiber`, `energy`,
+  `craft`, `landscape`). The sector detail page derives its species list
+  from those tags; `useCards` keeps its display-only role on cards and
+  profile pages. Tags are written by `scripts/enrich-species-use-cards.mjs`
+  (hand-curated map, `--dry` by default, `--write` to apply).
+- **Market figures are illustrative with sources** — seed data carries
+  `sources` (human-readable links, never raw API endpoints) and the UI
+  labels estimates as such. Never present seed numbers as audited figures.
+- Every industry loader passes `first: -1` (Tina's 50-document default).
+- Verification gate: `node tests/industry.test.mjs` — unique sector slugs,
+  resolvable `sectorSlugs`/`applicationTags`, ROI math tripwire.
+
 ## Pages
 
 - `/` — hero, topic cards, featured species, map + stats, explorer teaser
@@ -327,7 +356,11 @@ Source-of-truth split for `/taxonomy` (plan: `docs/.plan/taxonomy.md`):
 - `/map` — geographic distribution view
 - `/gallery` — visual database
 - `/community` — contributions
-- `/economy` — bamboo industry sectors
+- `/industry` — industry hub: sectors, products, organizations, projects,
+  reports with search/filter/deep links, species recommender and ROI
+  calculator (vanilla-JS island)
+- `/industry/[slug]` — sector detail: value chain, market stats, products,
+  partners, projects, reports and matching species
 
 ## Troubleshooting
 

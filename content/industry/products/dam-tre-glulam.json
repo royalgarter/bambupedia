@@ -1,0 +1,17 @@
+{
+  "name": "Dầm tre dính lam (glulam)",
+  "sectorSlugs": [
+    "construction"
+  ],
+  "form": "Kết cấu lam",
+  "description": "Dầm/thanh tre ghép dính nhiều lam đạt độ dài và tiết diện lớn hơn thân tự nhiên; thiết kế theo ISO 7567, kiểm định cơ học theo ISO 23478. Dùng cho sàn, mái, khung công trình thấp tầng.",
+  "regions": [
+    "Trung Quốc",
+    "EU",
+    "Bắc Mỹ"
+  ],
+  "standards": [
+    "ISO 7567:2024",
+    "ISO 23478:2022"
+  ]
+}

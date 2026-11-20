@@ -1,0 +1,21 @@
+{
+  "title": "Báo cáo thương mại tre & mây toàn cầu 2023 (INBAR)",
+  "sectorSlugs": [
+    "construction",
+    "food",
+    "fiber",
+    "energy",
+    "craft",
+    "landscape"
+  ],
+  "category": "market",
+  "publishedAt": "2024",
+  "summary": "Phân tích dữ liệu UN Comtrade về 18 mã HS của ngành tre & mây, 2013–2023.",
+  "keyFindings": [
+    "Xuất khẩu toàn cầu đạt 6,97 tỷ USD năm 2023 (+40,86% so với 2022), CAGR 8,06% từ 2013.",
+    "EU là nhà nhập khẩu lớn nhất với 1,76 tỷ USD (32,4%); Hoa Kỳ 1,17 tỷ USD; Nhật Bản 631 triệu USD.",
+    "Từ 2018, 10 mã HS riêng cho tre & mây tách khỏi nhóm hàng gỗ tổng hợp.",
+    "Xuất khẩu đồ dùng hằng ngày đạt 1,55 tỷ USD (+39,6%), châu Á chiếm 82,75%."
+  ],
+  "sourceUrl": "https://www.inbar.int/library/"
+}

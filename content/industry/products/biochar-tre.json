@@ -1,0 +1,14 @@
+{
+  "name": "Biochar từ tre",
+  "sectorSlugs": [
+    "energy"
+  ],
+  "form": "Carbon sinh học",
+  "description": "Carbon hóa nhiệt độ thấp tạo biochar bón cải thiện đất, giữ nước và lưu trữ carbon hàng trăm năm. Cần kiểm tra kim loại nặng và liều lượng áp dụng theo loại đất.",
+  "regions": [
+    "Toàn cầu"
+  ],
+  "standards": [
+    "Tiêu chuẩn biochar (EBC/IBI nếu chứng nhận)"
+  ]
+}

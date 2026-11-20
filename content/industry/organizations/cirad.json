@@ -1,0 +1,13 @@
+{
+  "name": "CIRAD",
+  "type": "research",
+  "sectorSlugs": [
+    "construction",
+    "fiber",
+    "landscape"
+  ],
+  "country": "Pháp",
+  "website": "https://www.cirad.fr",
+  "summary": "Viện nghiên cứu nông nghiệp nhiệt đới của Pháp, có chương trình nghiên cứu tre cho vật liệu, sinh thái và phát triển bền vững.",
+  "verified": true
+}

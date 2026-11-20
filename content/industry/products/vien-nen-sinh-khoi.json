@@ -1,0 +1,16 @@
+{
+  "name": "Viên nén sinh khối từ tre",
+  "sectorSlugs": [
+    "energy"
+  ],
+  "form": "Pellet / briquette",
+  "description": "Viên nén từ bã, vụn tre ép chặt — mật độ năng lượng cao, dễ vận chuyển; dùng cho lò công nghiệp và bếp cải tiến. Nguồn nguyên liệu ổn định từ phế phẩm chế biến.",
+  "regions": [
+    "EU",
+    "Hàn Quốc",
+    "Trung Quốc"
+  ],
+  "standards": [
+    "ISO 17225"
+  ]
+}

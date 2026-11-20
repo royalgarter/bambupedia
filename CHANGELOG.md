@@ -1,5 +1,15 @@
 # Changelog
 
+## [26-11-20] Tab Ứng dụng — hub ngành tre + chi tiết sector (B0–B6)
+
+- **Docs**: plan `docs/.plan/industry.md`; README thêm "Industry data contract" (nguồn sự thật: `sectorSlugs` + `applicationTags`, không dùng `useCards` để join), mô tả `/industry`, `/industry/[slug]` và script enrich.
+- **Schema**: `tina/config.ts` — 5 collection industry (`industrySector` mở rộng + `industryProduct`/`industryOrganization`/`industryProject`/`industryReport`), `species.applicationTags[]`; `src/lib/data.ts` thêm `listIndustry*()` (`first: -1`), deprecate `fetchEconomy`; migrate `content/economy/*` → `content/industry/_archive/`.
+- **Dữ liệu**: seed 6 sector (construction/food/fiber/energy/craft/landscape) + 18 sản phẩm / 11 tổ chức / 8 dự án / 8 báo cáo (số liệu minh hoạ, có `sources`/`sourceUrl`); `scripts/enrich-species-use-cards.mjs` → 37 loài có `applicationTags` + `useCards`.
+- **Logic**: `src/lib/industry.mjs` — `pickSpeciesForNeeds`, `calcRoi`, `groupBySector`, `resolveRefs` (featured phải mang tag); gate `tests/industry.test.mjs` 372 checks.
+- **UI hub** `src/components/Industry.astro` + `industry-client.ts`: hero + số liệu INBAR, tabs 5 mục (ARIA + roving keys), lọc sector/khu vực/loại + search đồng bộ query string, gợi ý loài theo nhu cầu, máy tính ROI (query `roi*`), chi tiết item qua `<dialog>`, CTA case-studies/`/community`; server-render đọc được khi tắt JS.
+- **Chi tiết** `src/pages/industry/[slug].astro`: breadcrumbs, chỉ số thị trường, quy trình giá trị, sản phẩm/tổ chức/dự án/báo cáo của ngành, loài phù hợp (`SpeciesCard`, featured đầu), ngành liên quan, nguồn, CTA; slug sai → 404.
+- **Verify**: type-check 0 errors; 372 test checks; build pass; puppeteer smoke 33/33; 6 slug 200 / 161 internal link 0 dead; 26 screenshot desktop/mobile; round-trip content → rebuild → live.
+
 ## [26-11-19] Tab Phân loại — dữ liệu + cây phân loại tương tác (B0–B6)
 
 - **Docs**: README thêm mục "Taxonomy data contract" (nguồn sự thật: frontmatter → đếm loài, `taxa` JSON → thứ bậc/mô tả).
