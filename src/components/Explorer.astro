@@ -22,8 +22,9 @@ interface Props {
   species: Species[];
   initialFilter?: string;
   initialQuery?: string;
+  regions?: string[];
 }
-const { species, initialFilter = '', initialQuery = '' } = Astro.props;
+const { species, initialFilter = '', initialQuery = '', regions = [] } = Astro.props;
 
 const FILTER_GROUPS = [
   { title: 'Kích thước', key: 'size', options: ['Nhỏ', 'Vừa', 'Lớn', 'Khổng lồ'] },
@@ -32,8 +33,6 @@ const FILTER_GROUPS = [
   { title: 'Mục đích sử dụng', key: 'useTags', options: ['Măng', 'Vật liệu', 'Cảnh quan', 'Thủ công', 'Biochar'] },
   { title: 'Khí hậu', key: 'climate', options: ['Nhiệt đới', 'Cận nhiệt', 'Ôn đới'] },
 ];
-const REGIONS = ['Việt Nam', 'Đông Nam Á', 'Trung Quốc', 'Ấn Độ', 'Châu Mỹ'];
-
 // hero-chip / topic filter value → filter group + option
 const FILTER_VALUE_MAP: Record<string, { key: string; value: string }> = {
   'Mọc bụi': { key: 'growthHabit', value: 'Bụi' },
@@ -96,7 +95,7 @@ const enriched = species.map((s) => ({
           <label class="mb-3 block text-sm font-bold text-stone-700">Khu vực</label>
           <select id="region-select" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
             <option value="">Chọn khu vực...</option>
-            {REGIONS.map((r) => <option value={r}>{r}</option>)}
+            {regions.map((r) => <option value={r}>{r}</option>)}
           </select>
         </div>
       </div>

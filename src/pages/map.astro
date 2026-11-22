@@ -1,89 +1,221 @@
 ---
-// Map page rebuilt after the ZIP template's Map.tsx.
+// /map — geographic distribution (README "Map data contract").
+// Build-time: parse the plantwiki coordinate dataset + CMS species, then
+// embed one JSON payload; the vanilla island (map-client.ts) owns state.
+import { readFileSync } from 'node:fs';
 import PageShell from '../layouts/PageShell.astro';
 import Map from '../components/Map.astro';
+import { listSpecies } from '../lib/data';
+import { buildMapData, type MapPayload } from '../lib/map-data';
 import { Compass, Layers, Info } from '@lucide/astro';
 
-const pins = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+const species = await listSpecies();
+
+let payload: MapPayload | null = null;
+try {
+	const src = readFileSync('data/plantwiki/map/species_data.js', 'utf-8');
+	payload = buildMapData(src, species);
+} catch {
+	// dataset missing — page renders the empty state
+}
+
+const regionList = (payload?.regionPins ?? []).map((r) => r.name);
+const regionStats = payload?.regionPins ?? [];
+const regionTotal = regionStats.reduce((n, r) => n + r.count, 0);
+const formatNumber = (n: number) => n.toLocaleString('vi-VN');
+const updatedLabel = payload?.updated
+	? new Date(payload.updated).toLocaleDateString('vi-VN')
+	: '—';
+
+const VIEW_BUTTONS = [
+	{id: 'habitat', label: 'Môi trường sống'},
+	{id: 'climate', label: 'Vùng khí hậu'},
+	{id: 'origins', label: 'Nguồn gốc'},
+] as const;
 ---
 
 <PageShell activePath="/map">
-  <main class="bg-stone-50 pt-24 pb-20">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-        <div>
-          <h1 class="mb-2 text-4xl font-black text-stone-900">Bản đồ phân bố toàn cầu</h1>
-          <p class="text-stone-500">Dữ liệu không gian về môi trường sống của các loài tre trên 6 châu lục.</p>
-        </div>
-        <div class="flex items-center gap-4 rounded-2xl border border-stone-200 bg-white p-2 shadow-sm">
-          <button class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-emerald-600/20">Môi trường sống</button>
-          <button class="rounded-xl px-4 py-2 text-sm font-bold text-stone-500 transition-colors hover:text-stone-900">Vùng khí hậu</button>
-          <button class="rounded-xl px-4 py-2 text-sm font-bold text-stone-500 transition-colors hover:text-stone-900">Nguồn gốc</button>
-        </div>
-      </div>
+	<main class="bg-stone-50 pt-24 pb-20">
+		<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+			<div class="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+				<div>
+					<h1 class="mb-2 text-4xl font-black text-stone-900">Bản đồ phân bố</h1>
+					<p class="text-stone-500">Dữ liệu không gian về môi trường sống của tre — bản đồ tổng hợp toàn cầu và điểm ghi nhận tại Việt Nam.</p>
+				</div>
+				<div class="flex flex-wrap items-center gap-2 rounded-2xl border border-stone-200 bg-white p-2 shadow-sm sm:gap-4" role="group" aria-label="Chế độ xem">
+					{
+						VIEW_BUTTONS.map((v) => (
+							<button
+								type="button"
+								data-view-btn={v.id}
+								aria-pressed={v.id === 'habitat'}
+								class="rounded-xl px-3 py-2 text-sm font-bold transition-colors sm:px-4"
+							>
+								{v.label}
+							</button>
+						))
+					}
+				</div>
+			</div>
 
-      <div class="grid h-[700px] gap-8 lg:grid-cols-12">
-        <!-- Sidebar controls -->
-        <aside class="lg:col-span-3">
-          <div class="h-full rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-            <h3 class="mb-6 text-xs font-bold tracking-widest text-stone-400 uppercase">Bộ lọc bản đồ</h3>
+			<div
+				id="map-root"
+				class="grid gap-8 lg:grid-cols-12"
+				data-payload={JSON.stringify(payload)}
+				data-region-list={JSON.stringify(regionList)}
+			>
+				<!-- Sidebar controls -->
+				<aside class="lg:col-span-3">
+					<div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm lg:sticky lg:top-24">
+						<h3 class="mb-6 text-xs font-bold tracking-widest text-stone-400 uppercase">Bộ lọc bản đồ</h3>
 
-            <div class="space-y-8">
-              <div>
-                <label class="mb-4 flex items-center gap-2 text-sm font-bold text-stone-700">
-                  <Compass size={16} class="text-emerald-600" />
-                  Khu vực
-                </label>
-                <div class="space-y-2">
-                  {
-                    ['Đông Nam Á', 'Nam Á', 'Trung Quốc', 'Châu Phi', 'Châu Mỹ', 'Châu Đại Dương'].map((region) => (
-                      <div class="group flex cursor-pointer items-center gap-3 rounded-xl p-3 transition-colors hover:bg-stone-50">
-                        <div class="h-4 w-4 rounded border-2 border-stone-200 transition-colors group-hover:border-emerald-500" />
-                        <span class="text-sm font-medium text-stone-600">{region}</span>
-                      </div>
-                    ))
-                  }
-                </div>
-              </div>
+						<div class="space-y-8">
+							<div>
+								<label class="mb-4 flex items-center gap-2 text-sm font-bold text-stone-700">
+									<Compass size={16} class="text-emerald-600" />
+									Lớp bản đồ
+								</label>
+								<div class="space-y-2" role="radiogroup" aria-label="Lớp bản đồ">
+									<button
+										type="button"
+										role="radio"
+										aria-checked="true"
+										data-layer-btn="world"
+										class="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-left transition-colors hover:border-emerald-400"
+									>
+										<span class="h-4 w-4 shrink-0 rounded-full border-4 border-emerald-600 bg-white" aria-hidden="true"></span>
+										<span class="text-sm font-bold text-stone-700">Loài theo vùng <span class="font-medium text-stone-400">(toàn cầu)</span></span>
+									</button>
+									<button
+										type="button"
+										role="radio"
+										aria-checked="false"
+										data-layer-btn="vn"
+										class="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-stone-100 bg-white p-3 text-left transition-colors hover:border-emerald-400"
+									>
+										<span class="h-4 w-4 shrink-0 rounded-full border-2 border-stone-300 bg-white" aria-hidden="true"></span>
+										<span class="text-sm font-medium text-stone-500">Điểm tọa độ <span class="font-medium text-stone-400">(Việt Nam)</span></span>
+									</button>
+								</div>
+							</div>
 
-              <div>
-                <label class="mb-4 flex items-center gap-2 text-sm font-bold text-stone-700">
-                  <Layers size={16} class="text-emerald-600" />
-                  Lớp dữ liệu
-                </label>
-                <div class="space-y-3">
-                  <div class="flex items-center justify-between rounded-xl border border-stone-100 bg-stone-50 p-3">
-                    <span class="text-sm font-bold text-stone-700">Loài bản địa</span>
-                    <div class="relative h-5 w-10 rounded-full bg-emerald-600">
-                      <div class="absolute top-1 right-1 h-3 w-3 rounded-full bg-white"></div>
-                    </div>
-                  </div>
-                  <div class="flex items-center justify-between rounded-xl border border-stone-100 bg-white p-3">
-                    <span class="text-sm font-bold text-stone-500">Loài du nhập</span>
-                    <div class="relative h-5 w-10 rounded-full bg-stone-200">
-                      <div class="absolute top-1 left-1 h-3 w-3 rounded-full bg-white"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+							<div>
+								<label class="mb-4 flex items-center gap-2 text-sm font-bold text-stone-700" for="map-region-filter">
+									<Layers size={16} class="text-emerald-600" />
+									Khu vực
+								</label>
+								<div class="space-y-1" id="map-region-filter">
+									{
+										regionList.map((region) => (
+											<label class="group flex cursor-pointer items-center gap-3 rounded-xl p-3 transition-colors hover:bg-stone-50">
+												<input
+													type="checkbox"
+													value={region}
+													data-region-check
+													class="h-4 w-4 shrink-0 accent-emerald-600"
+												/>
+												<span class="text-sm font-medium text-stone-600">{region}</span>
+											</label>
+										))
+									}
+									{
+										regionList.length === 0 && (
+											<p class="text-sm font-medium text-stone-400">Không có dữ liệu.</p>
+										)
+									}
+								</div>
+							</div>
 
-            <div class="mt-10 rounded-2xl bg-emerald-900 p-4 text-white">
-              <div class="mb-2 flex items-center gap-2">
-                <Info size={14} class="text-emerald-400" />
-                <span class="text-[10px] font-bold tracking-widest uppercase">Điểm dữ liệu</span>
-              </div>
-              <p class="text-lg leading-none font-black">1.240 điểm</p>
-              <p class="mt-2 text-[10px] text-emerald-300">Cập nhật 2 giờ trước</p>
-            </div>
-          </div>
-        </aside>
+							<div>
+								<p class="mb-3 text-xs font-bold tracking-widest text-stone-400 uppercase">Thống kê khu vực</p>
+								<p class="mb-3 rounded-xl bg-stone-50 px-3 py-2 text-sm font-bold text-stone-700" data-stat-visible aria-live="polite">
+									{payload ? `Đang hiển thị: ${formatNumber(payload.regionPins.reduce((n, r) => n + r.count, 0))} lượt loài` : '—'}
+								</p>
+								<div class="space-y-2" data-stats>
+									{
+										(payload?.regionPins ?? []).slice(0, 8).map((r) => (
+											<div class="flex items-center justify-between gap-2 text-sm" data-stats-region={r.name}>
+												<span class="truncate font-medium text-stone-600">{r.name}</span>
+												<span class="font-bold text-stone-900" data-stats-count>{formatNumber(r.count)}</span>
+											</div>
+										))
+									}
+									{
+										!payload && <p class="text-sm font-medium text-stone-400">Thiếu dữ liệu bản đồ.</p>
+									}
+								</div>
+							</div>
+						</div>
 
-        <!-- Map area -->
-        <div class="lg:col-span-9">
-          <Map pins={pins} minHeight={700} legend showLabels />
-        </div>
-      </div>
-    </div>
-  </main>
+						<div class="mt-10 rounded-2xl bg-emerald-900 p-4 text-white">
+							<div class="mb-2 flex items-center gap-2">
+								<Info size={14} class="text-emerald-400" />
+								<span class="text-[10px] font-bold tracking-widest uppercase">Điểm dữ liệu</span>
+							</div>
+							<p class="text-lg leading-none font-black" data-stat-points>
+								{payload ? `${formatNumber(payload.points.length)} điểm` : '—'}
+							</p>
+							<p class="mt-2 text-[10px] text-emerald-300" data-stat-updated>
+								Cập nhật {updatedLabel}
+							</p>
+						</div>
+					</div>
+				</aside>
+
+				<!-- Map area -->
+				<div class="lg:col-span-9">
+					{
+						payload ? (
+							<Map
+								data={payload}
+								layer="world"
+								view="habitat"
+								minHeight={700}
+								legend
+								showLabels
+							/>
+						) : (
+							<div class="flex min-h-[420px] items-center justify-center rounded-[2.5rem] border border-dashed border-stone-300 bg-white p-12 text-center">
+								<p class="font-medium text-stone-500">Không tải được dữ liệu bản đồ. Chạy <code class="font-bold">npm run plantwiki:map</code> để tạo dataset.</p>
+							</div>
+						)
+					}
+				</div>
+			</div>
+
+			<!-- Regional stats table (sitemap: "Thống kê theo khu vực") -->
+			<section class="mt-12 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm" data-stats-panel>
+				<h2 class="mb-1 text-xl font-black text-stone-900">Thống kê theo khu vực</h2>
+				<p class="mb-6 text-sm font-medium text-stone-500" data-stats-caption>
+					{payload ? `Số loài theo khu vực (lớp Loài theo vùng) · ${regionStats.length} khu vực · ${formatNumber(regionTotal)} lượt loài.` : 'Chưa có dữ liệu.'}
+				</p>
+				<div class="grid gap-x-10 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+					{
+						regionStats.map((p) => (
+							<div class="flex items-center gap-3" data-province-row={p.name}>
+								<span class="w-36 shrink-0 truncate text-sm font-medium text-stone-600">{p.name}</span>
+								<div class="h-2 flex-1 overflow-hidden rounded-full bg-stone-100" aria-hidden="true">
+									<div
+										class="h-full rounded-full bg-emerald-500"
+										style={`width:${Math.max(4, Math.round((p.count / (regionStats[0]?.count || 1)) * 100))}%`}
+										data-province-bar
+									></div>
+								</div>
+								<span class="w-10 shrink-0 text-right text-sm font-bold text-stone-900" data-province-count>{p.count}</span>
+							</div>
+						))
+					}
+					{
+						regionStats.length === 0 && (
+							<p class="font-medium text-stone-400">Không có dữ liệu.</p>
+						)
+					}
+				</div>
+			</section>
+		</div>
+	</main>
 </PageShell>
+
+<script>
+	import '../components/map-client';
+</script>

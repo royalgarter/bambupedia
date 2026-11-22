@@ -10,6 +10,21 @@
 - **Chi tiết** `src/pages/industry/[slug].astro`: breadcrumbs, chỉ số thị trường, quy trình giá trị, sản phẩm/tổ chức/dự án/báo cáo của ngành, loài phù hợp (`SpeciesCard`, featured đầu), ngành liên quan, nguồn, CTA; slug sai → 404.
 - **Verify**: type-check 0 errors; 372 test checks; build pass; puppeteer smoke 33/33; 6 slug 200 / 161 internal link 0 dead; 26 screenshot desktop/mobile; round-trip content → rebuild → live.
 
+## [26-11-22] Tab Bản đồ — bản đồ phân bố hoạt động (B0–B8)
+
+- **Docs**: `docs/.plan/map.md` viết kế hoạch 9 bước, README thêm mục "Map data contract" (nguồn tọa độ, nguồn regions, climate coverage, join slug, province normalization, zero libraries, gate `node tests/map.test.mjs`).
+- **Lib thuần**: `src/lib/map-data.mjs` — parse, normalize tỉnh, `aggregateByRegion/ByProvince/ByClimate()`, `projectVn(lat,lng)` (bbox 8–24N / 101.8–110.3E), `REGION_PINS`, `densityClass/Color`, `climateColor`, `regionColor`, `buildMapData(datasetSrc, species)`.
+- **Kiểm tra**: `tests/map.test.mjs` 90 checks pass; `npm run type-check` 0 lỗi; `npm run industry.test.mjs` 372 checks pass.
+- **Map.astro**: 2 basemap (thế giới/JPG ↔ Việt Nam/SVG), pin data-driven, 3 legend variant, tooltip/popup; tint `pointer-events-none`, pin `z-10`; dữ liệu gốc server embed qua `data-payload` + `data-region-list`.
+- **Island `map-client.ts`**: state `{layer, view, regions[]}` + URL sync `?layer=&view=&region=`; 3 view mode đổi màu/legend; hover tooltip; click popup (link `/species/[slug]` hoặc `/explorer?q=`); empty state; caption "lượt loài"; sidebar thống kê province/region.
+- **Responsive + a11y**: min-height `min-h-96` mobile / 700px desktop qua `<style>` scoped; nút view/layer `flex-wrap py-2 sm:px-4`; pin thế giới `<button>` (focus-visible global `:focus-visible`); điểm VN `aria-hidden`; popup `role="dialog"` + `lastPin` focus quản lý Escape; legend ẩn lớp VN.
+- **Data quirks**: 1.395 điểm trong bbox VN (100%), join slug 100%, province aliases `normalizeProvince()`, `Climate: 263/458`, `regions: Đông Nam Á 337/447`, `verifiedCount/observationCount` chỉ 3 loài; `Chưa phân tỉnh` 716 bản ghi.
+- **Out of scope**: `pinClass` mismatch (`pin--a…f` vs `p1…p6`), field native/introduced, map chi tiết loài (`species/[slug].astro`).
+
+## [26-11-21] Tab Bản đồ — kế hoạch và scoping (B0)
+- Viết plan này + cập nhật README (Pages `/map`, data contract mới).
+- [x] Done — 26-11-21.
+
 ## [26-11-19] Tab Phân loại — dữ liệu + cây phân loại tương tác (B0–B6)
 
 - **Docs**: README thêm mục "Taxonomy data contract" (nguồn sự thật: frontmatter → đếm loài, `taxa` JSON → thứ bậc/mô tả).

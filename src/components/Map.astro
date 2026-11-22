@@ -1,75 +1,204 @@
 ---
-// Stylized distribution map redesigned after the ZIP template's Map page:
-// world-map photo background, positioned pins with labels, legend card.
+// Data-driven distribution map (README "Map data contract").
+// Presentational: renders the two basemaps, initial pins and the three legend
+// variants. State (layer/view/filter) is owned by map-client.ts inside the
+// page's #map-root. Legacy props are kept so species/[slug].astro stays valid.
+import {
+	densityClass,
+	regionColor,
+	type MapPayload,
+} from '../lib/map-data';
+
 interface Props {
-  pins?: string[];
-  minHeight?: number;
-  legend?: boolean;
-  showLabels?: boolean;
+	data?: MapPayload;
+	layer?: 'world' | 'vn';
+	view?: 'habitat' | 'climate' | 'origins';
+	minHeight?: number;
+	legend?: boolean;
+	showLabels?: boolean;
+	/** @deprecated decorative template pins — pass `data` instead. */
+	pins?: string[];
 }
-const { pins = ['p1', 'p2', 'p3', 'p4', 'p5'], minHeight, legend = false, showLabels = false } = Astro.props;
 
+const {
+	data,
+	layer = 'world',
+	view = 'habitat',
+	minHeight = 420,
+	legend = false,
+	showLabels = false,
+	pins,
+} = Astro.props;
+
+const VN_ASPECT = '1200 / 2349.176';
+const worldImg = '/images/bamboo_world_map_1790050724978.jpg';
+const vnImg = '/images/vietnam-map.svg';
+
+// Legacy decorative pins (old template) — only when no dataset is passed.
 const pinLabels: Record<string, string> = {
-  p1: 'Đông Nam Á',
-  p2: 'Nam Á',
-  p3: 'Trung Quốc',
-  p4: 'Châu Phi',
-  p5: 'Châu Mỹ',
-  p6: 'Châu Đại Dương',
+	p1: 'Đông Nam Á',
+	p2: 'Nam Á',
+	p3: 'Trung Quốc',
+	p4: 'Châu Phi',
+	p5: 'Châu Mỹ',
+	p6: 'Châu Đại Dương',
 };
-
-// pin positions (percent of container) — echoes the ZIP Map page markers
 const pinPos: Record<string, { top: string; left: string; size: string }> = {
-  p1: { top: '58%', left: '76%', size: 'w-8 h-8 bg-emerald-500' },
-  p2: { top: '50%', left: '66%', size: 'w-6 h-6 bg-emerald-400' },
-  p3: { top: '42%', left: '72%', size: 'w-5 h-5 bg-emerald-300' },
-  p4: { top: '50%', left: '52%', size: 'w-5 h-5 bg-emerald-400' },
-  p5: { top: '62%', left: '27%', size: 'w-6 h-6 bg-amber-400' },
-  p6: { top: '74%', left: '85%', size: 'w-5 h-5 bg-emerald-300' },
+	p1: { top: '58%', left: '76%', size: 'w-8 h-8 bg-emerald-500' },
+	p2: { top: '50%', left: '66%', size: 'w-6 h-6 bg-emerald-400' },
+	p3: { top: '42%', left: '72%', size: 'w-5 h-5 bg-emerald-300' },
+	p4: { top: '50%', left: '52%', size: 'w-5 h-5 bg-emerald-400' },
+	p5: { top: '62%', left: '27%', size: 'w-6 h-6 bg-amber-400' },
+	p6: { top: '74%', left: '85%', size: 'w-5 h-5 bg-emerald-300' },
 };
-const used = (pins.length ? pins : ['p1', 'p2', 'p3', 'p4', 'p5']).filter((p) => pinPos[p]);
+const legacyPins = data
+	? []
+	: (pins?.length ? pins : ['p1', 'p2', 'p3', 'p4', 'p5']).filter((p) => pinPos[p]);
+
+const initialPins =
+	layer === 'vn' ? [] : (data?.regionPins ?? []);
+const climate = data?.climate;
+const origins = (data?.regionPins ?? []).slice(0, 8);
 ---
 
-<div class="relative overflow-hidden rounded-[2.5rem] border border-stone-200 shadow-2xl" style={minHeight ? `min-height:${minHeight}px` : 'min-height:420px'}>
-  <img src="/images/bamboo_world_map_1790050724978.jpg" alt="Bản đồ phân bố tre" class="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-  <div class="absolute inset-0 bg-emerald-900/10 backdrop-blur-[1px]"></div>
+<div
+	id="map-frame"
+	class="map-frame relative overflow-hidden rounded-[2.5rem] border border-stone-200 shadow-2xl"
+	style={`--map-min-h:${minHeight}px`}
+	data-layer={layer}
+	data-view={view}
+>
+	<!-- basemaps -->
+	<img
+		data-basemap="world"
+		src={worldImg}
+		alt="Bản đồ phân bố tre thế giới"
+		class="absolute inset-0 h-full w-full object-cover"
+		loading="lazy"
+	/>
+	<div data-basemap="vn" class="absolute inset-0 hidden items-center justify-center bg-stone-100">
+		<div class="absolute top-1/2 left-1/2 h-full -translate-x-1/2 -translate-y-1/2" style={`aspect-ratio:${VN_ASPECT}`}>
+			<img src={vnImg} alt="Bản đồ Việt Nam" class="absolute inset-0 h-full w-full" loading="lazy" />
+			<div id="map-pins-vn" class="absolute inset-0 z-10 hidden" aria-hidden="true"></div>
+		</div>
+	</div>
+	<div class="pointer-events-none absolute inset-0 bg-emerald-900/10 backdrop-blur-[1px]" data-map-tint></div>
 
-  {
-    used.map((p, i) => {
-      const pos = pinPos[p];
-      return (
-        <div class="group absolute" style={`top:${pos.top};left:${pos.left}`}>
-          <div class={`${pos.size} cursor-pointer rounded-full border-4 border-white shadow-lg transition-transform hover:scale-125`} />
-          {showLabels && (
-            <div class="absolute -top-11 left-1/2 hidden -translate-x-1/2 rounded-lg bg-white px-3 py-1 text-xs font-bold whitespace-nowrap text-stone-900 shadow-xl group-hover:block">
-              {pinLabels[p]}
-            </div>
-          )}
-          <span class="sr-only">{pinLabels[p]}</span>
-        </div>
-      );
-    })
-  }
+	<!-- pins -->
+	<div id="map-pins-world" class="absolute inset-0 z-10">
+		{
+			initialPins.map((p) => (
+				<button
+					type="button"
+					class="group absolute cursor-pointer border-0 bg-transparent p-0"
+					style={`top:${p.top}%;left:${p.left}%`}
+					data-pin-region={p.name}
+				>
+					<div
+						class={`${densityClass(p.count)} rounded-full border-4 border-white shadow-lg transition-transform hover:scale-125`}
+					/>
+					{showLabels && (
+						<div class="pointer-events-none absolute -top-11 left-1/2 hidden -translate-x-1/2 rounded-lg bg-white px-3 py-1 text-xs font-bold whitespace-nowrap text-stone-900 shadow-xl group-hover:block group-focus-visible:block">
+							{p.name} ({p.count})
+						</div>
+					)}
+					<span class="sr-only">{p.name}: {p.count} loài</span>
+				</button>
+			))
+		}
+	</div>
 
-  {
-    legend && (
-      <div class="absolute bottom-6 left-6 max-w-xs rounded-3xl border border-stone-200 bg-white/90 p-6 shadow-xl backdrop-blur-md">
-        <h4 class="mb-4 text-xs font-bold uppercase tracking-widest text-stone-900">Chú giải</h4>
-        <div class="space-y-3">
-          <div class="flex items-center gap-3">
-            <div class="h-3 w-3 rounded-full bg-emerald-500" />
-            <span class="text-xs font-medium text-stone-600">Quan sát đã xác thực</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="h-3 w-3 rounded-full bg-emerald-300" />
-            <span class="text-xs font-medium text-stone-600">Báo cáo chưa xác thực</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="h-3 w-3 rounded-full bg-amber-400" />
-            <span class="text-xs font-medium text-stone-600">Khu vực du nhập</span>
-          </div>
-        </div>
-      </div>
-    )
-  }
+	<!-- legacy decorative pins (DEPRECATED) -->
+	{
+		legacyPins.length > 0 && (
+			<div id="map-pins-legacy" class="absolute inset-0">
+				{legacyPins.map((p) => (
+					<div class="group absolute" style={`top:${pinPos[p].top};left:${pinPos[p].left}`}>
+						<div class={`${pinPos[p].size} cursor-pointer rounded-full border-4 border-white shadow-lg transition-transform hover:scale-125`} />
+						{showLabels && (
+							<div class="absolute -top-11 left-1/2 hidden -translate-x-1/2 rounded-lg bg-white px-3 py-1 text-xs font-bold whitespace-nowrap text-stone-900 shadow-xl group-hover:block">
+								{pinLabels[p]}
+							</div>
+						)}
+						<span class="sr-only">{pinLabels[p]}</span>
+					</div>
+				))}
+			</div>
+		)
+	}
+
+	<!-- shared tooltip + popup (filled by map-client) -->
+	<div id="map-tooltip" aria-hidden="true" class="pointer-events-none absolute z-20 hidden rounded-lg bg-white px-3 py-1 text-xs font-bold whitespace-nowrap text-stone-900 shadow-xl"></div>
+	<div id="map-popup" role="dialog" aria-label="Chi tiết điểm bản đồ" class="absolute z-30 hidden min-w-48 max-w-64 rounded-2xl border border-stone-200 bg-white p-4 shadow-2xl"></div>
+
+	{
+		legend && (
+			<div class="absolute bottom-3 left-3 max-w-xs rounded-3xl border border-stone-200 bg-white/90 p-4 shadow-xl backdrop-blur-md sm:bottom-6 sm:left-6 sm:p-6" data-legend>
+				<h4 class="mb-4 text-xs font-bold tracking-widest text-stone-900 uppercase">Chú giải</h4>
+
+				<ul data-legend-for="habitat" class="space-y-3">
+					<li class="flex items-center gap-3">
+						<div class="h-3 w-3 rounded-full bg-emerald-600" />
+						<span class="text-xs font-medium text-stone-600">Mật độ cao (≥100 loài)</span>
+					</li>
+					<li class="flex items-center gap-3">
+						<div class="h-3 w-3 rounded-full bg-emerald-500" />
+						<span class="text-xs font-medium text-stone-600">Mật độ trung bình (10–99)</span>
+					</li>
+					<li class="flex items-center gap-3">
+						<div class="h-3 w-3 rounded-full bg-emerald-400" />
+						<span class="text-xs font-medium text-stone-600">Mật độ thấp (&lt;10)</span>
+					</li>
+				</ul>
+
+				<ul data-legend-for="climate" class="hidden space-y-3">
+					<li class="flex items-center gap-3">
+						<div class="h-3 w-3 rounded-full bg-emerald-500" />
+						<span class="text-xs font-medium text-stone-600">Nhiệt đới</span>
+					</li>
+					<li class="flex items-center gap-3">
+						<div class="h-3 w-3 rounded-full bg-amber-500" />
+						<span class="text-xs font-medium text-stone-600">Cận nhiệt</span>
+					</li>
+					<li class="flex items-center gap-3">
+						<div class="h-3 w-3 rounded-full bg-sky-500" />
+						<span class="text-xs font-medium text-stone-600">Ôn đới</span>
+					</li>
+					<li class="flex items-center gap-3">
+						<div class="h-3 w-3 rounded-full bg-stone-300" />
+						<span class="text-xs font-medium text-stone-600">Chưa có dữ liệu</span>
+					</li>
+					{
+						climate && (
+							<li class="pt-1 text-[10px] font-semibold text-stone-400">
+								{climate.covered}/{climate.total} loài có dữ liệu khí hậu
+							</li>
+						)
+					}
+				</ul>
+
+				<ul data-legend-for="origins" class="hidden space-y-3">
+					{
+						origins.map((r) => (
+							<li class="flex items-center gap-3">
+								<div class={`h-3 w-3 rounded-full ${regionColor(r.name)}`} />
+								<span class="text-xs font-medium text-stone-600">{r.name}</span>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		)
+	}
 </div>
+
+<style>
+	.map-frame {
+		min-height: 24rem;
+	}
+	@media (min-width: 640px) {
+		.map-frame {
+			min-height: var(--map-min-h, 24rem);
+		}
+	}
+</style>

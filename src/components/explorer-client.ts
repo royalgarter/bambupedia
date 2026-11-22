@@ -1,6 +1,7 @@
 // Client-side filtering logic for the Explorer island (new template design).
 // Reads the species dataset + initial state from #explorer-root data
 // attributes, then renders species cards on every state change.
+import { matchesRegion } from '../lib/explorer-region.mjs';
 
 const root = document.getElementById('explorer-root') as HTMLElement | null;
 if (root) {
@@ -42,8 +43,10 @@ if (root) {
     const mapped = FILTER_VALUE_MAP_URL[urlFilter];
     if (mapped) selected[mapped.key] = [mapped.value];
   }
-  let region = '';
+  let region = urlParams.get('region') || '';
   let query = (urlQuery || initialQuery).trim().toLowerCase();
+  const regionSelect = root.querySelector('#region-select') as HTMLSelectElement | null;
+  if (regionSelect) regionSelect.value = region;
 
   function esc(v: any): string {
     return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
@@ -110,7 +113,7 @@ if (root) {
         if (key === 'useTags') itemValues = s.useTags || [];
         if (!values.some((v) => itemValues.includes(v))) return false;
       }
-      if (region && !((s.regions as string[]) || []).includes(region)) return false;
+      if (!matchesRegion(s, region)) return false;
       if (query) {
         const hay = `${s.name} ${s.latin} ${s.commonNameVi}`.toLowerCase();
         if (!hay.includes(query)) return false;
@@ -197,7 +200,7 @@ if (root) {
     });
   });
 
-  (root.querySelector('#region-select') as HTMLSelectElement)?.addEventListener('change', (e) => {
+  regionSelect?.addEventListener('change', (e) => {
     region = (e.target as HTMLSelectElement).value;
     page = 1;
     apply();
@@ -216,7 +219,7 @@ if (root) {
     query = '';
     page = 1;
     if (searchInput) searchInput.value = '';
-    const sel = root!.querySelector('#region-select') as HTMLSelectElement;
+    const sel = regionSelect;
     if (sel) sel.value = '';
     apply();
   };

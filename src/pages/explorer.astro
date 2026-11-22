@@ -3,10 +3,12 @@
 import PageShell from '../layouts/PageShell.astro';
 import Explorer from '../components/Explorer.astro';
 import { fetchSpeciesList } from '../lib/data';
+import { regionOptions } from '../lib/explorer-region.mjs';
 
 const species = await fetchSpeciesList();
 const filter = Astro.url.searchParams.get('filter') || '';
 const q = Astro.url.searchParams.get('q') || '';
+const regions = regionOptions(species);
 ---
 
 <PageShell activePath="/explorer">
@@ -24,7 +26,7 @@ const q = Astro.url.searchParams.get('q') || '';
         Xem trên bản đồ →
         </a>
       </div>
-      <Explorer species={species as any} initialFilter={filter} initialQuery={q} />
+      <Explorer species={species as any} initialFilter={filter} initialQuery={q} regions={regions} />
     </div>
   </main>
 </PageShell>
