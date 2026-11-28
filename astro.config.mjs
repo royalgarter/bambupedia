@@ -15,6 +15,15 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      rollupOptions: {
+        // zod (bundled by astro) has @__PURE__ comments Rollup can't place; it drops them harmlessly.
+        onwarn(warning, warn) {
+          if (warning.code === 'INVALID_ANNOTATION' && warning.id?.includes('node_modules')) return;
+          warn(warning);
+        },
+      },
+    },
   },
   // Legacy routes from the previous template → new template routes.
   redirects: {
