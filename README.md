@@ -105,6 +105,20 @@ bun run start       # server.mjs: static file server for dist/ on PORT (default 
 bun run prod    # build + start
 ```
 
+### Keep it running across reboots (pm2)
+
+pm2 runs through `bunx pm2` — no install, no project dependency.
+
+```bash
+bun run pm2:start     # build, start server.mjs as "bambupedia" under bun, pm2 save
+bun run pm2:startup   # prints a sudo command — run it once to install the systemd unit
+bun run pm2:restart   # after git pull: rebuild + restart + save
+bun run pm2:stop      # stop + save, so it stays stopped after reboot
+```
+
+`pm2 startup` needs systemd (on WSL: `systemd=true` in `/etc/wsl.conf`).
+`PORT` is taken from the environment at `pm2:start` (default 34300).
+
 `server.mjs` is a dependency-free static server (Node `http` + `fs`). Point the
 reverse proxy / tunnel at it:
 

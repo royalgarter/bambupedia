@@ -36,6 +36,14 @@
 	}
 }
 
+/* Vietnamese stacks two marks above a letter (Ẩ, Ỗ, Ữ). Any box that clips
+   overflow (truncate / line-clamp) cuts the top mark below line-height 1.5.
+   Unlayered on purpose: it must beat leading-* and text-* utilities. */
+.truncate,
+[class*="line-clamp-"] {
+	line-height: 1.5;
+}
+
 @utility font-serif {
 	font-family: var(--font-serif);
 }

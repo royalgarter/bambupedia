@@ -135,6 +135,9 @@ if (root) {
 		for (const [key, input] of Object.entries(roiInputs)) {
 			if (Number(input.value) !== ROI_DEFAULTS[key]) p.set(ROI_PARAM[key], input.value);
 		}
+		for (const sel of root!.querySelectorAll<HTMLSelectElement>('select[id^="need-"]')) {
+			if (sel.value) p.set(sel.id, sel.value);
+		}
 		const qs = p.toString();
 		history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
 	}
@@ -209,12 +212,20 @@ if (root) {
 		suggestionCount.textContent = `${visible} loài phù hợp`;
 		suggestionEmpty.hidden = visible > 0;
 	}
-	for (const sel of [needPurpose, needClimate, needHabit, needSize]) {
-		sel.addEventListener('change', renderSuggestions);
+	const needSelects = [needPurpose, needClimate, needHabit, needSize];
+	for (const sel of needSelects) {
+		const fromUrl = url.get(sel.id) || '';
+		if ([...sel.options].some((o) => o.value === fromUrl)) sel.value = fromUrl;
+		sel.addEventListener('change', () => {
+			renderSuggestions();
+			syncUrl();
+		});
 	}
+	if (needSelects.some((sel) => sel.value)) renderSuggestions();
 	root.querySelector('#need-reset')?.addEventListener('click', () => {
-		for (const sel of [needPurpose, needClimate, needHabit, needSize]) sel.value = '';
+		for (const sel of needSelects) sel.value = '';
 		renderSuggestions();
+		syncUrl();
 	});
 
 	// --- ROI ----------------------------------------------------------------

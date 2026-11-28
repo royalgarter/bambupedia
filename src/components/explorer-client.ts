@@ -2,7 +2,7 @@
 // Reads the species dataset + initial state from #explorer-root data
 // attributes, then renders species cards on every state change.
 import { matchesRegion } from '../lib/explorer-region.mjs';
-import { displayName } from '../lib/groups.mjs';
+import { displayName, speciesBlurb, speciesTraits } from '../lib/groups.mjs';
 
 const root = document.getElementById('explorer-root') as HTMLElement | null;
 if (root) {
@@ -46,6 +46,13 @@ if (root) {
     const mapped = FILTER_VALUE_MAP_URL[urlFilter];
     if (mapped) selected[mapped.key] = [mapped.value];
   }
+  // Every filter group is its own comma-separated param (?size=Lớn,Khổng lồ) so F5 restores it.
+  const GROUP_KEYS = [...root.querySelectorAll<HTMLElement>('.filter-group[data-group]')].map((g) => g.dataset.group!);
+  for (const key of GROUP_KEYS) {
+    const values = (urlParams.get(key) || '').split(',').filter(Boolean);
+    if (values.length) selected[key] = values;
+  }
+  page = Math.max(1, parseInt(urlParams.get('page') || '1', 10) || 1);
   let region = urlParams.get('region') || '';
   let query = (urlQuery || initialQuery).trim().toLowerCase();
   const regionSelect = root.querySelector('#region-select') as HTMLSelectElement | null;
@@ -77,6 +84,8 @@ if (root) {
     const image = s.imageUrl || s.photo || '';
     const srcset = image ? srcsetFor(image) : '';
     const sizeLabel = ((s.size as string[]) || []).join(', ');
+    const blurb = speciesBlurb(s);
+    const traits = speciesTraits(s) as string[];
     const imageHtml = image
       ? `<img src="${esc(image)}"${srcset ? ` srcset="${esc(srcset)}" sizes="(min-width: 1024px) 30vw, 92vw"` : ''} alt="${esc(s.name || '')}" width="800" height="600" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" decoding="async" />`
       : `<div class="photo ${tone} flex h-full w-full items-center justify-center" aria-hidden="true">🎋</div>`;
@@ -93,10 +102,24 @@ if (root) {
             <h3 class="mb-0 line-clamp-1 text-xl font-bold text-stone-900">${esc(label.title)}</h3>
             ${label.scientific ? `<p class="m-0 font-serif text-sm italic text-stone-500">${esc(label.scientific)}</p>` : ''}
           </div>
-
+          ${blurb ? `<p class="mb-3 line-clamp-3 text-sm leading-relaxed text-stone-600">${esc(blurb)}</p>` : ''}
+          ${traits.length ? `<p class="mb-4 text-sm tabular-nums text-stone-500">${traits.map(esc).join('<span class="px-1.5 text-stone-300" aria-hidden="true">·</span>')}</p>` : ''}
           ${uses.length ? `<div class="flex flex-wrap gap-2">${useBadges}${more}</div>` : ''}
         </div>
       </div>`;
+  }
+
+  function syncUrl() {
+    const p = new URLSearchParams();
+    for (const key of GROUP_KEYS) {
+      if (selected[key]?.length) p.set(key, selected[key].join(','));
+    }
+    if (region) p.set('region', region);
+    const q = searchInput?.value.trim() || '';
+    if (q) p.set('q', q);
+    if (page > 1) p.set('page', String(page));
+    const qs = p.toString();
+    history.replaceState(null, '', qs ? `${location.pathname}?${qs}` : location.pathname);
   }
 
   function apply() {
@@ -127,6 +150,7 @@ if (root) {
 
     const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
     if (page > totalPages) page = totalPages;
+    syncUrl();
     const pageItems = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
     const grid = root!.querySelector('#result-grid') as HTMLElement;
@@ -211,6 +235,7 @@ if (root) {
   });
 
   const searchInput = root.querySelector('#quick-search') as HTMLInputElement | null;
+  if (searchInput && urlQuery) searchInput.value = urlQuery;
   searchInput?.addEventListener('input', () => {
     query = searchInput.value.trim().toLowerCase();
     page = 1;

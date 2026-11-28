@@ -329,7 +329,18 @@ const searchText = (s: { name: string; latin: string | null; commonNameVi: strin
 		el.setAttribute('aria-pressed', String(on));
 	};
 
-	let tribe = 'all';
+	const params = new URLSearchParams(location.search);
+	let tribe = chips.some((c) => c.dataset.tribeChip === params.get('tribe')) ? params.get('tribe')! : 'all';
+	if (input && params.get('q')) input.value = params.get('q')!;
+
+	function syncUrl() {
+		const p = new URLSearchParams();
+		const q = (input?.value || '').trim();
+		if (q) p.set('q', q);
+		if (tribe !== 'all') p.set('tribe', tribe);
+		const qs = p.toString();
+		history.replaceState(null, '', (qs ? `${location.pathname}?${qs}` : location.pathname) + location.hash);
+	}
 
 	function apply() {
 		const q = (input?.value || '').trim().toLowerCase();
@@ -370,6 +381,7 @@ const searchText = (s: { name: string; latin: string | null; commonNameVi: strin
 		});
 
 		empty?.classList.toggle('hidden', visibleBlocks > 0);
+		syncUrl();
 	}
 
 	input?.addEventListener('input', apply);
@@ -381,4 +393,7 @@ const searchText = (s: { name: string; latin: string | null; commonNameVi: strin
 			apply();
 		});
 	});
+
+	chips.forEach((c) => setChip(c, (c.dataset.tribeChip || 'all') === tribe));
+	if (params.has('q') || params.has('tribe')) apply();
 </script>

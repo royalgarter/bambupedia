@@ -61,3 +61,27 @@ export function displayName(s) {
 	const title = s.commonNameVi || scientific;
 	return { title, scientific: scientific === title ? '' : scientific };
 }
+
+// Card copy: the CMS summary when present, else a sentence built from traits.
+export function speciesBlurb(s) {
+	const seo = String(s.seoDescription || '').trim();
+	if (seo) {
+		return seo;
+	}
+	const habit = (s.growthHabit || [])[0];
+	const parts = [
+		habit ? `Mọc ${habit.toLowerCase()}` : null,
+		(s.climate || []).length ? `khí hậu ${s.climate.join(', ').toLowerCase()}` : null,
+		(s.regions || []).length ? `phân bố ${s.regions.slice(0, 2).join(', ')}` : null,
+	].filter(Boolean);
+	return parts.length ? `${parts.join(', ')}.`.replace(/^./, (c) => c.toUpperCase()) : '';
+}
+
+// Compact measurable traits for card footers, e.g. "Cao 10–20 m · Ø 5–15 cm · Chi Bambusa".
+export function speciesTraits(s) {
+	return [
+		s.height ? `Cao ${s.height}` : null,
+		s.diameter ? `Ø ${s.diameter}` : null,
+		s.genus ? `Chi ${s.genus}` : null,
+	].filter(Boolean);
+}
