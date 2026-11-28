@@ -4,7 +4,8 @@ import PageShell from '../../layouts/PageShell.astro';
 import Photo from '../../components/Photo.astro';
 import Map from '../../components/Map.astro';
 import { fetchSpeciesDetail, fetchSpeciesList } from '../../lib/data';
-import { ChevronRight, Info, Ruler, Maximize2, Sprout, Palette, Thermometer, Globe, BadgeCheck } from '@lucide/astro';
+import { ChevronRight, BadgeCheck } from '@lucide/astro';
+import { groupOf, genusSlug } from '../../lib/groups.mjs';
 
 export async function getStaticPaths() {
   const species = await fetchSpeciesList();
@@ -16,7 +17,7 @@ const species = (await fetchSpeciesDetail(slug!)) as any;
 if (!species) return Astro.redirect('/explorer');
 
 // `> Nguồn:` footers are lifted out of the body by src/lib/remark-sources.mjs.
-const { Content, sourceList: { sources, updated: sourcesUpdated } } = species;
+const { Content, headings = [], sourceList: { sources, updated: sourcesUpdated } } = species;
 
 const speciesPhotos: Record<string, string> = {
   'bambusa-vulgaris': '/images/bamboo_species_vulgaris_1790050701342.jpg',
@@ -26,12 +27,12 @@ const speciesPhotos: Record<string, string> = {
 const photo = speciesPhotos[slug || ''] || species.imageUrl || null;
 
 const quickFacts = [
-  { icon: Ruler, label: 'Chiều cao', value: species.height },
-  { icon: Maximize2, label: 'Đường kính', value: species.diameter },
-  { icon: Sprout, label: 'Dạng mọc', value: (species.growthHabit || []).join(', ') },
-  { icon: Palette, label: 'Màu thân', value: (species.culmColor || []).join(', ') },
-  { icon: Thermometer, label: 'Khí hậu', value: (species.climate || []).join(', ') },
-  { icon: Globe, label: 'Khu vực', value: (species.regions || []).join(', ') },
+  { label: 'Chiều cao', value: species.height },
+  { label: 'Đường kính', value: species.diameter },
+  { label: 'Dạng mọc', value: (species.growthHabit || []).join(', ') },
+  { label: 'Màu thân', value: (species.culmColor || []).join(', ') },
+  { label: 'Khí hậu', value: (species.climate || []).join(', ') },
+  { label: 'Khu vực', value: (species.regions || []).join(', ') },
 ].filter((f) => f.value);
 
 const idCards = species.identification || [];
@@ -39,10 +40,28 @@ const useCards = species.useCards || [];
 const pins = (species.distributionPins || []).map((p: any) => p.pinClass).filter(Boolean);
 const related = species.relatedSpeciesNames || [];
 const stats = [
-  { value: species.contributorCount, label: 'người đóng góp' },
-  { value: species.observationCount, label: 'quan sát' },
-  { value: species.verifiedCount, label: 'bản ghi xác thực' },
-];
+  { value: species.contributorCount, label: 'Người đóng góp' },
+  { value: species.observationCount, label: 'Quan sát' },
+  { value: species.verifiedCount, label: 'Bản ghi xác thực' },
+].filter((s) => s.value != null);
+
+const group = groupOf(species);
+const nameIsLatin = !!species.latin && species.name === species.latin;
+const crumbs = [
+  { label: 'Trang chủ', href: '/' },
+  group && { label: group.label, href: `/explorer?filter=${encodeURIComponent(group.label)}` },
+  species.family && { label: species.family, href: `/taxonomy${group?.key === 'gung' ? '#gung' : ''}`, italic: false },
+  species.genus && { label: species.genus, href: `/genus/${genusSlug(species.genus)}`, italic: true },
+].filter(Boolean) as { label: string; href: string; italic?: boolean }[];
+
+// Wiki table of contents: body h2s + the page-level sections rendered below.
+const toc = [
+  ...headings.filter((h: any) => h.depth === 2).map((h: any) => ({ id: h.slug, text: h.text })),
+  useCards.length > 0 && { id: 'cong-dung-ben-vung', text: 'Công dụng bền vững' },
+  (species.identification || []).length > 0 && { id: 'nhan-dien-nhanh', text: 'Nhận diện nhanh' },
+  (species.relatedSpeciesNames || []).length > 0 && { id: 'loai-lien-quan', text: 'Loài liên quan' },
+  sources.length > 0 && { id: 'nguon-tham-khao', text: 'Nguồn tham khảo' },
+].filter(Boolean) as { id: string; text: string }[];
 
 const classification = [
   { label: 'Họ', value: species.family },
@@ -55,148 +74,164 @@ const classification = [
 ---
 
 <PageShell activePath="/species">
-  <main class="bg-stone-50 pt-24 pb-20">
+  <div class="bg-stone-50 pt-8 pb-20">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <!-- Breadcrumbs -->
-      <nav class="mb-8 flex items-center gap-2 text-sm text-stone-500">
-        <a href="/" class="hover:text-emerald-600">Trang chủ</a>
-        <ChevronRight size={14} />
-        <a href="/explorer" class="hover:text-emerald-600">Loài</a>
-        <ChevronRight size={14} />
-        <span class="font-medium text-stone-900">{species.name}</span>
+      <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-stone-500">
+        {
+          crumbs.map((c) => (
+            <>
+              <a href={c.href} class:list={['hover:text-emerald-700', c.italic && 'italic']}>{c.label}</a>
+              <ChevronRight size={14} aria-hidden="true" />
+            </>
+          ))
+        }
+        <span class="text-stone-900" aria-current="page">{species.name}</span>
       </nav>
 
-      <div class="grid gap-12 lg:grid-cols-12">
-        <!-- Left column: image + classification -->
-        <div class="space-y-8 lg:col-span-5">
-          <div class="aspect-square overflow-hidden rounded-3xl border-4 border-white shadow-2xl">
+      <header class="mb-8 border-b border-stone-200 pb-6">
+        <h1 class:list={['text-4xl font-bold tracking-tight text-stone-900 md:text-5xl', nameIsLatin && 'font-serif italic']}>{species.name}</h1>
+        <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-stone-600">
+          {!nameIsLatin && <span class="font-serif text-xl italic">{species.latin}</span>}
+          {
+            species.verified && (
+              <span class="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700">
+                <BadgeCheck size={16} aria-hidden="true" /> Đã xác thực
+              </span>
+            )
+          }
+        </p>
+        {
+          (species.commonNameVi || species.commonNameEn) && (
+            <p class="mt-1 text-base text-stone-500">
+              {[species.commonNameVi, species.commonNameEn].filter(Boolean).join(' · ')}
+            </p>
+          )
+        }
+      </header>
+
+      <div class="grid gap-10 lg:grid-cols-12">
+        {
+          toc.length > 1 && (
+            <nav aria-label="Mục lục" class="hidden lg:col-span-3 lg:block">
+              <div class="sticky top-24 border-l border-stone-200 pl-4">
+                <h2 class="mb-3 text-sm font-semibold text-stone-900">Mục lục</h2>
+                <ol class="space-y-2 text-sm">
+                  {toc.map((t) => (
+                    <li><a href={`#${t.id}`} class="text-stone-600 hover:text-emerald-700">{t.text}</a></li>
+                  ))}
+                </ol>
+              </div>
+            </nav>
+          )
+        }
+
+        <article class:list={[toc.length > 1 ? 'lg:col-span-9' : 'lg:col-span-12', 'min-w-0']}>
+          <aside aria-label="Thông tin phân loại" class="mb-8 w-full overflow-hidden rounded-lg border border-stone-200 bg-white text-sm md:float-right md:ml-8 md:w-80">
+            <h2 class="bg-emerald-800 px-4 py-2 text-center text-base font-semibold text-white">{species.name}</h2>
             {
               photo ? (
-                <img src={photo} alt={species.name || ''} class="h-full w-full object-cover" />
+                <img src={photo} alt={species.name || ''} width="320" height="320" class="aspect-square w-full object-cover" />
               ) : (
-                <Photo tone={species.photoTone || 'green'} glyph="🎋" class="h-full w-full" />
+                <Photo tone={species.photoTone || 'green'} glyph="🌿" class="aspect-square w-full" />
               )
             }
-          </div>
-
-          <div class="rounded-3xl border border-stone-200 bg-white p-8 shadow-sm">
-            <h2 class="mb-6 flex items-center gap-2 text-xl font-bold text-stone-900">
-              <Info size={20} class="text-emerald-600" />
-              Phân loại khoa học
-            </h2>
-            <div class="space-y-4">
-              {
-                classification.map((item) => (
-                  <div class="flex items-center justify-between border-b border-stone-100 py-3 last:border-0">
-                    <span class="font-medium text-stone-500">{item.label}</span>
-                    <span class="font-bold text-stone-900 italic">{item.value}</span>
-                  </div>
-                ))
-              }
-            </div>
+            <h3 class="border-y border-stone-200 bg-stone-100 px-4 py-1.5 text-center font-semibold text-stone-700">Phân loại khoa học</h3>
+            <dl class="divide-y divide-stone-100">
+              {classification.map((item) => (
+                <div class="grid grid-cols-5 gap-2 px-4 py-1.5">
+                  <dt class="col-span-2 text-stone-500">{item.label}</dt>
+                  <dd class="col-span-3 text-stone-900">
+                    {item.label === 'Chi' ? <a href={`/genus/${genusSlug(item.value)}`} class="text-emerald-800 italic hover:underline">{item.value}</a> : item.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {
+              quickFacts.length > 0 && (
+                <>
+                  <h3 class="border-y border-stone-200 bg-stone-100 px-4 py-1.5 text-center font-semibold text-stone-700">Đặc điểm</h3>
+                  <dl class="divide-y divide-stone-100">
+                    {quickFacts.map((f) => (
+                      <div class="grid grid-cols-5 gap-2 px-4 py-1.5">
+                        <dt class="col-span-2 text-stone-500">{f.label}</dt>
+                        <dd class="col-span-3 text-stone-900 tabular-nums">{f.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </>
+              )
+            }
             {
               (species.synonyms || []).length > 0 && (
-                <div class="mt-6 border-t border-stone-100 pt-6">
-                  <p class="mb-2 text-xs font-bold tracking-widest text-stone-400 uppercase">Đồng nghĩa</p>
-                  <p class="text-sm text-stone-600 italic">{(species.synonyms || []).join('; ')}</p>
-                </div>
+                <>
+                  <h3 class="border-y border-stone-200 bg-stone-100 px-4 py-1.5 text-center font-semibold text-stone-700">Đồng nghĩa</h3>
+                  <p class="px-4 py-2 text-stone-700 italic">{(species.synonyms || []).join('; ')}</p>
+                </>
               )
             }
-          </div>
-        </div>
-
-        <!-- Right column: content -->
-        <div class="lg:col-span-7">
-          <div class="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-center">
-            <div>
-              <h1 class="mb-2 text-4xl font-black text-stone-900 md:text-5xl">
-                {species.name}
-              </h1>
-              <p class="font-serif text-xl text-stone-500 italic">
-                {species.latin}
-              </p>
-              <div class="mt-2 flex flex-wrap items-center gap-3 text-sm text-stone-500">
-                <span>{species.commonNameVi}</span>
-                {species.commonNameEn && <span>· {species.commonNameEn}</span>}
-                {
-                  species.verified && (
-                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">
-                      <BadgeCheck size={14} /> Đã xác thực
-                    </span>
-                  )
-                }
-              </div>
-            </div>
-          </div>
-
-          <!-- Quick facts grid -->
-          <div class="mb-12 grid grid-cols-2 gap-4 md:grid-cols-4">
             {
-              quickFacts.map((f) => {
-                const I = f.icon as any;
-                return (
-                  <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-                    <I size={20} class="mb-3 text-emerald-600" />
-                    <p class="text-xs font-bold tracking-widest text-stone-400 uppercase">{f.label}</p>
-                    <p class="text-lg font-black text-stone-900">{f.value}</p>
-                  </div>
-                );
-              })
+              stats.length > 0 && (
+                <dl class="divide-y divide-stone-100 border-t border-stone-200">
+                  {stats.map((s) => (
+                    <div class="grid grid-cols-5 gap-2 px-4 py-1.5">
+                      <dt class="col-span-3 text-stone-500">{s.label}</dt>
+                      <dd class="col-span-2 text-right text-stone-900 tabular-nums">{s.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )
             }
-          </div>
+          </aside>
 
-          <!-- Profile body -->
-          <div class="mb-12">
-            <h3 class="mb-4 text-2xl font-bold text-stone-900">Hồ sơ loài</h3>
-            <div class="mdx-body max-w-none"><Content /></div>
-          </div>
+          {
+            toc.length > 1 && (
+              <details class="mb-6 rounded-lg border border-stone-200 bg-white lg:hidden">
+                <summary class="cursor-pointer px-4 py-3 text-base font-semibold text-stone-900">Mục lục</summary>
+                <ol class="space-y-2 border-t border-stone-100 px-4 py-3 text-base">
+                  {toc.map((t) => (
+                    <li><a href={`#${t.id}`} class="text-emerald-800 hover:underline">{t.text}</a></li>
+                  ))}
+                </ol>
+              </details>
+            )
+          }
+
+          <div class="mdx-body"><Content /></div>
 
           {
             useCards.length > 0 && (
-              <div class="mb-12">
-                <h3 class="mb-6 text-2xl font-bold text-stone-900">Công dụng bền vững</h3>
-                <div class="grid gap-4 md:grid-cols-2">
+              <section class="clear-both pt-6">
+                <h2 id="cong-dung-ben-vung" class="mb-4 scroll-mt-24 border-b border-stone-200 pb-2 text-2xl font-bold text-stone-900">Công dụng bền vững</h2>
+                <ul class="grid gap-x-8 gap-y-3 md:grid-cols-2">
                   {useCards.map((u: any) => (
-                    <div class="flex items-start gap-4 rounded-2xl border border-stone-200 bg-white p-5">
-                      <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xl">{u.icon}</div>
-                      <div>
-                        <p class="font-bold text-stone-900">{u.title}</p>
-                        <p class="text-sm text-stone-500">{u.subtitle}</p>
-                      </div>
-                    </div>
+                    <li class="flex items-start gap-3">
+                      <span class="text-xl" aria-hidden="true">{u.icon}</span>
+                      <span>
+                        <span class="block font-semibold text-stone-900">{u.title}</span>
+                        <span class="block text-sm text-stone-600">{u.subtitle}</span>
+                      </span>
+                    </li>
                   ))}
-                </div>
-              </div>
+                </ul>
+              </section>
             )
           }
 
           {
             idCards.length > 0 && (
-              <div class="mb-12">
-                <h3 class="mb-6 text-2xl font-bold text-stone-900">Nhận diện nhanh</h3>
+              <section class="clear-both pt-8">
+                <h2 id="nhan-dien-nhanh" class="mb-4 scroll-mt-24 border-b border-stone-200 pb-2 text-2xl font-bold text-stone-900">Nhận diện nhanh</h2>
                 <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
                   {idCards.map((c: any) => (
-                    <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+                    <figure class="overflow-hidden rounded-lg border border-stone-200 bg-white">
                       <Photo tone={c.photoTone || 'green'} glyph={c.glyph} class="aspect-square w-full" />
-                      <p class="p-3 text-center text-xs font-bold text-stone-700">{c.label}</p>
-                    </div>
+                      <figcaption class="p-2 text-center text-sm text-stone-700">{c.label}</figcaption>
+                    </figure>
                   ))}
                 </div>
-              </div>
+              </section>
             )
           }
-
-          <!-- Community stats -->
-          <div class="mb-12 grid grid-cols-3 gap-4">
-            {
-              stats.map((s) => (
-                <div class="rounded-2xl border border-stone-200 bg-white p-5 text-center">
-                  <p class="text-2xl font-black text-stone-900">{s.value ?? '—'}</p>
-                  <p class="mt-1 text-xs font-medium tracking-wider text-stone-400 uppercase">{s.label}</p>
-                </div>
-              ))
-            }
-          </div>
 
           {/* <!-- Distribution map (hidden temporarily) -->
           <div class="mb-12">
@@ -206,51 +241,39 @@ const classification = [
 
           {
             related.length > 0 && (
-              <div class="mb-12">
-                <h3 class="mb-6 text-2xl font-bold text-stone-900">Loài liên quan</h3>
-                <div class="flex flex-wrap gap-3">
+              <section class="clear-both pt-8">
+                <h2 id="loai-lien-quan" class="mb-4 scroll-mt-24 border-b border-stone-200 pb-2 text-2xl font-bold text-stone-900">Loài liên quan</h2>
+                <ul class="flex flex-wrap gap-x-6 gap-y-2">
                   {related.map((n: string) => (
-                    <a
-                      href={`/explorer?q=${encodeURIComponent(n)}`}
-                      class="rounded-xl border border-emerald-200 bg-emerald-100 px-4 py-2 text-sm font-bold text-emerald-800 transition-all hover:bg-emerald-200"
-                    >
-                      🎋 {n}
-                    </a>
+                    <li><a href={`/explorer?q=${encodeURIComponent(n)}`} class="text-emerald-800 italic hover:underline">{n}</a></li>
                   ))}
-                </div>
-              </div>
+                </ul>
+              </section>
             )
           }
 
           {
             sources.length > 0 && (
-              <div class="mb-12">
-                <h3 class="mb-4 text-2xl font-bold text-stone-900">
+              <section class="clear-both pt-8">
+                <h2 id="nguon-tham-khao" class="mb-4 scroll-mt-24 border-b border-stone-200 pb-2 text-2xl font-bold text-stone-900">
                   Nguồn tham khảo
-                  {sourcesUpdated && (
-                    <span class="ml-2 text-sm font-medium text-stone-400">cập nhật {sourcesUpdated}</span>
-                  )}
-                </h3>
-                <ul class="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-white">
+                  {sourcesUpdated && <span class="ml-2 text-sm font-normal text-stone-500">cập nhật {sourcesUpdated}</span>}
+                </h2>
+                <ol class="list-decimal space-y-1.5 pl-6 text-sm text-stone-700">
                   {sources.map((s: { label: string; url: string }) => (
-                    <li class="flex items-baseline gap-3 px-5 py-3 text-sm">
-                      <span class="w-40 shrink-0 font-bold text-stone-700">{s.label}</span>
-                      <a
-                        href={s.url}
-                        class="min-w-0 flex-1 truncate text-emerald-700 hover:underline"
-                        rel="noopener noreferrer"
-                        target="_blank"
-                      >
+                    <li>
+                      <span class="font-semibold">{s.label}</span>{' '}
+                      <a href={s.url} class="break-all text-emerald-700 hover:underline" rel="noopener noreferrer" target="_blank">
                         {s.url.replace(/^https?:\/\//, '')}
                       </a>
                     </li>
                   ))}
-                </ul>
-              </div>
+                </ol>
+              </section>
             )
           }
-        </div>
+        </article>
       </div>
     </div>
-  </main>
+  </div>
 </PageShell>

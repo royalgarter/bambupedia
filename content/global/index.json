@@ -1,12 +1,12 @@
 {
-  "siteTitle": "Bamboo",
-  "siteSubtitle": "Encyclopedia",
+  "siteTitle": "Bambupedia",
+  "siteSubtitle": "Bách khoa Tre & Gừng",
   "brandGlyph": "",
   "hero": {
-    "eyebrow": "Bamboo Encyclopedia & Community",
+    "eyebrow": "Bách khoa Tre & Gừng",
     "heading": "Khám phá thế giới của",
-    "subheading": "Từ taxonomy, hình thái và phân bố đến bộ sưu tập ảnh, quan sát thực địa, ứng dụng và cơ hội phát triển ngành tre.",
-    "searchPlaceholder": "Tên tre, tên khoa học, địa điểm..."
+    "subheading": "Từ taxonomy, hình thái và phân bố đến bộ sưu tập ảnh, quan sát thực địa, ứng dụng của tre và gừng.",
+    "searchPlaceholder": "Tên loài, tên khoa học, địa điểm..."
   },
   "chips": [
     { "icon": "🌱", "label": "Tre mọc bụi", "filterValue": "Mọc bụi" },
@@ -52,7 +52,7 @@
   "statsNote": "*Số liệu minh họa. Khi triển khai thật, các con số phải lấy trực tiếp từ database.",
   "nav": [
     { "label": "Trang chủ", "icon": "leaf", "href": "/" },
-    { "label": "Explorer", "icon": "search", "href": "/explorer" },
+    { "label": "Tra cứu", "icon": "search", "href": "/explorer" },
     { "label": "Phân loại", "icon": "library", "href": "/taxonomy" },
     { "label": "Bản đồ", "icon": "globe", "href": "/map" },
     { "label": "Ứng dụng", "icon": "factory", "href": "/industry" },

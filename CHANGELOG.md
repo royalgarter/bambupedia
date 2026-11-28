@@ -1,5 +1,14 @@
 # Changelog
 
+## [26-11-28] Wiki navigation — Tre & Gừng hai nhóm ngang hàng
+
+- **Nhóm**: `src/lib/groups.mjs` (`GROUPS`, `groupOf`, `buildGenera`, `buildSearchIndex`, `displayName`) — nhóm suy ra từ `family`, không đổi schema CMS.
+- **Nav**: brand lớn hơn, switch `Tre | Gừng` → `/explorer?filter=`, một dòng ≥ xl, ô tìm kiếm (`src/components/site-search.ts` + `/search.json`: bỏ dấu, ưu tiên prefix, `/` để focus, gợi ý chi).
+- **Trang**: `/genus/[slug]` (16 trang chi); `/taxonomy` thêm Zingiberaceae phẳng theo chi (`#gung`); species thành bài wiki (breadcrumb, mục lục từ `##`, taxobox, nguồn đánh số); Explorer thêm bộ lọc "Nhóm thực vật"; thẻ Tre/Gừng trên trang chủ thành link + số loài thật.
+- **Nội dung**: `siteTitle` = Bambupedia, hero/placeholder phủ cả hai nhóm, mô tả Zingiberaceae cập nhật; tên hiển thị ưu tiên tên Việt (hết lặp "Alpinia galanga / Alpinia galanga").
+- **Verify**: `tests/groups.test.mjs` (458 loài có nhóm, search index đủ slug); test + cms + check 0 lỗi + build pass; screenshot desktop + 390px.
+- **Còn lại**: `verify:taxonomy` chỉ gate tre; `topics`/`chips` trong global chưa trang nào dùng; placeholder search bị cắt trên mobile.
+
 ## [26-11-28] Thay TinaCMS bằng Sveltia CMS + chuyển sang Bun
 
 - **CMS**: `public/admin/index.html` (Sveltia 0.265.1) + `config.yml` — backend GitHub `royalgarter/bambupedia`, đăng nhập bằng PAT, mỗi lần lưu là một commit; 10 collection port 1:1 từ schema Tina.

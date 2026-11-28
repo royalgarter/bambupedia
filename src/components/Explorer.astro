@@ -26,7 +26,10 @@ interface Props {
 }
 const { species, initialFilter = '', initialQuery = '', regions = [] } = Astro.props;
 
+import { groupOf } from '../lib/groups.mjs';
+
 const FILTER_GROUPS = [
+  { title: 'Nhóm thực vật', key: 'group', options: ['Tre', 'Gừng'] },
   { title: 'Kích thước', key: 'size', options: ['Nhỏ', 'Vừa', 'Lớn', 'Khổng lồ'] },
   { title: 'Dạng sinh trưởng', key: 'growthHabit', options: ['Bụi', 'Tản'] },
   { title: 'Màu thân', key: 'culmColor', options: ['Xanh', 'Vàng', 'Đen', 'Sọc'] },
@@ -35,6 +38,8 @@ const FILTER_GROUPS = [
 ];
 // hero-chip / topic filter value → filter group + option
 const FILTER_VALUE_MAP: Record<string, { key: string; value: string }> = {
+  'Tre': { key: 'group', value: 'Tre' },
+  'Gừng': { key: 'group', value: 'Gừng' },
   'Mọc bụi': { key: 'growthHabit', value: 'Bụi' },
   'Mọc tản': { key: 'growthHabit', value: 'Tản' },
   'Khổng lồ': { key: 'size', value: 'Khổng lồ' },
@@ -59,6 +64,7 @@ const initialSelected: Record<string, string[]> = mapped ? { [mapped.key]: [mapp
 const enriched = species.map((s) => ({
   ...s,
   useTags: (s.useCards || []).map((u) => u?.title || '').filter(Boolean),
+  group: [groupOf(s as any)?.label].filter(Boolean),
 }));
 ---
 

@@ -2,6 +2,7 @@
 // Reads the species dataset + initial state from #explorer-root data
 // attributes, then renders species cards on every state change.
 import { matchesRegion } from '../lib/explorer-region.mjs';
+import { displayName } from '../lib/groups.mjs';
 
 const root = document.getElementById('explorer-root') as HTMLElement | null;
 if (root) {
@@ -16,6 +17,8 @@ if (root) {
   const urlQuery = urlParams.get('q') || '';
 
   const FILTER_VALUE_MAP_URL: Record<string, { key: string; value: string }> = {
+    'Tre': { key: 'group', value: 'Tre' },
+    'Gừng': { key: 'group', value: 'Gừng' },
     'Mọc bụi': { key: 'growthHabit', value: 'Bụi' },
     'Mọc tản': { key: 'growthHabit', value: 'Tản' },
     'Khổng lồ': { key: 'size', value: 'Khổng lồ' },
@@ -64,6 +67,7 @@ if (root) {
   function cardHtml(s: any): string {
     const tone = s.photoTone === 'dark' ? 'dark' : s.photoTone === 'yellow' ? 'yellow' : '';
     const href = `/species/${s._sys?.filename || ''}`;
+    const label = displayName(s);
     const uses: string[] = s.useTags || [];
     const useBadges = uses
       .slice(0, 2)
@@ -86,8 +90,8 @@ if (root) {
         </a>
         <div class="p-5">
           <div class="mb-4 flex flex-col">
-            <h3 class="mb-0 line-clamp-1 text-xl font-bold text-stone-900">${esc(s.name)}</h3>
-            <p class="m-0 font-serif text-sm italic text-stone-500">${esc(s.latin)}</p>
+            <h3 class="mb-0 line-clamp-1 text-xl font-bold text-stone-900">${esc(label.title)}</h3>
+            ${label.scientific ? `<p class="m-0 font-serif text-sm italic text-stone-500">${esc(label.scientific)}</p>` : ''}
           </div>
 
           ${uses.length ? `<div class="flex flex-wrap gap-2">${useBadges}${more}</div>` : ''}

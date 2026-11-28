@@ -1,10 +1,13 @@
 ---
-// Taxonomy browser — bamboo only (Poaceae › Bambusoideae).
+// Taxonomy browser — Tre (Poaceae › Bambusoideae, full hierarchy) and
+// Gừng (Zingiberaceae › genus, flat: no hand-checked tribe map yet).
 // Hierarchy + descriptions come from content/taxa (CMS); species/genus counts
 // are derived from species frontmatter — see README "Taxonomy data contract".
 // Core logic lives in src/lib/taxonomy-map.mjs (shared with verify:taxonomy).
 import PageShell from '../layouts/PageShell.astro';
 import { loadBambooTaxonomy, type TaxonNode } from '../lib/taxonomy';
+import { listSpecies, listTaxa } from '../lib/data';
+import { buildGenera, displayName, GROUPS } from '../lib/groups.mjs';
 import { TreeDeciduous, ChevronRight, Info, Search, Share2, BookOpen } from '@lucide/astro';
 
 const { root, stats, unplaced, virtualGenera } = await loadBambooTaxonomy();
@@ -17,12 +20,41 @@ const rankLabel: Record<string, string> = {
 	genus: 'Chi',
 };
 
-const tribes = root.children;
+const [allSpecies, taxa] = await Promise.all([listSpecies(), listTaxa()]);
+const gingerGenera = buildGenera(allSpecies).filter((g) => g.group?.key === 'gung');
+const toTaxonSpecies = (sp: any) => ({
+	slug: sp._sys?.filename || '',
+	name: sp.name || '',
+	latin: sp.latin || null,
+	commonNameVi: sp.commonNameVi || null,
+	verified: sp.verified ?? null,
+});
+const gingerFamily: TaxonNode = {
+	name: GROUPS[1].family,
+	rank: 'family',
+	descriptionVi: (taxa as any[]).find((t) => t.name === GROUPS[1].family)?.descriptionVi ?? null,
+	order: null,
+	children: gingerGenera.map((g) => ({
+		name: g.name,
+		rank: 'genus',
+		descriptionVi: null,
+		order: null,
+		children: [],
+		species: g.species.map(toTaxonSpecies),
+		speciesCount: g.species.length,
+		genusCount: 1,
+	})),
+	species: [],
+	speciesCount: gingerGenera.reduce((n, g) => n + g.species.length, 0),
+	genusCount: gingerGenera.length,
+};
+
+const tribes = [...root.children, gingerFamily];
 const statCards = [
-	{ value: stats.species, label: 'Loài' },
-	{ value: stats.genera, label: 'Chi' },
-	{ value: stats.tribes, label: 'Tông' },
-	{ value: stats.subtribes, label: 'Phân tông' },
+	{ value: stats.species, label: 'Loài tre' },
+	{ value: stats.genera, label: 'Chi tre' },
+	{ value: gingerFamily.speciesCount, label: 'Loài gừng' },
+	{ value: gingerFamily.genusCount, label: 'Chi gừng' },
 ];
 
 interface GenusGroup {
@@ -65,10 +97,9 @@ const searchText = (s: { name: string; latin: string | null; commonNameVi: strin
 	<main class="bg-stone-50 pt-24 pb-20">
 		<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 			<div class="mb-10 max-w-4xl">
-				<span class="mb-4 block text-xs font-bold tracking-[0.2em] text-emerald-600 uppercase">Phân loại khoa học</span>
 				<h1 class="mb-6 text-5xl font-black text-stone-900">Cây phân loại học</h1>
 				<p class="text-xl leading-relaxed text-stone-600">
-					Thứ bậc của phân họ Bambusoideae (họ Lúa Poaceae) — đồng bộ với nội dung CMS; số đếm loài tính trực tiếp từ cơ sở dữ liệu loài.
+					Hai nhóm thực vật: tre (phân họ Bambusoideae, họ Poaceae) và gừng (họ Zingiberaceae). Số loài tính trực tiếp từ cơ sở dữ liệu.
 				</p>
 			</div>
 
@@ -130,11 +161,11 @@ const searchText = (s: { name: string; latin: string | null; commonNameVi: strin
 							<input
 								id="taxon-search"
 								type="search"
-								placeholder="Tìm chi hoặc loài (Bambusa, Moso, tre vàng…)"
+								placeholder="Tìm chi hoặc loài (Bambusa, Curcuma, nghệ…)"
 								class="h-12 w-full rounded-xl border border-stone-200 bg-stone-50 pr-4 pl-11 text-sm text-stone-900 transition placeholder:text-stone-400 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-400/40 focus:outline-none"
 							/>
 						</label>
-						<div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Lọc theo tông">
+						<div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Lọc theo nhóm">
 							<button
 								type="button"
 								data-tribe-chip="all"
@@ -167,8 +198,9 @@ const searchText = (s: { name: string; latin: string | null; commonNameVi: strin
 					{
 						tribes.map((tribe) => (
 							<section
-								class="tribe-block rounded-3xl border border-stone-200 bg-white p-6 sm:p-8"
+								class="tribe-block scroll-mt-24 rounded-3xl border border-stone-200 bg-white p-6 sm:p-8"
 								data-tribe={tribe.name.toLowerCase()}
+								id={tribe === gingerFamily ? 'gung' : undefined}
 							>
 								<header class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
 									<div>
@@ -202,6 +234,7 @@ const searchText = (s: { name: string; latin: string | null; commonNameVi: strin
 															<span class="flex min-w-0 items-center gap-2">
 																<ChevronRight size={14} class="shrink-0 text-stone-400 transition-transform group-open:rotate-90" />
 																<span class="truncate font-serif text-base font-bold text-stone-900 italic">{g.name}</span>
+																<a href={`/genus/${g.name.toLowerCase()}`} class="shrink-0 text-sm text-emerald-700 hover:underline">Trang chi</a>
 															</span>
 															<span class="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">{g.speciesCount} loài</span>
 														</summary>
@@ -213,9 +246,8 @@ const searchText = (s: { name: string; latin: string | null; commonNameVi: strin
 																		href={`/species/${sp.slug}`}
 																		class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-2.5 transition hover:bg-emerald-50"
 																	>
-																		<span class="font-medium text-stone-800">{sp.name}</span>
-																		{sp.latin && <span class="min-w-0 truncate font-serif text-sm text-stone-500 italic">{sp.latin}</span>}
-																		{sp.commonNameVi && <span class="text-sm text-stone-400">{sp.commonNameVi}</span>}
+																		<span class="font-medium text-stone-800">{displayName(sp).title}</span>
+																		{displayName(sp).scientific && <span class="min-w-0 truncate font-serif text-sm text-stone-500 italic">{displayName(sp).scientific}</span>}
 																		{sp.verified && (
 																			<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Đã xác thực</span>
 																		)}
@@ -247,7 +279,7 @@ const searchText = (s: { name: string; latin: string | null; commonNameVi: strin
 							<li>Thứ bậc phân loại lấy từ collection <b>taxa</b>, chỉnh sửa qua admin CMS.</li>
 							<li>Số đếm loài tính trực tiếp từ frontmatter của từng file loài.</li>
 							<li>Chi chưa có node được ánh xạ bằng bảng kiểm tra tay (<code class="text-xs">GENUS_TRIBE</code>).</li>
-							<li>Họ Gừng (Zingiberaceae) không nằm trên trang này.</li>
+							<li>Họ Gừng (Zingiberaceae) hiển thị phẳng theo chi; tông/phân họ chưa được kiểm tra tay.</li>
 						</ul>
 						<div class="mt-6 flex flex-wrap gap-3 border-t border-stone-100 pt-6">
 							<a href="/explorer" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100">
@@ -263,13 +295,13 @@ const searchText = (s: { name: string; latin: string | null; commonNameVi: strin
 						<div class="absolute right-0 bottom-0 h-32 w-32 translate-x-1/2 translate-y-1/2 rounded-full bg-emerald-800 opacity-50 blur-2xl transition-transform duration-700 group-hover:scale-150"></div>
 						<h4 class="relative z-10 mb-4 text-xl font-bold">Tra cứu chi tiết</h4>
 						<p class="relative z-10 mb-6 text-sm leading-relaxed text-emerald-100/80">
-							Lọc theo kích thước, màu thân, công dụng và khu vực trong Bamboo Explorer.
+							Lọc theo nhóm, kích thước, công dụng và khu vực.
 						</p>
 						<a
 							href="/explorer"
 							class="relative z-10 flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-black text-emerald-900 transition hover:bg-emerald-50"
 						>
-							<Share2 size={16} /> Mở Bamboo Explorer
+							<Share2 size={16} /> Mở trang tra cứu
 						</a>
 					</div>
 				</aside>

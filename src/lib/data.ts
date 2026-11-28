@@ -94,12 +94,12 @@ export async function fetchGlobal() {
 // -- Species -------------------------------------------------------------------
 export const listSpecies = () => listAll('species', 'name');
 
-/** Species record plus its rendered MDX body (`Content`) and lifted sources. */
+/** Species record plus its rendered MDX body (`Content`), body `headings` (TOC) and lifted sources. */
 export async function fetchSpeciesDetail(slug: string) {
 	const entry = await getEntry('species', slug);
 	if (!entry) return null;
-	const { Content, remarkPluginFrontmatter } = await render(entry);
-	return { ...withSys(entry), Content, sourceList: remarkPluginFrontmatter.sourceList ?? { sources: [], updated: null } };
+	const { Content, headings, remarkPluginFrontmatter } = await render(entry);
+	return { ...withSys(entry), Content, headings, sourceList: remarkPluginFrontmatter.sourceList ?? { sources: [], updated: null } };
 }
 
 // -- Taxa / gallery / community ---------------------------------------------------

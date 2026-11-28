@@ -1,0 +1,82 @@
+---
+// Genus page (wiki category): every species of one genus, derived from
+// species frontmatter via buildGenera (src/lib/groups.mjs).
+import PageShell from '../../layouts/PageShell.astro';
+import { listSpecies, listTaxa } from '../../lib/data';
+import { buildGenera } from '../../lib/groups.mjs';
+import { ChevronRight } from '@lucide/astro';
+
+export async function getStaticPaths() {
+	const [species, taxa] = await Promise.all([listSpecies(), listTaxa()]);
+	return buildGenera(species).map((genus) => ({
+		params: { slug: genus.slug },
+		props: { genus, taxon: (taxa as any[]).find((t) => t.name === genus.name) ?? null },
+	}));
+}
+
+const { genus, taxon } = Astro.props;
+const family = genus.species[0]?.family ?? genus.group?.family ?? '';
+const crumbs = [
+	{ label: 'Trang chủ', href: '/' },
+	{ label: genus.group?.label ?? 'Loài', href: `/explorer?filter=${encodeURIComponent(genus.group?.label ?? '')}` },
+	{ label: family, href: `/taxonomy${genus.group?.key === 'gung' ? '#gung' : ''}` },
+];
+---
+
+<PageShell activePath="/taxonomy">
+	<div class="bg-stone-50 pt-10 pb-20">
+		<div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+			<nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-stone-500">
+				{
+					crumbs.map((c) => (
+						<>
+							<a href={c.href} class="hover:text-emerald-700">{c.label}</a>
+							<ChevronRight size={14} aria-hidden="true" />
+						</>
+					))
+				}
+				<span class="text-stone-900 italic" aria-current="page">{genus.name}</span>
+			</nav>
+
+			<header class="mb-8 border-b border-stone-200 pb-6">
+				<h1 class="font-serif text-5xl font-bold tracking-tight text-stone-900 italic">{genus.name}</h1>
+				<p class="mt-3 max-w-prose text-base leading-relaxed text-stone-600">
+					{taxon?.descriptionVi ?? `Chi ${genus.name} thuộc họ ${family}. Danh sách dưới đây gồm ${genus.species.length} loài trong cơ sở dữ liệu.`}
+				</p>
+			</header>
+
+			<h2 class="mb-4 text-2xl font-bold text-stone-900">Các loài trong chi ({genus.species.length})</h2>
+			<div class="overflow-x-auto rounded-lg border border-stone-200 bg-white">
+				<table class="w-full text-left text-base">
+					<thead class="border-b border-stone-200 bg-stone-100 text-sm text-stone-600">
+						<tr>
+							<th scope="col" class="px-4 py-3 font-semibold">Tên</th>
+							<th scope="col" class="px-4 py-3 font-semibold">Tên khoa học</th>
+							<th scope="col" class="hidden px-4 py-3 font-semibold sm:table-cell">Chiều cao</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-stone-100">
+						{
+							genus.species.map((sp: any) => (
+								<tr class="hover:bg-emerald-50">
+									<td class="px-4 py-3">
+										<a href={`/species/${sp._sys?.filename}`} class="flex items-center gap-3 font-medium text-emerald-800 hover:underline">
+											{sp.imageUrl ? (
+												<img src={sp.imageUrl} alt="" width="40" height="40" loading="lazy" decoding="async" class="h-10 w-10 shrink-0 rounded object-cover" />
+											) : (
+												<span class="photo h-10 w-10 shrink-0 rounded" aria-hidden="true" />
+											)}
+											{sp.commonNameVi || sp.name}
+										</a>
+									</td>
+									<td class="px-4 py-3 font-serif text-stone-700 italic">{sp.latin}</td>
+									<td class="hidden px-4 py-3 text-stone-600 tabular-nums sm:table-cell">{sp.height || '—'}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</PageShell>

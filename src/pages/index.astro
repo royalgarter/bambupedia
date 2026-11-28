@@ -6,6 +6,7 @@ import StatsSection from '../components/StatsSection.astro';
 import SpeciesCard from '../components/SpeciesCard.astro';
 import { fetchGlobal, fetchSpeciesList } from '../lib/data';
 import { readFileSync } from 'node:fs';
+import { groupOf } from '../lib/groups.mjs';
 import { ArrowRight, ChevronRight, Map as MapIcon, Globe2, Sprout, Leaf } from '@lucide/astro';
 
 const global = await fetchGlobal();
@@ -27,6 +28,7 @@ if (featured.length < 3) {
 }
 
 const formatNumber = (n: number) => n.toLocaleString('vi-VN');
+const groupCount = (key: string) => species.filter((s: any) => groupOf(s)?.key === key).length;
 
 let mapPointCount = 0;
 try {
@@ -77,24 +79,24 @@ const heroSubheading =
 					</p>
 				</div>
 				<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-					<div class="flex gap-4 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+					<a href="/explorer?filter=Tre" class="flex gap-4 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 transition-colors hover:border-emerald-300">
 						<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 ring-1 ring-emerald-100">
 							<Leaf size={20} aria-hidden="true" />
 						</div>
 						<div>
-							<p class="font-semibold text-stone-900">Tre</p>
+							<p class="font-semibold text-stone-900">Tre <span class="font-normal text-stone-500 tabular-nums">· {formatNumber(groupCount('tre'))} loài</span></p>
 							<p class="mt-0.5 text-sm leading-relaxed text-stone-600">Đa dạng sinh thái, vật liệu, cảnh quan và sinh kế.</p>
 						</div>
-					</div>
-					<div class="flex gap-4 rounded-2xl border border-amber-100 bg-amber-50/60 p-4">
+					</a>
+					<a href="/explorer?filter=G%E1%BB%ABng" class="flex gap-4 rounded-2xl border border-amber-100 bg-amber-50/60 p-4 transition-colors hover:border-amber-300">
 						<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-amber-700 ring-1 ring-amber-100">
 							<Sprout size={20} aria-hidden="true" />
 						</div>
 						<div>
-							<p class="font-semibold text-stone-900">Gừng & họ Gừng</p>
+							<p class="font-semibold text-stone-900">Gừng & họ Gừng <span class="font-normal text-stone-500 tabular-nums">· {formatNumber(groupCount('gung'))} loài</span></p>
 							<p class="mt-0.5 text-sm leading-relaxed text-stone-600">Gia vị, dược liệu, tinh dầu và giá trị bản địa.</p>
 						</div>
-					</div>
+					</a>
 				</div>
 			</div>
 		</div>

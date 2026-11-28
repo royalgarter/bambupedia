@@ -106,6 +106,10 @@
 	color: var(--color-stone-900);
 	margin: 2rem 0 0.75rem;
 	line-height: 1.25;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid var(--color-stone-200);
+	scroll-margin-top: 6rem;
+	overflow: hidden;
 }
 
 .mdx-body h3 {

@@ -3,6 +3,7 @@
 import '../styles/global.css';
 import { Leaf, Search, Globe, Library, Users, Info, Factory, Microscope, Menu, X, Share2, MessageSquare, Mail, MapPin } from '@lucide/astro';
 import { cn } from '../lib/utils';
+import { GROUPS } from '../lib/groups.mjs';
 
 export interface CmsGlobal {
 	siteTitle?: string | null;
@@ -18,6 +19,8 @@ interface Props {
 
 const { global, activePath = '/' } = Astro.props;
 const nav = global.nav ?? [];
+// Brand already links home, so the desktop bar skips the "/" entry.
+const links = nav.filter((item) => item.href !== '/');
 
 const iconMap: Record<string, any> = {
 	leaf: Leaf,
@@ -49,50 +52,66 @@ const isActive = (href?: string | null) =>
 	</head>
 	<body class="min-h-screen font-sans text-stone-900 selection:bg-emerald-100 selection:text-emerald-900">
 		<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-emerald-700 focus:px-4 focus:py-2 focus:text-white">Bỏ qua điều hướng</a>
-		<nav class="fixed top-0 right-0 left-0 z-50 border-b border-stone-200/80 bg-[rgba(251,250,247,0.85)] backdrop-blur-md">
+		<nav class="fixed top-0 right-0 left-0 z-50 border-b border-stone-200 bg-stone-50">
 			<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-				<div class="flex h-16 items-center justify-between gap-4">
-					<a href="/" class="group flex min-w-0 items-center gap-2.5">
-						<div
-							class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-sm shadow-emerald-900/20 transition-transform group-hover:scale-[1.03]"
-						>
-							{global.brandGlyph || <Leaf size={22} />}
-						</div>
-						<div class="flex min-w-0 flex-col">
-							<span class="truncate text-base font-bold leading-none tracking-tight text-stone-900 sm:text-lg">{global.siteTitle}</span>
-							<span
-								class="truncate text-[10px] font-semibold tracking-[0.14em] text-emerald-700 uppercase"
-							>
-								{global.siteSubtitle}
-							</span>
-						</div>
+				<div class="flex h-16 items-center gap-4">
+					<a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="Trang chủ">
+						<span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-700 text-white">
+							{global.brandGlyph || <Leaf size={20} />}
+						</span>
+						<span class="font-serif text-2xl font-bold tracking-tight text-stone-900">{global.siteTitle ?? 'Bambupedia'}</span>
 					</a>
 
-					<div class="hidden items-center gap-1 lg:flex">
+					<div class="hidden items-center rounded-lg border border-stone-200 bg-white p-0.5 md:flex" role="group" aria-label="Nhóm thực vật">
 						{
-							nav.map((item) => {
-								const IconComp = iconMap[(item.icon || '').toLowerCase()] ?? null;
-								return (
-									<a
-										href={item.href || '/'}
-										class={cn(
-											'flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium transition-colors',
-											isActive(item.href)
-												? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100'
-												: 'text-stone-600 hover:bg-stone-100/80 hover:text-stone-900'
-										)}
-									>
-										{IconComp && <IconComp size={16} aria-hidden="true" />}
-										{item.label}
-									</a>
-								);
-							})
+							GROUPS.map((g) => (
+								<a
+									href={`/explorer?filter=${encodeURIComponent(g.label)}`}
+									class="rounded-md px-3 py-1.5 text-sm font-semibold text-stone-600 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
+								>
+									{g.label}
+								</a>
+							))
 						}
+					</div>
+
+					<div class="hidden items-center gap-0.5 xl:flex">
+						{
+							links.map((item) => (
+								<a
+									href={item.href || '/'}
+									aria-current={isActive(item.href) ? 'page' : undefined}
+									class={cn(
+										'rounded-md px-2 py-2 text-sm font-medium whitespace-nowrap transition-colors',
+										isActive(item.href) ? 'text-emerald-800 underline decoration-2 underline-offset-8' : 'text-stone-600 hover:text-stone-900'
+									)}
+								>
+									{item.label}
+								</a>
+							))
+						}
+					</div>
+
+					<div class="relative ml-auto w-full max-w-xs xl:w-52 xl:shrink-0" id="site-search">
+						<label for="site-search-input" class="sr-only">Tìm loài hoặc chi</label>
+						<Search size={16} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+						<input
+							id="site-search-input"
+							type="search"
+							autocomplete="off"
+							placeholder="Tìm loài, chi…"
+							role="combobox"
+							aria-expanded="false"
+							aria-controls="site-search-results"
+							aria-autocomplete="list"
+							class="h-10 w-full rounded-lg border border-stone-200 bg-white pr-3 pl-9 text-sm text-stone-900 placeholder:text-stone-500 focus:border-emerald-600 focus:outline-none"
+						/>
+						<ul id="site-search-results" role="listbox" class="absolute top-full right-0 mt-1 hidden max-h-96 w-72 sm:left-0 sm:w-auto overflow-auto rounded-lg border border-stone-200 bg-white py-1 shadow-lg"></ul>
 					</div>
 
 					<button
 						id="mobile-nav-toggle"
-						class="inline-flex h-10 w-10 items-center justify-center rounded-xl text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 lg:hidden"
+						class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 xl:hidden"
 						aria-label="Mở menu"
 						aria-expanded="false"
 						aria-controls="mobile-nav"
@@ -103,8 +122,13 @@ const isActive = (href?: string | null) =>
 				</div>
 			</div>
 
-			<div id="mobile-nav" class="hidden border-t border-stone-100 bg-[rgba(251,250,247,0.98)] lg:hidden">
+			<div id="mobile-nav" class="hidden border-t border-stone-200 bg-stone-50 xl:hidden">
 				<div class="mx-auto max-w-7xl space-y-1 px-4 pt-2 pb-5 sm:px-6">
+					<div class="flex gap-2 pb-2 md:hidden">
+						{GROUPS.map((g) => (
+							<a href={`/explorer?filter=${encodeURIComponent(g.label)}`} class="flex-1 rounded-lg border border-stone-200 bg-white py-2.5 text-center text-base font-semibold text-stone-700">{g.label}</a>
+						))}
+					</div>
 					{
 						nav.map((item) => {
 							const IconComp = iconMap[(item.icon || '').toLowerCase()] ?? null;
@@ -112,7 +136,7 @@ const isActive = (href?: string | null) =>
 								<a
 									href={item.href || '/'}
 									class={cn(
-										'flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium transition-colors',
+										'flex items-center gap-3 rounded-lg px-4 py-3 text-base font-medium transition-colors',
 										isActive(item.href) ? 'bg-emerald-50 text-emerald-800' : 'text-stone-700 hover:bg-stone-100'
 									)}
 								>
@@ -139,8 +163,7 @@ const isActive = (href?: string | null) =>
 								{global.brandGlyph || <Leaf size={22} />}
 							</div>
 							<div class="flex flex-col">
-								<span class="text-lg font-bold leading-none text-white">{global.siteTitle}</span>
-								<span class="text-[10px] font-semibold tracking-[0.14em] text-emerald-400 uppercase">{global.siteSubtitle}</span>
+								<span class="font-serif text-2xl font-bold text-white">{global.siteTitle ?? 'Bambupedia'}</span>
 							</div>
 						</a>
 						<p class="max-w-sm text-sm leading-relaxed text-stone-400">
@@ -208,6 +231,7 @@ const isActive = (href?: string | null) =>
 		</footer>
 
 		<script>
+			import '../components/site-search';
 			const toggle = document.getElementById('mobile-nav-toggle');
 			const panel = document.getElementById('mobile-nav');
 			toggle?.addEventListener('click', () => {
