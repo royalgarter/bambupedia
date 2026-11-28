@@ -4,8 +4,12 @@
 --------------------------------------------------------------------------- */
 @import "tailwindcss";
 
+/* Serif-only site. Both families load their Google "vietnamese" subset.
+   --font-sans is Tailwind's default family (body, font-sans), so it carries the
+   text serif; Noto Serif is the unloaded fallback most Android/Linux ship. */
 @theme {
-	--font-serif: "Playfair Display", ui-serif, Georgia, serif;
+	--font-sans: "Source Serif 4", "Noto Serif", Georgia, "Times New Roman", serif;
+	--font-serif: "Playfair Display", "Noto Serif", Georgia, serif;
 }
 
 @layer base {
@@ -21,8 +25,15 @@
 	body {
 		@apply antialiased text-stone-900;
 		background-color: var(--page-bg);
-		font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+		font-family: var(--font-sans);
+		font-optical-sizing: auto;
 		line-height: 1.6;
+	}
+
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-serif);
 	}
 
 	::selection {

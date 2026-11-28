@@ -264,6 +264,10 @@ Plan + source matrix: `docs/.plan/seven-sections.md`.
 - Plain CSS design system ported from the approved wireframe
   (`../bamboo-template-reference.html`) — bamboo greens, cream paper,
   soft shadows, pill chips and bamboo-pattern photo placeholders
+- Type: serif-only — Playfair Display (h1–h3, scientific names) + Source Serif 4
+  (body/UI, optical sizing), Noto Serif fallback; both loaded with the Google
+  `vietnamese` subset. Clipped text (`truncate`/`line-clamp`) is forced to
+  line-height 1.5 so stacked diacritics (Ẩ, Ỗ) are not cut.
 
 ## Content model
 
