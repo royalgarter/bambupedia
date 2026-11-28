@@ -2,7 +2,7 @@
   "name": "Bambusa",
   "rank": "genus",
   "descriptionVi": "Chi tre nhiệt đới mọc bụi, trung tâm đa dạng ở Đông Nam Á",
-  "parent": "content/taxa/bambusinae.json",
+  "parent": "bambusinae",
   "childrenSummary": "B. vulgaris · B. balcooa · B. multiplex · ~120 loài",
   "order": 0
 }

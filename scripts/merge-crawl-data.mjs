@@ -13,8 +13,8 @@
  * preview. Zero npm dependencies.
  *
  * Usage:
- *   node scripts/merge-crawl-data.mjs           # apply
- *   node scripts/merge-crawl-data.mjs --dry     # preview only
+ *   bun scripts/merge-crawl-data.mjs           # apply
+ *   bun scripts/merge-crawl-data.mjs --dry     # preview only
  */
 
 import { readFile, writeFile, readdir } from 'node:fs/promises';

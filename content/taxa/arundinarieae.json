@@ -2,7 +2,7 @@
   "name": "Arundinarieae",
   "rank": "tribe",
   "descriptionVi": "Tre thân gỗ vùng ôn đới",
-  "parent": "content/taxa/bambusoideae.json",
+  "parent": "bambusoideae",
   "childrenSummary": "Phyllostachys và ~30 chi ôn đới khác",
   "order": 0
 }

@@ -8,7 +8,7 @@
 
 const SLUG_RE = /[^a-z0-9]+/g;
 
-/** Scientific name → content/species filename slug (Tina title-slug rules). */
+/** Scientific name → content/species filename slug (title-slug rules). */
 export function slugify(name) {
 	return String(name || '')
 		.toLowerCase()

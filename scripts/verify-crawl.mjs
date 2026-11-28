@@ -18,10 +18,10 @@
  *   - body parses as MDX (a parse failure renders raw markdown on the page)
  *
  * Usage:
- *   node scripts/verify-crawl.mjs                 # report only
- *   node scripts/verify-crawl.mjs --fix           # recrawl affected species + merge missing fields
- *   node scripts/verify-crawl.mjs --fix --dry     # show what --fix would do, change nothing
- *   node scripts/verify-crawl.mjs --json          # machine-readable report
+ *   bun scripts/verify-crawl.mjs                 # report only
+ *   bun scripts/verify-crawl.mjs --fix           # recrawl affected species + merge missing fields
+ *   bun scripts/verify-crawl.mjs --fix --dry     # show what --fix would do, change nothing
+ *   bun scripts/verify-crawl.mjs --json          # machine-readable report
  *
  * Exit code: 0 when nothing is missing, 1 otherwise (CI-friendly).
  */
@@ -30,7 +30,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseMDX } from '@tinacms/mdx';
+import { compileSync } from '@mdx-js/mdx';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -189,13 +189,12 @@ const CHECKS = [
 
 const BODY_PLACEHOLDER = /_\(Chưa có nội dung[^)]*\)_/;
 
-// MDX parse tripwire: a body that fails remark-mdx (e.g. bare `<850`, `KYUM<JPN>`)
-// becomes Tina's invalid_markdown node and renders as raw markdown in a <pre>.
+// MDX parse tripwire: a body that fails MDX compile (e.g. bare `<850`, `KYUM<JPN>`)
+// breaks `astro build` (@astrojs/mdx uses the same compiler).
 function mdxParseError(body) {
 	try {
-		const tree = parseMDX(body, { name: 'body', type: 'rich-text', isBody: true });
-		const bad = JSON.stringify(tree).includes('"invalid_markdown"');
-		return bad ? 'body is not valid MDX (will render raw markdown)' : null;
+		compileSync(body);
+		return null;
 	} catch (e) {
 		return `body MDX parse failed: ${e.message}`;
 	}
@@ -319,7 +318,7 @@ async function main() {
 				for (const k of r.missing) console.log(`    - ${k}`);
 			}
 			const fixableCount = report.filter((r) => r.fixable?.length).length;
-			console.log(`\n→ ${fixableCount} fixable via recrawl: npm run verify -- --fix`);
+			console.log(`\n→ ${fixableCount} fixable via recrawl: bun run verify -- --fix`);
 		}
 	}
 

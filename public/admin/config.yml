@@ -1,0 +1,303 @@
+# Sveltia CMS schema for content/.
+# Slug = file name everywhere; cross-references store file names.
+backend:
+  name: github
+  repo: royalgarter/bambupedia
+  branch: master
+
+media_folder: public/uploads
+public_folder: /uploads
+
+# Shared option lists are YAML anchors defined at first use (&tones, &appTags,
+# &sourcesField, &sectorSlugs); Sveltia warns on unknown root keys.
+
+collections:
+  - name: species
+    label: Species
+    folder: content/species
+    extension: mdx
+    format: frontmatter
+    create: true
+    identifier_field: name
+    slug: "{{name}}"
+    summary: "{{name}} — {{commonNameVi}}"
+    fields:
+      - { name: name, label: Species name, widget: string }
+      - { name: latin, label: Latin / abbreviated name, widget: string, required: false }
+      - { name: commonNameVi, label: Common name (VI), widget: string, required: false }
+      - { name: commonNameEn, label: Common name (EN), widget: string, required: false }
+      - { name: verified, label: Verified, widget: boolean, required: false, default: false }
+      - { name: featured, label: Featured, widget: boolean, required: false }
+      - { name: photoTone, label: Photo tone, widget: select, options: &tones [green, yellow, dark], required: false, default: green }
+      - { name: imageUrl, label: Image URL (hotlinked), widget: string, required: false }
+      - { name: family, label: Family, widget: string, required: false }
+      - { name: subfamily, label: Subfamily, widget: string, required: false }
+      - { name: tribe, label: Tribe, widget: string, required: false }
+      - { name: genus, label: Genus, widget: string, required: false }
+      - { name: speciesEpithet, label: Species epithet, widget: string, required: false }
+      - { name: author, label: Author, widget: string, required: false }
+      - { name: nameStatus, label: Name status, widget: select, options: [Accepted, Synonym, Doubtful], required: false }
+      - { name: synonyms, label: Synonyms, widget: list, required: false }
+      - { name: height, label: Height, widget: string, required: false }
+      - { name: diameter, label: Culm diameter, widget: string, required: false }
+      - { name: size, label: Size, widget: select, multiple: true, required: false, options: [Nhỏ, Vừa, Lớn, Khổng lồ] }
+      - { name: growthHabit, label: Growth habit, widget: select, multiple: true, required: false, options: [Bụi, Tản] }
+      - { name: culmColor, label: Culm color, widget: select, multiple: true, required: false, options: [Xanh, Vàng, Đen, Sọc] }
+      - { name: climate, label: Climate, widget: select, multiple: true, required: false, options: [Nhiệt đới, Cận nhiệt, Ôn đới] }
+      # Free list: content uses values beyond the original options (Châu Á, Châu Phi…).
+      - { name: regions, label: Regions, widget: list, required: false }
+      - name: useCards
+        label: Use cards
+        widget: list
+        required: false
+        summary: "{{fields.icon}} {{fields.title}}"
+        fields:
+          - { name: icon, label: Icon (emoji), widget: string, required: false }
+          - { name: title, label: Title, widget: string, required: false }
+          - { name: subtitle, label: Subtitle, widget: string, required: false }
+      # Source of truth for sector ↔ species (README "Industry data contract").
+      - { name: applicationTags, label: Application tags, widget: select, multiple: true, required: false, options: &appTags [construction, food, fiber, energy, craft, landscape] }
+      - name: identification
+        label: ID quick cards
+        widget: list
+        required: false
+        summary: "{{fields.label}}"
+        fields:
+          - { name: label, label: Label, widget: string, required: false }
+          - { name: glyph, label: Glyph (emoji), widget: string, required: false }
+          - { name: photoTone, label: Photo tone, widget: select, options: *tones, required: false }
+      - name: distributionPins
+        label: Distribution pins
+        widget: list
+        required: false
+        summary: "{{fields.pinClass}}"
+        fields:
+          # TODO: values disagree across schema/content/Map.astro (README "Map data contract").
+          - { name: pinClass, label: Pin class, widget: string, required: false }
+      - { name: relatedSpeciesNames, label: Related species (names), widget: list, required: false }
+      - { name: contributorCount, label: Contributors, widget: number, value_type: int, required: false }
+      - { name: observationCount, label: Observations, widget: number, value_type: int, required: false }
+      - { name: verifiedCount, label: Verified records, widget: number, value_type: int, required: false }
+      - { name: seoDescription, label: SEO description, widget: string, required: false }
+      - { name: body, label: Profile, widget: markdown, required: false }
+
+  - name: taxa
+    label: Taxa
+    folder: content/taxa
+    extension: json
+    format: json
+    create: true
+    identifier_field: name
+    slug: "{{name}}"
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: rank, label: Rank, widget: select, options: [family, subfamily, tribe, subtribe, genus], default: genus }
+      - { name: order, label: Order (display sort), widget: number, value_type: int, required: false }
+      - { name: descriptionVi, label: Description (VI), widget: text, required: false }
+      - { name: parent, label: Parent taxon, widget: relation, collection: taxa, value_field: "{{slug}}", search_fields: [name], display_fields: [name], required: false }
+      - { name: childrenSummary, label: Children summary, widget: string, required: false }
+
+  - name: galleryItem
+    label: Gallery
+    folder: content/gallery
+    extension: json
+    format: json
+    create: true
+    identifier_field: title
+    fields:
+      - { name: title, label: Title, widget: string }
+      # TODO: not rendered yet by src/pages/gallery.astro (pre-existing, all empty).
+      - { name: photo, label: Photo, widget: image, required: false }
+      - { name: photoTone, label: Photo tone, widget: select, options: *tones, required: false }
+      - { name: glyph, label: Glyph (emoji), widget: string, required: false }
+      - { name: metadata, label: Metadata line, widget: string, required: false }
+
+  - name: communityNote
+    label: Community
+    folder: content/community
+    extension: json
+    format: json
+    create: true
+    identifier_field: title
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: icon, label: Icon (emoji), widget: string, required: false }
+      - { name: body, label: Body, widget: text, required: false }
+
+  - name: industrySector
+    label: Industry sectors
+    folder: content/industry/sectors
+    extension: json
+    format: json
+    create: true
+    identifier_field: title
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: iconKey, label: Icon key, widget: select, options: [hardhat, utensils, layers, flame, hammer, trees], required: false }
+      - { name: subtitle, label: Subtitle, widget: string, required: false }
+      - { name: summary, label: Summary, widget: text, required: false }
+      - { name: imageUrl, label: Image URL (hotlinked), widget: string, required: false }
+      - { name: seoDescription, label: SEO description, widget: string, required: false }
+      - name: processSteps
+        label: Value-chain steps
+        widget: list
+        required: false
+        summary: "{{fields.title}}"
+        fields:
+          - { name: title, label: Title, widget: string, required: false }
+          - { name: body, label: Body, widget: text, required: false }
+      - name: marketStats
+        label: Market stats (illustrative + source noted)
+        widget: list
+        required: false
+        summary: "{{fields.value}} {{fields.label}}"
+        fields:
+          - { name: label, label: Label, widget: string, required: false }
+          - { name: value, label: Value, widget: string, required: false }
+          - { name: note, label: Note / estimate caveat, widget: string, required: false }
+      - { name: standards, label: Standards / certifications, widget: list, required: false }
+      # Display order for the species rail; the link itself is species.applicationTags.
+      - { name: featuredSpecies, label: Featured species (display order), widget: relation, collection: species, value_field: "{{slug}}", search_fields: [name], display_fields: [name], multiple: true, required: false }
+      - &sourcesField
+        name: sources
+        label: Sources (label + URL)
+        widget: list
+        required: false
+        summary: "{{fields.label}}"
+        fields:
+          - { name: label, label: Label, widget: string, required: false }
+          - { name: url, label: URL (human-readable page), widget: string, required: false }
+
+  - name: industryProduct
+    label: Industry products
+    folder: content/industry/products
+    extension: json
+    format: json
+    create: true
+    identifier_field: name
+    fields:
+      - { name: name, label: Name, widget: string }
+      - &sectorSlugs
+        name: sectorSlugs
+        label: Sector slugs
+        widget: select
+        multiple: true
+        required: false
+        options: *appTags
+      - { name: form, label: Product form, widget: string, required: false }
+      - { name: description, label: Description, widget: text, required: false }
+      - { name: imageUrl, label: Image URL (hotlinked), widget: string, required: false }
+      - { name: regions, label: Market regions, widget: list, required: false }
+      - { name: standards, label: Standards / certifications, widget: list, required: false }
+      - { name: externalUrl, label: External URL, widget: string, required: false }
+
+  - name: industryOrganization
+    label: Industry organizations
+    folder: content/industry/organizations
+    extension: json
+    format: json
+    create: true
+    identifier_field: name
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: type, label: Type, widget: select, options: [manufacturer, brand, certifier, research, retailer, cooperative], required: false }
+      - *sectorSlugs
+      - { name: country, label: Country, widget: string, required: false }
+      - { name: website, label: Website, widget: string, required: false }
+      - { name: summary, label: Summary, widget: text, required: false }
+      - { name: verified, label: Verified, widget: boolean, required: false }
+
+  - name: industryProject
+    label: Industry projects
+    folder: content/industry/projects
+    extension: json
+    format: json
+    create: true
+    identifier_field: title
+    fields:
+      - { name: title, label: Title, widget: string }
+      - *sectorSlugs
+      - { name: type, label: Type, widget: select, options: [pilot, investment, case-study, policy, infrastructure], required: false }
+      - { name: location, label: Location, widget: string, required: false }
+      - { name: status, label: Status, widget: select, options: [planned, active, completed], required: false }
+      - { name: year, label: Year, widget: number, value_type: int, required: false }
+      - { name: capacity, label: Capacity / scale, widget: string, required: false }
+      - { name: investmentUsd, label: Investment (USD), widget: number, value_type: int, required: false }
+      - { name: summary, label: Summary, widget: text, required: false }
+      - { name: sourceUrl, label: Source URL, widget: string, required: false }
+
+  - name: industryReport
+    label: Industry reports
+    folder: content/industry/reports
+    extension: json
+    format: json
+    create: true
+    identifier_field: title
+    fields:
+      - { name: title, label: Title, widget: string }
+      - *sectorSlugs
+      - { name: category, label: Category, widget: select, options: [market, policy, technical, environmental], required: false }
+      - { name: publishedAt, label: Published (YYYY-MM-DD), widget: string, required: false }
+      - { name: summary, label: Summary, widget: text, required: false }
+      - { name: keyFindings, label: Key findings, widget: list, required: false }
+      - { name: sourceUrl, label: Source URL, widget: string, required: false }
+
+  - name: global
+    label: Global
+    files:
+      - name: global
+        label: Site settings
+        file: content/global/index.json
+        format: json
+        fields:
+          - { name: siteTitle, label: Site title, widget: string, required: false }
+          - { name: siteSubtitle, label: Site subtitle, widget: string, required: false }
+          - { name: brandGlyph, label: Brand glyph (emoji), widget: string, required: false }
+          - name: hero
+            label: Hero
+            widget: object
+            required: false
+            fields:
+              - { name: eyebrow, label: Eyebrow, widget: string, required: false }
+              - { name: heading, label: Heading, widget: string, required: false }
+              - { name: subheading, label: Subheading, widget: text, required: false }
+              - { name: searchPlaceholder, label: Search placeholder, widget: string, required: false }
+          - name: chips
+            label: Quick filter chips
+            widget: list
+            required: false
+            summary: "{{fields.icon}} {{fields.label}}"
+            fields:
+              - { name: icon, label: Icon (emoji), widget: string, required: false }
+              - { name: label, label: Label, widget: string, required: false }
+              - { name: filterValue, label: Filter value (deep link), widget: string, required: false }
+          - name: topics
+            label: Topic cards
+            widget: list
+            required: false
+            summary: "{{fields.title}}"
+            fields:
+              - { name: title, label: Title, widget: string, required: false }
+              - { name: subtitle, label: Subtitle, widget: string, required: false }
+              - { name: glyph, label: Glyph (emoji), widget: string, required: false }
+              - { name: photoTone, label: Photo tone, widget: select, options: *tones, required: false }
+              - { name: filterValue, label: Filter value (deep link), widget: string, required: false }
+          - { name: statsNote, label: Stats note, widget: string, required: false }
+          - name: stats
+            label: Stats
+            widget: list
+            required: false
+            summary: "{{fields.value}} {{fields.label}}"
+            fields:
+              - { name: value, label: Value, widget: string, required: false }
+              - { name: label, label: Label, widget: string, required: false }
+          - { name: featuredSpecies, label: Featured species, widget: relation, collection: species, value_field: "{{slug}}", search_fields: [name], display_fields: [name], multiple: true, required: false }
+          - name: nav
+            label: Navigation
+            widget: list
+            required: false
+            summary: "{{fields.label}}"
+            fields:
+              - { name: label, label: Label, widget: string, required: false }
+              - { name: icon, label: Icon (emoji), widget: string, required: false }
+              - { name: href, label: Href, widget: string, required: false }

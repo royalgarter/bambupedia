@@ -8,7 +8,7 @@
  * the data layer — callers decide where the arrays come from.
  */
 
-/** Allowed ranks, lowercase — matches tina/config.ts options. */
+/** Allowed ranks, lowercase — matches public/admin/config.yml options. */
 export const RANKS = Object.freeze(['family', 'subfamily', 'tribe', 'subtribe', 'genus']);
 
 /**

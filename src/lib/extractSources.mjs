@@ -1,5 +1,5 @@
 /**
- * Lift `> Nguồn: …` source footers out of a Tina rich-text body AST.
+ * Lift `> Nguồn: …` source footers out of a markdown body AST (mdast).
  *
  * Returns a cleaned copy of the AST (footers removed) plus the aggregated
  * sources for a separate "Nguồn tham khảo" section: deduped by URL, first
@@ -12,7 +12,7 @@ const FOOTER_PREFIX = /^Nguồn:\s*/;
 
 function textOf(node) {
 	if (!node) return '';
-	if (node.type === 'text') return node.text || '';
+	if (node.type === 'text') return node.value || '';
 	return (node.children || []).map(textOf).join('');
 }
 
@@ -22,7 +22,7 @@ function isFooter(node) {
 
 function collectLinks(node, out = []) {
 	if (!node || typeof node !== 'object') return out;
-	if (node.type === 'a' && node.url) {
+	if (node.type === 'link' && node.url) {
 		const label = textOf(node).trim();
 		out.push({ label: /^https?:\/\//.test(label) ? labelForUrl(node.url) : label || labelForUrl(node.url), url: humanUrl(node.url) });
 	}
@@ -43,7 +43,7 @@ function stripFooters(node) {
 }
 
 /**
- * @param {any} ast Tina rich-text AST (root node)
+ * @param {any} ast mdast root node
  * @returns {{ ast: any, sources: { label: string, url: string }[], updated: string | null }}
  */
 export function extractSources(ast) {

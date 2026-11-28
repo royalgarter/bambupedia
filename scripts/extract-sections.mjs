@@ -17,9 +17,9 @@
  * empty (the Astro template hides empty sections) instead of being invented.
  *
  * Usage:
- *   node scripts/extract-sections.mjs --list .data/pilot.txt
- *   node scripts/extract-sections.mjs --list .data/pilot.txt --write --concurrency 4
- *   node scripts/extract-sections.mjs --names "Zingiber zerumbet" --write --force
+ *   bun scripts/extract-sections.mjs --list .data/pilot.txt
+ *   bun scripts/extract-sections.mjs --list .data/pilot.txt --write --concurrency 4
+ *   bun scripts/extract-sections.mjs --names "Zingiber zerumbet" --write --force
  */
 
 import { readFile, writeFile, mkdir, access } from 'node:fs/promises';

@@ -2,7 +2,7 @@
   "name": "Bambuseae",
   "rank": "tribe",
   "descriptionVi": "Tre thân gỗ nhiệt đới",
-  "parent": "content/taxa/bambusoideae.json",
+  "parent": "bambusoideae",
   "childrenSummary": "Bambusinae · Guaduinae · Hickeliinae",
   "order": 1
 }

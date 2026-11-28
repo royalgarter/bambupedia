@@ -7,22 +7,20 @@
 
 # Project Orientation (read before any task)
 
-**Bambupedia** — a bamboo encyclopedia: Astro 6 static site + self-hosted TinaCMS,
-served from ONE origin/port (34300) by `server.mjs`.
+**Bambupedia** — a bamboo encyclopedia: fully static Astro 6 site + Sveltia CMS
+(static admin at `/admin/`, GitHub backend), served on port 34300 by `server.mjs`.
 
-**Data flow:** `tina/config.ts` (schema) → `content/` files (species MDX, taxa JSON,
-…) → levelDB datalayer index (built by `npm run build`) → `src/lib/data.ts` loaders
-→ static pages. Admin edits update `content/` + the index; a rebuild is needed to
-show on the live site (preview iframe uses on-demand `/tina-island/[name]` instead).
+**Data flow:** `public/admin/config.yml` (CMS schema) → `content/` files (species MDX,
+taxa JSON, …) → `src/content.config.ts` collections → `src/lib/data.ts` loaders →
+static pages. CMS saves are GitHub commits; publish = `git pull && bun run build`.
 
 **Hard-won facts — do not relearn them:**
-- Datalayer port must stay the default 9000 (hardcoded in `tina/database.ts`); a
-  mismatch silently hangs "Indexing local files".
-- `scripts/patch-tina-datalayer.mjs` (postinstall) patches an upstream connection
-  race in `@tinacms/graphql` (tinacms#7294) — do not remove it.
-- `listSpecies()` must pass `first: -1` (Tina defaults to 50 docs; there are 450+).
-- Astro's own listener is redirected to port 0 in `server.mjs` so only the custom
-  server binds `$PORT` — do not "fix" this.
+- Keep every content key and select value declared in `public/admin/config.yml`
+  so CMS saves cannot lose data; `bun tests/cms.test.mjs` guards this.
+- Keep frontmatter strict YAML: one species once passed Astro but failed the
+  strict `yaml` parser used by `tests/cms.test.mjs`.
+- Species bodies are real MDX: raw `<`/`{` break the build (`bun run verify` catches it).
+- `> Nguồn:` footers are lifted by `src/lib/remark-sources.mjs`, not by the page.
 - `.env` is gitignored; no custom API-key UI. Use `.env.example` conventions.
 
 **Data enrichment:** `scripts/crawl-species.mjs` (primary crawler, output `.data/`),

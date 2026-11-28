@@ -2,7 +2,7 @@
   "name": "Phyllostachys",
   "rank": "genus",
   "descriptionVi": "Chi tre ôn đới mọc tản, quan trọng kinh tế",
-  "parent": "content/taxa/phyllostachyinae.json",
+  "parent": "phyllostachyinae",
   "childrenSummary": "P. edulis (Moso) · P. nigra · ~50 loài",
   "order": 0
 }

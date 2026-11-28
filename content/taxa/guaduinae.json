@@ -2,7 +2,7 @@
   "name": "Guaduinae",
   "rank": "subtribe",
   "descriptionVi": "Phân tông Guaduinae — chi Guadua, tre gỗ Nam Mỹ, thân lớn, dùng trong xây dựng và cảnh quan.",
-  "parent": "content/taxa/bambuseae.json",
+  "parent": "bambuseae",
   "childrenSummary": "Guadua",
   "order": 1
 }

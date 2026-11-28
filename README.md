@@ -1,82 +1,66 @@
 # Bambupedia
 
-**Self-hosted TinaCMS on Astro** — the site and its CMS backend both run from this box.
+**Static Astro site + [Sveltia CMS](https://github.com/sveltia/sveltia-cms)** — a
+bamboo encyclopedia. The CMS is one static page (`public/admin/`) that edits the
+files in `content/` through Git; there is no CMS server, database or index.
 
-Astro edition of the bamboo-encyclopedia: same content model and design system,
-ported to the [tina-astro-starter](https://github.com/tinacms/tina-astro-starter)
-layout (`tina/config.ts` + `tina/__generated__` client + `@tinacms/astro` integration).
-
-- Site: `https://bambupedia.phamthanh.me` (proxied to port **34300**)
-- Admin: `https://bambupedia.phamthanh.me/admin/index.html`
-- Content API: `/api/tina/gql` (same-origin, auth-gated — mounted by `server.mjs`, not an Astro route)
-- Login: username/password (Auth.js) — accounts live in `content/users/index.json`
-  (default `admin` / `bamboo-admin-2026` — **change before exposing publicly**)
-- Env: copy `.env.example` to `.env` (gitignored). `npm start` auto-generates
-  `NEXTAUTH_SECRET` if missing — see `scripts/ensure-env.mjs`
+- Site: `https://bambupedia.phamthanh.me` (static `dist/`, served on port **34300**)
+- Admin: `https://bambupedia.phamthanh.me/admin/` — schema in `public/admin/config.yml`
+- Backend: GitHub repo `royalgarter/bambupedia` (`master`). Every save is a commit.
+- Login: GitHub **personal access token** (fine-grained, this repo only,
+  *Contents: read & write*). Editors must be collaborators on the repo.
+- Env: copy `.env.example` to `.env` (gitignored). Only `SITE_URL` and the
+  crawler/R2 keys live there — the CMS needs no secrets on the server.
 
 ## Quick start
 
 ```bash
-npm install        # Node ≥ 22
-npm run dev        # Tina dev server (4003) + datalayer (9003) + astro dev (34300)
+bun install        # Bun ≥ 1.2
+bun run dev        # astro dev on http://localhost:34300
 ```
 
-- Site: http://localhost:34300
-- Tina admin: http://localhost:34300/admin/index.html
-- Tina dev GraphQL proxy: port 4003 (proxied through astro in dev)
-- Datalayer: port 9003 (levelDB index — do not point the site/tunnel at this)
-
-Local dev mode (`TINA_PUBLIC_IS_LOCAL=true`, already the dev default) skips auth entirely.
+- Admin locally: http://localhost:34300/admin/index.html (dev server needs the
+  explicit file) → "Work with Local Repository"
+  (Chromium) edits this checkout directly, or sign in with a PAT to edit GitHub.
 
 ## Starting fresh (clone → running site)
 
-Do these in order — the datalayer is empty until step 2, so the site cannot serve
-content without it:
-
-1. **Install + bootstrap** — `npm install` (Node ≥ 22). The `postinstall` hook
-   auto-patches the Tina datalayer connection race — do not skip or remove it.
-2. **Build the index** — `npm run build`. Runs `tinacms build` (levelDB index +
-   admin assets + generated client) → `astro build` → bundles the Tina backend.
-   If it hangs at "Indexing local files", see Troubleshooting below.
-3. **Environment** — `cp .env.example .env`. `NEXTAUTH_SECRET` is auto-generated
-   by `npm start`. Local dev (`TINA_PUBLIC_IS_LOCAL=true`, the default) skips auth.
-   For public/prod: set `NEXTAUTH_URL` + `SITE_URL` and `TINA_PUBLIC_IS_LOCAL=false`.
-4. **Run** — dev: `npm run dev`; prod: `npm start` (after a build). Same port,
-   one origin: site at `/`, admin at `/admin/index.html`.
-5. **Change the default CMS login** — `content/users/index.json` ships with
-   `admin / bamboo-admin-2026`. Change it before exposing via tunnel
-   (`cloudflared tunnel --url http://localhost:34300`).
-6. **Optional: data enrichment** — the crawlers (see "Data crawlers" below) are
+1. **Install** — `bun install` (Bun ≥ 1.2).
+2. **Environment** — `cp .env.example .env`; set `SITE_URL` for production.
+3. **Build** — `bun run build` (plain `astro build`; content is read straight
+   from `content/` via Astro content collections, `src/content.config.ts`).
+4. **Run** — dev: `bun run dev`; prod: `bun run start` serves `dist/` on 34300.
+   All tooling runs on **Bun** (`bun run <script>`; scripts are plain ESM, Node ≥ 22.9
+   also works). Build ≈ 12 s for ~460 pages; `bun run test` runs every tripwire
+   in `tests/` + the taxonomy gate in ~1 s; `bun run check` type-checks.
+5. **Optional: data enrichment** — the crawlers (see "Data crawlers" below) are
    independent of the site build and never block it:
    ```bash
-   npm run crawl                      # enrich existing species → .data/
-   npm run merge-crawl                # merge results into content/species frontmatter
-   npm run build && npm start         # rebuild to see enriched cards
-   npm run plantwiki -- <genus> all   # only when adding new genera
+   bun run crawl                      # enrich existing species → .data/
+   bun run merge-crawl                # merge results into content/species frontmatter
+   bun run build && bun run start         # rebuild to see enriched cards
+   bun run plantwiki -- <genus> all   # only when adding new genera
    ```
-
-Sanity check after step 4: load `/`, open `/admin/index.html`, save one edit,
-then rebuild (`npm run build`) and confirm the edit on the live page.
 
 ### Data enrichment workflow (crawling + merging)
 
-`npm run crawl` walks every species in `content/species/*.mdx` through ~10
+`bun run crawl` walks every species in `content/species/*.mdx` through ~10
 public APIs (OneZoom, GBIF, Wikidata, Wikipedia, EoL, …) with a 300ms polite
 delay — expect **1.5–3 hours** for the full ~450 species on the first run.
 It is interruptible and resumable: every response is cached in `.data/raw/`,
 so re-running picks up where it left off and a partial crawl is fine.
 
 ```bash
-npm run crawl                            # full run (resumable)
-npm run crawl -- --names "Bambusa vulgaris"   # targeted run — minutes
-npm run verify                           # report species with missing information
-npm run verify -- --fix                  # recrawl affected species + fill missing fields
-npm run verify -- --fix --dry            # preview the fix pass without changing anything
-npm run merge-crawl -- --dry             # preview what would change
-npm run merge-crawl                      # apply to content/species/*.mdx
+bun run crawl                            # full run (resumable)
+bun run crawl -- --names "Bambusa vulgaris"   # targeted run — minutes
+bun run verify                           # report species with missing information
+bun run verify -- --fix                  # recrawl affected species + fill missing fields
+bun run verify -- --fix --dry            # preview the fix pass without changing anything
+bun run merge-crawl -- --dry             # preview what would change
+bun run merge-crawl                      # apply to content/species/*.mdx
 ```
 
-`npm run verify` checks every `content/species/*.mdx` for missing
+`bun run verify` checks every `content/species/*.mdx` for missing
 `imageUrl`, `commonNameEn`/`commonNameVi`, `family`, `genus`, `height`,
 `diameter`, or a placeholder-only body. A gap is only reported as fixable when the crawled data
 in `.data/species/` actually has a value for it — species whose sources simply
@@ -85,7 +69,7 @@ affected slugs only (`--force` when a record exists but is incomplete), then
 writes the missing frontmatter fields (still never overwriting editor-written
 values). Exit code is 1 when anything is missing, so it can gate CI.
 
-`npm run merge-crawl` fills only MISSING frontmatter fields (never overwrites
+`bun run merge-crawl` fills only MISSING frontmatter fields (never overwrites
 what editors wrote): `height` parsed from the full Wikipedia article
 (elevations are rejected: >50 m, thousands notation like "1,100 m" (=1100),
 and "0–X m" ranges — plants have no zero lower bound), `diameter`
@@ -101,51 +85,39 @@ cards — that is honest data, not a bug.
 
 ## Editing flow
 
-Saves through the admin write to `content/` via the FilesystemBridge and update
-the levelDB index. Public pages are **prerendered static HTML** (`output: 'static'`),
-so a rebuild (`npm run build`) is needed for edits to appear on the live site.
-Inside the admin preview iframe, pages re-fetch through the on-demand
-`/tina-island/[name]` route (`prerender = false`) so the editor overlay works live.
+1. Editor opens `/admin/`, signs in with a GitHub PAT, edits an entry.
+2. Sveltia commits the changed file to `master` on GitHub.
+3. On the server: `git pull && bun run build && bun run start` (manual — no webhook).
 
-The data layer requires the index built by `tinacms build` — always run
-`npm run build` after cloning or changing the schema.
+Public pages are **prerendered static HTML** (`output: 'static'`), so step 3 is
+what publishes an edit. There is no live preview/overlay on the site itself;
+Sveltia's own preview pane shows the entry while editing.
+
+Species bodies are MDX rendered by `@astrojs/mdx`. The remark plugin
+`src/lib/remark-sources.mjs` lifts `> Nguồn:` footers out of the body into the
+"Nguồn tham khảo" list (see below).
 
 ## Production
 
 ```bash
-npm run build   # tinacms build (index + admin assets) → astro build → bundle dist/server/tina-backend.mjs
-npm start       # server.mjs: serves dist/ + /api/tina/* on PORT (default 34300)
-npm run prod    # build + start
+bun run build   # astro build → dist/
+bun run start       # server.mjs: static file server for dist/ on PORT (default 34300)
+bun run prod    # build + start
 ```
 
-`server.mjs` is a plain Node http server: it routes `/api/tina/*` to the
-TinaNodeBackend (bundled to `dist/server/tina-backend.mjs` because it needs Node
-req/res and the generated database client) and everything else to the
-`@astrojs/node` standalone entry. Everything is served from **one origin on one
-port** — exactly what a reverse proxy or tunnel wants.
-
-### Cloudflare tunnel
-
-Point the tunnel at the site port, not at Tina's internal ports:
+`server.mjs` is a dependency-free static server (Node `http` + `fs`). Point the
+reverse proxy / tunnel at it:
 
 ```bash
 cloudflared tunnel --url http://localhost:34300
 ```
 
-- ✅ `34300` — site + `/admin` + `/api/tina` (dev and prod)
-- ❌ `4003` — Tina dev GraphQL server (internal)
-- ❌ `9003` — datalayer (internal)
-
-For prod auth, set `NEXTAUTH_URL` and `SITE_URL` to your public URL in `.env`
-and make sure `TINA_PUBLIC_IS_LOCAL=false` — `NEXTAUTH_SECRET` is generated
-automatically by `npm start` when missing.
-
 ## Data crawlers (`scripts/`)
 
 Five self-contained crawlers enrich the site with public biodiversity data.
-None need npm dependencies (Node ≥ 18 built-in `fetch`). Their outputs are
+None need dependencies (built-in `fetch`; run with `bun`). Their outputs are
 data-prep artifacts and are gitignored — the site reads content through the
-Tina datalayer; crawler output feeds it via targeted fields (e.g. `imageUrl`).
+content collections; crawler output feeds it via targeted fields (e.g. `imageUrl`).
 
 ### `crawl-species.mjs` — primary species crawler (OneZoom-first chain)
 
@@ -176,11 +148,11 @@ aggressively (429); the response cache + retries handle this — just re-run.
 Source list per the team notes in `../public_api.md`.
 
 ```bash
-npm run crawl                                  # all species from content/species/*.mdx
-npm run crawl -- --names "Bambusa vulgaris"    # specific species
-npm run crawl -- --langs en,vi,fr,zh           # extra languages
-npm run crawl -- --force                       # bypass cache
-npm run crawl -- --out /tmp/x --delay 500      # custom output dir / rate limit
+bun run crawl                                  # all species from content/species/*.mdx
+bun run crawl -- --names "Bambusa vulgaris"    # specific species
+bun run crawl -- --langs en,vi,fr,zh           # extra languages
+bun run crawl -- --force                       # bypass cache
+bun run crawl -- --out /tmp/x --delay 500      # custom output dir / rate limit
 ```
 
 The OneZoom public key (0) allows 5 taxa/request — pass a real key via
@@ -194,14 +166,14 @@ species list, and can push results into the CMS:
 
 - Crawls a genus → writes full JSON records to `data/plantwiki/species/`
 - `--sync-map` — regenerates the map dataset `data/plantwiki/map/species_data.js`
-- `--to-astro` — exports crawled records into `content/species/*.mdx` (Tina format)
+- `--to-astro` — exports crawled records into `content/species/*.mdx` (frontmatter MDX)
 - `--sync-map --to-astro` — both in one pass
 
 ```bash
-npm run plantwiki -- Curcuma 3        # crawl 3 species of genus Curcuma
-npm run plantwiki -- Curcuma all      # crawl the whole genus
-npm run plantwiki:map                 # regenerate map dataset only
-npm run plantwiki:astro               # sync map + export records into the CMS
+bun run plantwiki -- Curcuma 3        # crawl 3 species of genus Curcuma
+bun run plantwiki -- Curcuma all      # crawl the whole genus
+bun run plantwiki:map                 # regenerate map dataset only
+bun run plantwiki:astro               # sync map + export records into the CMS
 ```
 
 ### `plantwiki-phenomics.js` — AI phenomics extraction
@@ -212,9 +184,9 @@ already populated unless `--force`). Requires `GEMINI_API_KEY` in the
 environment (or `--key`). System prompt lives in `tasks/phenomics_extraction.md`.
 
 ```bash
-npm run phenomics -- paper.pdf "Zingiber zerumbet"            # extract + merge
-npm run phenomics -- paper.pdf 3946339 -o phenomics.json      # save to file only
-npm run phenomics -- paper.pdf "Zingiber zerumbet" --dry-run  # preview changes
+bun run phenomics -- paper.pdf "Zingiber zerumbet"            # extract + merge
+bun run phenomics -- paper.pdf 3946339 -o phenomics.json      # save to file only
+bun run phenomics -- paper.pdf "Zingiber zerumbet" --dry-run  # preview changes
 ```
 
 ### `fetch-sources.mjs` + `extract-sections.mjs` — fill all 7 body sections
@@ -253,32 +225,28 @@ AST and shows them as one **"Nguồn tham khảo"** list at the bottom of
 crawler footers stay inline in the body.
 
 ```bash
-node scripts/fetch-sources.mjs --list .data/pilot.txt --force
-node scripts/extract-sections.mjs --list .data/pilot.txt                    # report only (~5 min for 30)
-node scripts/extract-sections.mjs --list .data/pilot.txt --write            # write bodies
-node scripts/extract-sections.mjs --list .data/pilot.txt --concurrency 4    # parallel species
+bun scripts/fetch-sources.mjs --list .data/pilot.txt --force
+bun scripts/extract-sections.mjs --list .data/pilot.txt                    # report only (~5 min for 30)
+bun scripts/extract-sections.mjs --list .data/pilot.txt --write            # write bodies
+bun scripts/extract-sections.mjs --list .data/pilot.txt --concurrency 4    # parallel species
 ```
 
-Sections never touch `tina/config.ts` — they live in the existing `body` field.
+Sections never touch `public/admin/config.yml` — they live in the existing `body` field.
 Plan + source matrix: `docs/.plan/seven-sections.md`.
 
 ### Other scripts
 
-- `ensure-env.mjs` — auto-generates `NEXTAUTH_SECRET` (runs on `npm start`)
 - `merge-crawl-data.mjs` — merge crawler output into CMS frontmatter (missing fields only)
 - `enrich-species-use-cards.mjs` — hand-curated `applicationTags` + `useCards` map for industry sectors (dry-run default, `--write` to apply)
-- `verify-crawl.mjs` — completeness check + targeted recrawl fix pass (`npm run verify`)
-- `build-tina-backend.mjs` — esbuild bundle of the Tina backend (part of `npm run build`)
-- `start-prod.mjs` — production launcher (`npm start`)
-- `patch-tina-datalayer.mjs` — postinstall fix for the Tina datalayer connection race (see Troubleshooting)
-- `kill.mjs` — stop dev servers (`npm run kill`)
+- `verify-crawl.mjs` — completeness check + targeted recrawl fix pass (`bun run verify`)
+- `kill.mjs` — stop dev servers (`bun run kill`)
 - `screenshot.mjs` — page screenshots for visual checks
 
 ## Stack
 
-- Astro 6 (`output: 'static'` + `@astrojs/node` standalone adapter)
-- TinaCMS 3.x self-hosted: `@tinacms/datalayer` (levelDB + FilesystemBridge),
-  `tinacms-authjs` (Auth.js username/password), `@tinacms/astro` integration
+- Astro 6 (`output: 'static'`, content collections + `@astrojs/mdx`)
+- Sveltia CMS (static admin, GitHub backend, PAT login) — loaded from unpkg,
+  version pinned in `public/admin/index.html`
 - Plain CSS design system ported from the approved wireframe
   (`../bamboo-template-reference.html`) — bamboo greens, cream paper,
   soft shadows, pill chips and bamboo-pattern photo placeholders
@@ -297,7 +265,6 @@ Plan + source matrix: `docs/.plan/seven-sections.md`.
 | `industryProject` | `content/industry/projects/*.json` | Projects, pilots and investment cases |
 | `industryReport` | `content/industry/reports/*.json` | Market/technical reports and analyses |
 | `global` | `content/global/index.json` | Site title, tagline, hero, stats, nav |
-| `TinaUserCollection` | `content/users/index.json` | CMS login accounts (self-hosted auth) |
 
 ### Taxonomy data contract
 
@@ -308,7 +275,7 @@ Source-of-truth split for `/taxonomy` (plan: `docs/.plan/taxonomy.md`):
 - **`taxa` JSON is authoritative for hierarchy and prose** — ranks, `parent`
   references, `order` (display sort), `descriptionVi`.
 - **Ranks are lowercase** (`family` / `subfamily` / `tribe` / `subtribe` /
-  `genus`) — both in the JSON and in `tina/config.ts` options. Mixed-case ranks
+  `genus`) — both in the JSON and in `public/admin/config.yml` options. Mixed-case ranks
   from older admin entries are normalised at read time in `src/lib/taxonomy.ts`.
 - **Scope is bamboo only**: the page renders the `Poaceae › Bambusoideae`
   subtree. Non-bamboo nodes (e.g. `Zingiber` → `Zingiberaceae`) may exist in
@@ -317,7 +284,7 @@ Source-of-truth split for `/taxonomy` (plan: `docs/.plan/taxonomy.md`):
   `src/lib/taxonomy-map.mjs` (hand-checked, shared by the page via
   `src/lib/taxonomy.ts` and by `verify:taxonomy`) fills gaps left by species
   frontmatter (264/267 bamboo species have no `tribe` field).
-- Verification gate: `npm run verify:taxonomy` (`scripts/verify-taxonomy.mjs`) —
+- Verification gate: `bun run verify:taxonomy` (`scripts/verify-taxonomy.mjs`) —
   no orphan genera, no non-bamboo genus under `Bambusoideae`, resolvable
   parents, valid ranks, counts sum to the bamboo species total.
 
@@ -326,9 +293,8 @@ Source-of-truth split for `/taxonomy` (plan: `docs/.plan/taxonomy.md`):
 Source-of-truth split for `/industry` (plan: `docs/.plan/industry.md`):
 
 - **Slug = file name** (`_sys.filename`). Every cross-reference between
-  industry collections is a `string[]` of slugs (`sectorSlugs`) — Tina's
-  `reference` type does not support `list: true` in this version (same
-  constraint as `global.featuredSpecies`).
+  industry collections is a `string[]` of slugs (`sectorSlugs`), edited in the CMS as `relation` widgets
+  (same pattern as `global.featuredSpecies`).
 - **`industrySector` is authoritative for sector content** — `title`,
   `iconKey`, `summary`, `processSteps`, `marketStats`, `standards`,
   `featuredSpecies` (display order for the species rail), `sources`.
@@ -341,8 +307,8 @@ Source-of-truth split for `/industry` (plan: `docs/.plan/industry.md`):
 - **Market figures are illustrative with sources** — seed data carries
   `sources` (human-readable links, never raw API endpoints) and the UI
   labels estimates as such. Never present seed numbers as audited figures.
-- Every industry loader passes `first: -1` (Tina's 50-document default).
-- Verification gate: `node tests/industry.test.mjs` — unique sector slugs,
+- Loaders read every file (no pagination limits).
+- Verification gate: `bun tests/industry.test.mjs` — unique sector slugs,
   resolvable `sectorSlugs`/`applicationTags`, ROI math tripwire.
 
 ### Map data contract
@@ -350,7 +316,7 @@ Source-of-truth split for `/industry` (plan: `docs/.plan/industry.md`):
 Source-of-truth split for `/map` (plan: `docs/.plan/map.md`):
 
 - **`data/plantwiki/map/species_data.js` is authoritative for coordinates** —
-  regenerated by `npm run plantwiki:map`. ~1.395 of ~1.762 records carry
+  regenerated by `bun run plantwiki:map`. ~1.395 of ~1.762 records carry
   `coordinates: [lat, lng]`, **all inside the Vietnam bbox** (no global
   coordinates exist yet). Parse pattern: slice the `[`…`]` array out of the
   `window.PLANTWIKI_SPECIES = …` file (same as the homepage point count).
@@ -376,7 +342,7 @@ Source-of-truth split for `/map` (plan: `docs/.plan/map.md`):
 - Known debt (`TODO:`): `distributionPins` schema options (`pin--a…pin--f`)
   disagree with content values (`p1…p4`) and `Map.astro` keys (`p1…p6`);
   the distribution map on species profiles is commented out.
-- Verification gate: `node tests/map.test.mjs` — projection bounds,
+- Verification gate: `bun tests/map.test.mjs` — projection bounds,
   province normalisation, dataset↔slug join floor, region pin coverage.
 
 ## Pages
@@ -401,34 +367,23 @@ Source-of-truth split for `/map` (plan: `docs/.plan/map.md`):
 
 ## Troubleshooting
 
-**`tinacms build`/`dev` hangs forever at "Indexing local files" (~0% CPU)**
+**Admin: "Work with Local Repository" button missing** — needs a Chromium browser
+(File System Access API). Use the PAT sign-in elsewhere.
 
-Two causes, both addressed in this repo:
-1. The datalayer port must match the one hardcoded in `tina/database.ts`
-   (`createLocalDatabase()` defaults to 9000). A `--datalayer-port` flag pointing
-   elsewhere makes the index client talk to a port nobody listens on and every
-   operation queues silently. Keep the scripts on the default.
-2. Upstream race: the CLI client connects before the datalayer server's
-   `listen()` completes; a lost race (ECONNREFUSED) is swallowed with no retry
-   (tinacms/tinacms#7294 — Node ≥25 loses it almost every run). Fixed by
-   `scripts/patch-tina-datalayer.mjs`, which runs on `postinstall` and patches
-   every installed `@tinacms/graphql` copy to retry the connection.
+**Build fails "Could not parse MDX"** — a species body has raw `<` or `{`. Escape
+it; `bun run verify` runs the same MDX compile as a tripwire.
 
 ## Project layout
 
 ```
-server.mjs                  # prod server: /api/tina/* → Tina backend, rest → Astro
-server/tina-backend.mjs     # TinaNodeBackend + AuthJS provider (bundled by build)
+server.mjs                  # prod static server for dist/
+public/admin/               # Sveltia CMS: index.html + config.yml (schema)
 scripts/                    # see "Data crawlers" + "Other scripts" above
   crawl-species.mjs         # biodiversity API crawler → .data/
   plantwiki.js              # genus crawler + exporter into content/species
   plantwiki-phenomics.js    # Gemini PDF → phenomics extractor
   screenshot.mjs            # page screenshots
-tina/
-  config.ts                 # schema + self-hosted config (admin → /api/tina/gql)
-  database.ts               # createLocalDatabase() — levelDB + FilesystemBridge
-  __generated__/            # generated client (gitignored — built by tinacms)
-src/lib/data.ts             # per-collection loaders via the database client
-src/pages/tina-island/      # on-demand island refetch route (live editing)
+src/content.config.ts       # Astro content collections over content/
+src/lib/data.ts             # per-collection loaders (getCollection)
 content/                    # all editable content
 ```

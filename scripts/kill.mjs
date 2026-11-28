@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 /**
  * Kills every process this repo's dev/prod stack can leave listening
- * (astro dev, tinacms dev/server:start, node server.mjs, the datalayer
- * server) so a fresh `npm run dev` / `npm start` doesn't hit EADDRINUSE.
+ * (astro dev, server.mjs) so a fresh `bun run dev` / `bun run start` doesn't hit EADDRINUSE.
  */
 import { execSync } from 'node:child_process';
 
-const PORTS = [34300, 34301, 34302, 34303, 4001, 4003, 9000, 9003];
+const PORTS = [34300, 34301, 34302, 34303];
 
 function pidsOnPort(port) {
   try {
@@ -29,7 +28,7 @@ function pidsByPattern(pattern) {
 
 const pids = new Set();
 for (const port of PORTS) for (const pid of pidsOnPort(port)) pids.add(pid);
-for (const pattern of ['node .*server\\.mjs', 'tinacms (dev|server:start)', 'astro dev']) {
+for (const pattern of ['(node|bun) .*server\\.mjs', 'astro dev']) {
   for (const pid of pidsByPattern(pattern)) pids.add(pid);
 }
 

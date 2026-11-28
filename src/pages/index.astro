@@ -4,7 +4,6 @@ import PageShell from '../layouts/PageShell.astro';
 import Hero from '../components/Hero.astro';
 import StatsSection from '../components/StatsSection.astro';
 import SpeciesCard from '../components/SpeciesCard.astro';
-import { tinaField } from '@tinacms/astro/tina-field';
 import { fetchGlobal, fetchSpeciesList } from '../lib/data';
 import { readFileSync } from 'node:fs';
 import { ArrowRight, ChevronRight, Map as MapIcon, Globe2, Sprout, Leaf } from '@lucide/astro';
@@ -156,7 +155,7 @@ const heroSubheading =
 	<section class="border-y border-stone-200/70 bg-[#f7f5f0] py-16 md:py-20">
 		<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 			<div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
-				<div data-tina-field={tinaField(global, 'statsNote')}>
+				<div>
 					<h2 class="text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">Bản đồ phân bố & ghi nhận</h2>
 					<p class="mt-4 text-base leading-relaxed text-stone-600 sm:text-lg">
 						Xem các điểm phân bố, vùng sinh trưởng và dữ liệu không gian của loài. Bản đồ giúp kết nối hồ sơ phân loại với bối cảnh địa lý thực tế.

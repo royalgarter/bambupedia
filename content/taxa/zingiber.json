@@ -2,7 +2,7 @@
   "name": "Zingiber",
   "rank": "genus",
   "descriptionVi": "Chi gừng điển hình của họ Zingiberaceae — không thuộc phân họ tre (Bambusoideae) nhưng được đưa vào cơ sở dữ liệu để so sánh và tra cứu. Gồm khoảng 150 loài phân bố từ Nam Á đến Đông Nam Á, trong đó nhiều loài (gừng, riềng tía, bồn bồn) là cây dược liệu và gia vị quan trọng ở Việt Nam.",
-  "parent": "content/taxa/zingiberaceae.json",
+  "parent": "zingiberaceae",
   "childrenSummary": "Z. officinale · Z. purpureum · Z. zerumbet · ~150 loài",
   "order": 0
 }

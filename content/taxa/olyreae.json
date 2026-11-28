@@ -2,7 +2,7 @@
   "name": "Olyreae",
   "rank": "tribe",
   "descriptionVi": "Tre thân thảo",
-  "parent": "content/taxa/bambusoideae.json",
+  "parent": "bambusoideae",
   "childrenSummary": "Buergersiochloa · Olyra · ...",
   "order": 2
 }

@@ -18,11 +18,11 @@
  *   .data/raw/<source>/<id>.json  raw responses (cache; re-runs skip network)
  *
  * Usage:
- *   node scripts/crawl-species.mjs                     # names from content/species/*.mdx
- *   node scripts/crawl-species.mjs --names "Bambusa vulgaris, Phyllostachys edulis"
- *   node scripts/crawl-species.mjs --force             # ignore raw cache
- *   node scripts/crawl-species.mjs --langs en,vi,fr
- *   node scripts/crawl-species.mjs --out /tmp/species-data
+ *   bun scripts/crawl-species.mjs                     # names from content/species/*.mdx
+ *   bun scripts/crawl-species.mjs --names "Bambusa vulgaris, Phyllostachys edulis"
+ *   bun scripts/crawl-species.mjs --force             # ignore raw cache
+ *   bun scripts/crawl-species.mjs --langs en,vi,fr
+ *   bun scripts/crawl-species.mjs --out /tmp/species-data
  *
  * Requires Node >= 18 (global fetch). Zero npm dependencies.
  */
@@ -57,7 +57,7 @@ const TIMEOUT_MS = Number(argOf('--timeout', '25000'));
 const OZ_KEY = argOf('--onezoom-key', '0');
 const OZ_BATCH = OZ_KEY === '0' ? 5 : 100;
 
-const UA = 'bamboo-encyclopedia-crawler/1.0 (TinaCMS theme; contact: local dev)';
+const UA = 'bamboo-encyclopedia-crawler/1.0 (contact: local dev)';
 
 // Recorded in .data/index.json — must be declared before main() uses it.
 const SOURCE_LIST = ['opentree-tnrs', 'onezoom-otts2identifiers', 'onezoom-otts2vns', 'onezoom-node_images', 'onezoom-popularity', 'gbif', 'gbif-match-fallback', 'wikidata', 'wikipedia', 'eol', 'iucn-url', 'wikispecies', 'opentree-phylogeny'];

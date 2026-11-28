@@ -1304,10 +1304,10 @@ async function runCrawler(targetInput, limit = 5) {
 	await syncMapDataset();
 }
 
-// -- Astro/Tina export --------------------------------------------------------
+// -- Astro export -------------------------------------------------------------
 // Converts crawled species JSON into content/species/<slug>.mdx files matching
-// tina/config.ts `speciesSchema`. The MDX body is assembled from
-// `layout_sections` so SpeciesDetailTemplate.astro renders the sections.
+// public/admin/config.yml `species`. The MDX body is assembled from
+// `layout_sections` (one `##` heading per section).
 
 const ASTRO_CONTENT_DIR = path.join(PROJECT_ROOT, 'content/species');
 
@@ -1509,9 +1509,9 @@ async function exportToAstro() {
 	await walk(OUTPUT_DIR);
 	console.log(`\nExport complete: ${exported} files created, ${skipped} skipped (exist or no name), ${errors} errors.`);
 	// Exported records carry whatever original image URL the sources offered —
-	// some are 20 MB. `npm run mirror-images` re-encodes them onto the CDN.
+	// some are 20 MB. `bun run mirror-images` re-encodes them onto the CDN.
 	if (exported > 0) {
-		console.log('Next: run `npm run mirror-images -- --apply` to put those photos on the CDN.');
+		console.log('Next: run `bun run mirror-images -- --apply` to put those photos on the CDN.');
 	}
 }
 

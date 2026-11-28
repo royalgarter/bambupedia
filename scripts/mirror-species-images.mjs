@@ -10,8 +10,8 @@
  * two web-sized variants, uploads them to R2, and rewrites exactly one line of
  * each content/species/*.mdx — `imageUrl:` — to point at the CDN.
  *
- *   node scripts/mirror-species-images.mjs            # dry run, prints a report
- *   node scripts/mirror-species-images.mjs --apply    # upload + rewrite frontmatter
+ *   bun scripts/mirror-species-images.mjs            # dry run, prints a report
+ *   bun scripts/mirror-species-images.mjs --apply    # upload + rewrite frontmatter
  *
  * Idempotent: objects are keyed by sha1(source URL) and skipped when the larger
  * variant already exists on the bucket, so re-running costs one HEAD per image.
@@ -47,7 +47,7 @@ function readArg(flag) {
 }
 
 // ---------------------------------------------------------------------------
-// .env — minimal reader (no dependency; `npm start` uses the same convention)
+// .env — minimal reader (no dependency; `bun run start` uses the same convention)
 // ---------------------------------------------------------------------------
 function loadEnv() {
 	const file = path.join(PROJECT_ROOT, '.env');
@@ -344,7 +344,7 @@ async function main() {
 	console.log(`xoá imageUrl (chết) : ${dropped}`);
 	console.log(`giữ nguyên (lỗi mạng): ${untouched}`);
 	console.log(`upload mới          : ${tally.uploaded} · đã có sẵn: ${tally.cached} · lỗi: ${tally.error}`);
-	console.log('\nXong. Chạy `npm run build` để áp dụng lên site.');
+	console.log('\nXong. Chạy `bun run build` để áp dụng lên site.');
 }
 
 main().catch((err) => {

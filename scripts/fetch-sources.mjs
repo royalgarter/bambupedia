@@ -20,10 +20,10 @@
  * chars). Data-prep only — gitignored, never read by the site.
  *
  * Usage:
- *   node scripts/fetch-sources.mjs --list .data/pilot.txt
- *   node scripts/fetch-sources.mjs --names "Zingiber zerumbet,Bambusa vulgaris"
- *   node scripts/fetch-sources.mjs --list .data/pilot.txt --force --only epmc
- *   node scripts/fetch-sources.mjs --all --delay 500
+ *   bun scripts/fetch-sources.mjs --list .data/pilot.txt
+ *   bun scripts/fetch-sources.mjs --names "Zingiber zerumbet,Bambusa vulgaris"
+ *   bun scripts/fetch-sources.mjs --list .data/pilot.txt --force --only epmc
+ *   bun scripts/fetch-sources.mjs --all --delay 500
  */
 
 import { readFile, writeFile, mkdir, readdir, access } from 'node:fs/promises';

@@ -1,5 +1,15 @@
 # Changelog
 
+## [26-11-28] Thay TinaCMS bằng Sveltia CMS + chuyển sang Bun
+
+- **CMS**: `public/admin/index.html` (Sveltia 0.265.1) + `config.yml` — backend GitHub `royalgarter/bambupedia`, đăng nhập bằng PAT, mỗi lần lưu là một commit; 10 collection port 1:1 từ schema Tina.
+- **Dữ liệu**: `src/content.config.ts` (Astro content collections) + `src/lib/data.ts` giữ nguyên API/`_sys.filename`; hết giới hạn 50 bản ghi cho gallery/community. Taxa `parent` chuyển từ đường dẫn sang slug; sửa YAML frontmatter `etlingera-elatior.mdx`.
+- **Render**: `@astrojs/mdx` + `src/lib/remark-sources.mjs` tách footer `> Nguồn:` (`extractSources.mjs` chuyển sang mdast).
+- **Gỡ Tina**: xoá `tina/`, backend/Auth.js, tina-island, datalayer patch, adapter `@astrojs/node`, `next-auth`, `content/users/`; `server.mjs` thành static server cho `dist/`.
+- **Bun**: mọi script chạy bằng `bun`; thêm `bun run test` (~1 s) và `bun run check`; build ~12 s.
+- **Verify**: `tests/cms.test.mjs` (schema drift); `verify-crawl` dùng `@mdx-js/mdx`; check 0 lỗi; 6 test + taxonomy gate pass; 476 trang; admin mở tới màn đăng nhập (headless Chrome).
+- **Còn lại**: thử thủ công đăng nhập PAT, sửa 1 loài, kiểm diff commit (thứ tự frontmatter, escape MDX).
+
 ## [26-11-20] Tab Ứng dụng — hub ngành tre + chi tiết sector (B0–B6)
 
 - **Docs**: plan `docs/.plan/industry.md`; README thêm "Industry data contract" (nguồn sự thật: `sectorSlugs` + `applicationTags`, không dùng `useCards` để join), mô tả `/industry`, `/industry/[slug]` và script enrich.

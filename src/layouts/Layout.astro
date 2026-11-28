@@ -1,7 +1,6 @@
 ---
-// Global shell: sticky nav, content slot, footer. Keeps Tina live-editing bindings.
+// Global shell: sticky nav, content slot, footer.
 import '../styles/global.css';
-import { tinaField } from '@tinacms/astro/tina-field';
 import { Leaf, Search, Globe, Library, Users, Info, Factory, Microscope, Menu, X, Share2, MessageSquare, Mail, MapPin } from '@lucide/astro';
 import { cn } from '../lib/utils';
 
@@ -53,10 +52,9 @@ const isActive = (href?: string | null) =>
 		<nav class="fixed top-0 right-0 left-0 z-50 border-b border-stone-200/80 bg-[rgba(251,250,247,0.85)] backdrop-blur-md">
 			<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 				<div class="flex h-16 items-center justify-between gap-4">
-					<a href="/" class="group flex min-w-0 items-center gap-2.5" data-tina-field={tinaField(global as any, 'siteTitle')}>
+					<a href="/" class="group flex min-w-0 items-center gap-2.5">
 						<div
 							class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-sm shadow-emerald-900/20 transition-transform group-hover:scale-[1.03]"
-							data-tina-field={tinaField(global as any, 'brandGlyph')}
 						>
 							{global.brandGlyph || <Leaf size={22} />}
 						</div>
@@ -64,7 +62,6 @@ const isActive = (href?: string | null) =>
 							<span class="truncate text-base font-bold leading-none tracking-tight text-stone-900 sm:text-lg">{global.siteTitle}</span>
 							<span
 								class="truncate text-[10px] font-semibold tracking-[0.14em] text-emerald-700 uppercase"
-								data-tina-field={tinaField(global as any, 'siteSubtitle')}
 							>
 								{global.siteSubtitle}
 							</span>

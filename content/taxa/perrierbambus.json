@@ -2,7 +2,7 @@
   "name": "Perrierbambus",
   "rank": "genus",
   "descriptionVi": "Chi tre gỗ Madagascar được đặt theo tên nhà thực vật học Henri Perrier de la Bâthie, gồm hai loài P. madagascariensis và P. tsarasaotrensis. Mọc trong rừng ẩm miền đông Madagascar, thân trung bình, được dùng tại chỗ cho công trình nhỏ và cột nhà.",
-  "parent": "content/taxa/hickeliinae.json",
+  "parent": "hickeliinae",
   "childrenSummary": "P. madagascariensis · P. tsarasaotrensis",
   "order": 2
 }

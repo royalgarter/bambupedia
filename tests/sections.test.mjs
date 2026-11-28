@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Tripwire test for scripts/extract-sections.mjs — run: node tests/sections.test.mjs
+ * Tripwire test for scripts/extract-sections.mjs — run: bun tests/sections.test.mjs
  *
  * 1. The quote gate drops bullets without verbatim evidence and bullets whose
  *    numbers do not appear in their own quote (the anti-hallucination rule).
@@ -116,13 +116,13 @@ BOLD records 10 specimens. GenBank accessions for ITS are available.`;
 	const footer = {
 		type: 'blockquote',
 		children: [
-			{ type: 'text', text: 'Nguồn: ' },
-			{ type: 'a', url: 'https://en.wikipedia.org/w/api.php?titles=X', children: [{ type: 'text', text: 'Wikipedia (en)' }] },
-			{ type: 'text', text: ' — 2026-11-10' },
+			{ type: 'text', value: 'Nguồn: ' },
+			{ type: 'link', url: 'https://en.wikipedia.org/w/api.php?titles=X', children: [{ type: 'text', value: 'Wikipedia (en)' }] },
+			{ type: 'text', value: ' — 2026-11-10' },
 		],
 	};
-	const crawler = { type: 'blockquote', children: [{ type: 'text', text: 'Nguồn dữ liệu: OTT 1 — crawl 2026-09-24' }] };
-	const root = { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', text: 'prose' }] }, footer, crawler] };
+	const crawler = { type: 'blockquote', children: [{ type: 'text', value: 'Nguồn dữ liệu: OTT 1 — crawl 2026-09-24' }] };
+	const root = { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', value: 'prose' }] }, footer, crawler] };
 	const { ast, sources, updated } = extractSources(root);
 	assert.equal(sources.length, 1, 'one source lifted');
 	assert.equal(sources[0].url, 'https://en.wikipedia.org/wiki/X', 'human url in extracted source');

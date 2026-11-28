@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Tripwire for the industry hub data contract + pure logic — run:
- *   node tests/industry.test.mjs
+ *   bun tests/industry.test.mjs
  * Covers: sector/refs/tag integrity (README "Industry data contract"),
  * pickSpeciesForNeeds, calcRoi math, groupBySector / resolveRefs.
  */

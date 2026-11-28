@@ -2,7 +2,7 @@
   "name": "Bambusoideae",
   "rank": "subfamily",
   "descriptionVi": "Phân họ tre — xương sống phân loại của toàn bộ database",
-  "parent": "content/taxa/poaceae.json",
+  "parent": "poaceae",
   "childrenSummary": "Arundinarieae · Bambuseae · Olyreae",
   "order": 0
 }

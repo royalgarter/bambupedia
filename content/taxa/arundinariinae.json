@@ -2,7 +2,7 @@
   "name": "Arundinariinae",
   "rank": "subtribe",
   "descriptionVi": "Phân tông Arundinariinae — các chi tre ôn đới bán cầu Bắc như Pseudosasa và Chimonobambusa.",
-  "parent": "content/taxa/arundinarieae.json",
+  "parent": "arundinarieae",
   "childrenSummary": "Pseudosasa · Chimonobambusa",
   "order": 1
 }

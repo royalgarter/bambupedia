@@ -8,8 +8,8 @@
  * `useCards` (display-only badges). Files outside MAP are never touched.
  *
  * Usage:
- *   node scripts/enrich-species-use-cards.mjs           # dry-run (default)
- *   node scripts/enrich-species-use-cards.mjs --write   # apply changes
+ *   bun scripts/enrich-species-use-cards.mjs           # dry-run (default)
+ *   bun scripts/enrich-species-use-cards.mjs --write   # apply changes
  *
  * Always runs an integrity pass: sectorSlugs / applicationTags must resolve
  * to one of the 6 sector slugs.

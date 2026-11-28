@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Tripwire for the /map data contract — run:
- *   node tests/map.test.mjs
+ *   bun tests/map.test.mjs
  * Covers: dataset parsing, slug join floor, province normalisation,
  * VN projection bounds, region pin coverage, aggregates (README "Map data
  * contract").

@@ -1,18 +1,19 @@
 /**
- * Per-collection data loaders.
+ * Per-collection data loaders over Astro content collections
+ * (src/content.config.ts reads content/ directly — no CMS server).
  *
- * Uses the generated *database* client, which resolves GraphQL against the
- * local Tina data layer (levelDB index + filesystem) directly — no HTTP hop.
- * This works at build time (astro build) and at runtime (server.mjs), and
- * reflects admin edits because the backend updates the index on save.
- *
- * Results are piped through `requestWithMetadata()` so the editor overlay
- * flows in when a page renders inside the admin iframe.
+ * Every record keeps the `_sys.filename` shape the pages already use for
+ * slugs. Lists return every file (no pagination).
  */
-import { requestWithMetadata } from '@tinacms/astro/data';
-import databaseClient from '../../tina/__generated__/databaseClient';
+import { getCollection, getEntry, render, type CollectionKey } from 'astro:content';
 
-const client = databaseClient as any;
+const withSys = (entry: { id: string; data: any }) => ({ ...entry.data, _sys: { filename: entry.id } });
+
+async function listAll(name: CollectionKey, sortKey?: string) {
+	const rows = (await getCollection(name)).map(withSys);
+	if (!sortKey) return rows;
+	return rows.sort((a: any, b: any) => String(a[sortKey] ?? '').localeCompare(String(b[sortKey] ?? '')));
+}
 
 // -- Generated types -----------------------------------------------------------
 export type CmsGlobal = {
@@ -79,49 +80,32 @@ export type CmsTaxon = {
   rank?: string | null;
   order?: number | null;
   descriptionVi?: string | null;
-  parent?: { name?: string | null } | null;
+  parent?: string | null;
   childrenSummary?: string | null;
   _sys?: { filename?: string | null } | null;
 };
 
 // -- Global ------------------------------------------------------------------
-export const getConfig = () =>
-  requestWithMetadata(client.queries.global({ relativePath: 'index.json' }));
+export async function fetchGlobal() {
+	const entry = await getEntry('global', 'index');
+	return entry ? withSys(entry) : null;
+}
 
 // -- Species -------------------------------------------------------------------
-export const getSpecies = (slug: string) =>
-  requestWithMetadata(client.queries.species({ relativePath: `${slug}.mdx` }));
+export const listSpecies = () => listAll('species', 'name');
 
-export async function listSpecies() {
-  // Tina's data layer defaults to a 50-document page when `first` is omitted.
-  // Pass -1 to fetch every species — needed now that the site has 450+.
-  const result = await client.queries.speciesConnection({ sort: 'name', first: -1 });
-  return ((result as any).data.speciesConnection.edges ?? [])
-    .flatMap((edge: any) => (edge?.node ? [edge.node] : []));
+/** Species record plus its rendered MDX body (`Content`) and lifted sources. */
+export async function fetchSpeciesDetail(slug: string) {
+	const entry = await getEntry('species', slug);
+	if (!entry) return null;
+	const { Content, remarkPluginFrontmatter } = await render(entry);
+	return { ...withSys(entry), Content, sourceList: remarkPluginFrontmatter.sourceList ?? { sources: [], updated: null } };
 }
 
-// -- Taxa -----------------------------------------------------------------------
-export async function listTaxa() {
-  // Same 50-document default as species — pass -1 so the taxonomy tree never
-  // silently truncates once content/taxa grows past 50 nodes.
-  const result = await client.queries.taxaConnection({ sort: 'name', first: -1 });
-  return ((result as any).data.taxaConnection.edges ?? [])
-    .flatMap((edge: any) => (edge?.node ? [edge.node] : []));
-}
-
-// -- Gallery ----------------------------------------------------------------------
-export async function listGallery() {
-  const result = await client.queries.galleryItemConnection();
-  return ((result as any).data.galleryItemConnection.edges ?? [])
-    .flatMap((edge: any) => (edge?.node ? [edge.node] : []));
-}
-
-// -- Community ----------------------------------------------------------------------
-export async function listCommunityNotes() {
-  const result = await client.queries.communityNoteConnection();
-  return ((result as any).data.communityNoteConnection.edges ?? [])
-    .flatMap((edge: any) => (edge?.node ? [edge.node] : []));
-}
+// -- Taxa / gallery / community ---------------------------------------------------
+export const listTaxa = () => listAll('taxa', 'name');
+export const listGallery = () => listAll('gallery');
+export const listCommunityNotes = () => listAll('community');
 
 // -- Industry hub (/industry) --------------------------------------------------
 export type CmsIndustrySector = {
@@ -187,24 +171,11 @@ export type CmsIndustryReport = {
   _sys?: { filename?: string | null } | null;
 };
 
-// Every connection passes `first: -1` — Tina defaults to 50 documents.
-async function listAll(query: (args: any) => any, key: string) {
-  const result = await query({ first: -1 });
-  return ((result as any).data[key].edges ?? []).flatMap((edge: any) =>
-    edge?.node ? [edge.node] : [],
-  );
-}
-
-export const listIndustrySectors = () =>
-  listAll((a) => client.queries.industrySectorConnection(a), 'industrySectorConnection');
-export const listIndustryProducts = () =>
-  listAll((a) => client.queries.industryProductConnection(a), 'industryProductConnection');
-export const listIndustryOrganizations = () =>
-  listAll((a) => client.queries.industryOrganizationConnection(a), 'industryOrganizationConnection');
-export const listIndustryProjects = () =>
-  listAll((a) => client.queries.industryProjectConnection(a), 'industryProjectConnection');
-export const listIndustryReports = () =>
-  listAll((a) => client.queries.industryReportConnection(a), 'industryReportConnection');
+export const listIndustrySectors = () => listAll('industrySectors');
+export const listIndustryProducts = () => listAll('industryProducts');
+export const listIndustryOrganizations = () => listAll('industryOrganizations');
+export const listIndustryProjects = () => listAll('industryProjects');
+export const listIndustryReports = () => listAll('industryReports');
 
 export const fetchIndustrySectors = () => listIndustrySectors();
 export const fetchIndustryProducts = () => listIndustryProducts();
@@ -216,13 +187,7 @@ export const fetchIndustryReports = () => listIndustryReports();
 export const fetchEconomy = async () => await listIndustrySectors();
 
 // Convenience aliases matching the old Next.js fetcher names
-export const fetchGlobal = async () => (await getConfig() as any).data.global;
 export const fetchSpeciesList = async () => await listSpecies();
 export const fetchTaxa = async () => await listTaxa();
 export const fetchGallery = async () => await listGallery();
 export const fetchCommunity = async () => await listCommunityNotes();
-
-export async function fetchSpeciesDetail(slug: string) {
-  const res = await getSpecies(slug);
-  return (res as any).data.species;
-}

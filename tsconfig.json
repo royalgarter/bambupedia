@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "tina/__generated__/**/*.ts", "**/*"],
+  "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist", "node_modules", "public"],
   "compilerOptions": {
     "skipLibCheck": true

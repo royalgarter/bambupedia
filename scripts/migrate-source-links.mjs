@@ -9,7 +9,7 @@
  * Only footer lines are touched; body prose and `> Nguồn dữ liệu:` crawler
  * footers are left alone. Dry-run by default — pass --write to apply.
  *
- * Usage: node scripts/migrate-source-links.mjs [--write]
+ * Usage: bun scripts/migrate-source-links.mjs [--write]
  */
 
 import { readdir, readFile, writeFile } from 'node:fs/promises';

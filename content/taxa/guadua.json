@@ -2,7 +2,7 @@
   "name": "Guadua",
   "rank": "genus",
   "descriptionVi": "Chi tre Nam Mỹ, thân gỗ lớn, quan trọng trong xây dựng và cảnh quan; database ghi nhận G. angustifolia.",
-  "parent": "content/taxa/guaduinae.json",
+  "parent": "guaduinae",
   "childrenSummary": "G. angustifolia",
   "order": 0
 }

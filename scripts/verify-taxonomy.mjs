@@ -18,7 +18,7 @@
  * Shares the builder with the site: src/lib/taxonomy-map.mjs.
  *
  * Usage:
- *   node scripts/verify-taxonomy.mjs     # or: npm run verify:taxonomy
+ *   bun scripts/verify-taxonomy.mjs     # or: bun run verify:taxonomy
  *
  * Exit code: 0 when every check passes, 1 otherwise (CI-friendly).
  */

@@ -3,10 +3,7 @@
 import PageShell from '../../layouts/PageShell.astro';
 import Photo from '../../components/Photo.astro';
 import Map from '../../components/Map.astro';
-import MdxBody from '../../components/MdxBody.astro';
-import { tinaField } from '@tinacms/astro/tina-field';
 import { fetchSpeciesDetail, fetchSpeciesList } from '../../lib/data';
-import { extractSources } from '../../lib/extractSources.mjs';
 import { ChevronRight, Info, Ruler, Maximize2, Sprout, Palette, Thermometer, Globe, BadgeCheck } from '@lucide/astro';
 
 export async function getStaticPaths() {
@@ -18,8 +15,8 @@ const { slug } = Astro.params;
 const species = (await fetchSpeciesDetail(slug!)) as any;
 if (!species) return Astro.redirect('/explorer');
 
-// Lift `> Nguồn:` footers out of the body into one section at the bottom.
-const { ast: bodyAst, sources, updated: sourcesUpdated } = extractSources(species.body);
+// `> Nguồn:` footers are lifted out of the body by src/lib/remark-sources.mjs.
+const { Content, sourceList: { sources, updated: sourcesUpdated } } = species;
 
 const speciesPhotos: Record<string, string> = {
   'bambusa-vulgaris': '/images/bamboo_species_vulgaris_1790050701342.jpg',
@@ -112,14 +109,14 @@ const classification = [
         <div class="lg:col-span-7">
           <div class="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div>
-              <h1 class="mb-2 text-4xl font-black text-stone-900 md:text-5xl" data-tina-field={tinaField(species, 'name')}>
+              <h1 class="mb-2 text-4xl font-black text-stone-900 md:text-5xl">
                 {species.name}
               </h1>
-              <p class="font-serif text-xl text-stone-500 italic" data-tina-field={tinaField(species, 'latin')}>
+              <p class="font-serif text-xl text-stone-500 italic">
                 {species.latin}
               </p>
               <div class="mt-2 flex flex-wrap items-center gap-3 text-sm text-stone-500">
-                <span data-tina-field={tinaField(species, 'commonNameVi')}>{species.commonNameVi}</span>
+                <span>{species.commonNameVi}</span>
                 {species.commonNameEn && <span>· {species.commonNameEn}</span>}
                 {
                   species.verified && (
@@ -151,7 +148,7 @@ const classification = [
           <!-- Profile body -->
           <div class="mb-12">
             <h3 class="mb-4 text-2xl font-bold text-stone-900">Hồ sơ loài</h3>
-            <MdxBody content={bodyAst} fieldRef={species} />
+            <div class="mdx-body max-w-none"><Content /></div>
           </div>
 
           {

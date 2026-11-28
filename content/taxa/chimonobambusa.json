@@ -2,7 +2,7 @@
   "name": "Chimonobambusa",
   "rank": "genus",
   "descriptionVi": "Chi tre ôn đới mọc tản, đốt thân rõ; database ghi nhận loài Qiongzhuea tumidissinoda dưới chi này.",
-  "parent": "content/taxa/arundinariinae.json",
+  "parent": "arundinariinae",
   "childrenSummary": "Q. tumidissinoda",
   "order": 1
 }

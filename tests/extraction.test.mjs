@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Tripwire test for the frontmatter extractors — run: node tests/extraction.test.mjs
+ * Tripwire test for the frontmatter extractors — run: bun tests/extraction.test.mjs
  *
  * 1. Asserts extractHeight() and extractDiameter() sources stay byte-identical
  *    between merge-crawl-data.mjs and verify-crawl.mjs (the "keep in sync" invariant).
