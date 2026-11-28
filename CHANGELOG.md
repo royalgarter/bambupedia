@@ -1,5 +1,14 @@
 # Changelog
 
+## [26-11-28] Audit giao diện + responsive mobile
+
+- **Mobile**: `/taxonomy` hết tràn ngang (grid `grid-cols-1` + `min-w-0`); trang chủ mobile 13.855px → 6.629px.
+- **Trang chủ**: loài tiêu biểu chỉ lấy loài có ảnh, tối đa 6 (`FEATURED_MAX`); bỏ section "Hai nhóm thực vật" (trùng switch nav), bỏ quick-link trong hero, bỏ ghi chú "số liệu minh họa" (số liệu đã là thật).
+- **Typography**: chữ 9–11px → `text-xs`; bỏ nhãn `uppercase`/tracking rộng; bỏ `<code>` thuật ngữ dev trên trang công khai (hết font monospace).
+- **Hiệu ứng**: bỏ blob `blur-2xl/3xl` và `backdrop-blur` trang trí.
+- **UX**: chip lọc Explorer ≥ 40px; trang loài hiện 5 nguồn đầu, phần còn lại trong `<details>`.
+- **Còn lại**: thẻ lồng thẻ ở `/taxonomy`; taxobox chiếm màn đầu trên mobile trang loài.
+
 ## [26-11-28] Wiki navigation — Tre & Gừng hai nhóm ngang hàng
 
 - **Nhóm**: `src/lib/groups.mjs` (`GROUPS`, `groupOf`, `buildGenera`, `buildSearchIndex`, `displayName`) — nhóm suy ra từ `family`, không đổi schema CMS.

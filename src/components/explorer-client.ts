@@ -71,9 +71,9 @@ if (root) {
     const uses: string[] = s.useTags || [];
     const useBadges = uses
       .slice(0, 2)
-      .map((u: string) => `<span class="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">${esc(u)}</span>`)
+      .map((u: string) => `<span class="rounded-md bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700">${esc(u)}</span>`)
       .join('');
-    const more = uses.length > 2 ? `<span class="rounded-md bg-stone-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-stone-500">+${uses.length - 2} more</span>` : '';
+    const more = uses.length > 2 ? `<span class="rounded-md bg-stone-100 px-2 py-1 text-xs font-bold text-stone-500">+${uses.length - 2}</span>` : '';
     const image = s.imageUrl || s.photo || '';
     const srcset = image ? srcsetFor(image) : '';
     const sizeLabel = ((s.size as string[]) || []).join(', ');

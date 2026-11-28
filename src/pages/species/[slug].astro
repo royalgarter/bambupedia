@@ -71,6 +71,7 @@ const classification = [
   { label: 'Loài', value: species.speciesEpithet },
   { label: 'Tác giả', value: species.author ? `${species.author} · ${species.nameStatus || ''}` : null },
 ].filter((c) => c.value);
+const SOURCES_VISIBLE = 5;
 ---
 
 <PageShell activePath="/species">
@@ -260,7 +261,7 @@ const classification = [
                   {sourcesUpdated && <span class="ml-2 text-sm font-normal text-stone-500">cập nhật {sourcesUpdated}</span>}
                 </h2>
                 <ol class="list-decimal space-y-1.5 pl-6 text-sm text-stone-700">
-                  {sources.map((s: { label: string; url: string }) => (
+                  {sources.slice(0, SOURCES_VISIBLE).map((s: { label: string; url: string }) => (
                     <li>
                       <span class="font-semibold">{s.label}</span>{' '}
                       <a href={s.url} class="break-all text-emerald-700 hover:underline" rel="noopener noreferrer" target="_blank">
@@ -269,6 +270,21 @@ const classification = [
                     </li>
                   ))}
                 </ol>
+                {sources.length > SOURCES_VISIBLE && (
+                  <details class="mt-2">
+                    <summary class="cursor-pointer py-2 text-sm font-semibold text-emerald-700">Xem thêm {sources.length - SOURCES_VISIBLE} nguồn</summary>
+                    <ol start={SOURCES_VISIBLE + 1} class="list-decimal space-y-1.5 pl-6 text-sm text-stone-700">
+                      {sources.slice(SOURCES_VISIBLE).map((s: { label: string; url: string }) => (
+                    <li>
+                      <span class="font-semibold">{s.label}</span>{' '}
+                      <a href={s.url} class="break-all text-emerald-700 hover:underline" rel="noopener noreferrer" target="_blank">
+                        {s.url.replace(/^https?:\/\//, '')}
+                      </a>
+                    </li>
+                  ))}
+                    </ol>
+                  </details>
+                )}
               </section>
             )
           }

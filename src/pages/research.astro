@@ -82,7 +82,7 @@ const fmt = (d: string) =>
         />
         <div class="absolute inset-0 flex items-end bg-gradient-to-t from-stone-900/80 via-transparent to-transparent p-12">
           <div class="max-w-xl text-white">
-            <span class="mb-2 block text-xs font-black tracking-widest text-blue-400 uppercase">Phòng nghiên cứu tiêu biểu</span>
+            <span class="mb-2 block text-xs font-black text-blue-400">Phòng nghiên cứu tiêu biểu</span>
             <h2 class="mb-4 text-3xl font-black">Dự án bộ gen tre toàn cầu</h2>
             <p class="text-stone-300">
               Nhóm nghiên cứu vừa hoàn tất giải trình tự toàn bộ bộ gen của 12 loài công nghiệp quan trọng.
@@ -95,7 +95,7 @@ const fmt = (d: string) =>
       <div class="space-y-8">
         <h2 class="mb-8 flex items-center gap-3 text-2xl font-black text-stone-900">
           Công bố mới nhất
-          <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold tracking-widest text-stone-400 uppercase">
+          <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-400">
             {sorted.length} bài
           </span>
         </h2>
@@ -107,7 +107,7 @@ const fmt = (d: string) =>
                 <div class="flex flex-col gap-10 lg:flex-row">
                   <div class="flex-1">
                     <div class="mb-4 flex flex-wrap items-center gap-4">
-                      <span class="rounded-lg bg-blue-50 px-3 py-1 text-[10px] font-black tracking-widest text-blue-700 uppercase">
+                      <span class="rounded-lg bg-blue-50 px-3 py-1 text-xs font-black text-blue-700">
                         {paper.journal}
                       </span>
                       <div class="flex items-center gap-2 text-xs font-bold text-stone-400">
@@ -129,7 +129,7 @@ const fmt = (d: string) =>
                         <Tag size={16} class="text-stone-400" />
                         <div class="flex gap-2">
                           {paper.tags.map((tag) => (
-                            <span class="rounded-md bg-stone-50 px-2 py-0.5 text-[10px] font-medium text-stone-500">#{tag}</span>
+                            <span class="rounded-md bg-stone-50 px-2 py-0.5 text-xs font-medium text-stone-500">#{tag}</span>
                           ))}
                         </div>
                       </div>
@@ -164,7 +164,7 @@ const fmt = (d: string) =>
         <div class="flex flex-wrap justify-center gap-12 opacity-50 grayscale transition-all duration-700 hover:grayscale-0">
           {
             ['Viện Thực vật học Á châu', 'Lab Vật liệu bền vững', 'ĐH Nông lâm TP.HCM', 'Trung tâm Sin thái toàn cầu'].map((name) => (
-              <span class="text-sm font-black tracking-widest text-white uppercase">{name}</span>
+              <span class="text-sm font-black text-white">{name}</span>
             ))
           }
         </div>

@@ -75,7 +75,7 @@ const REPORT_CAT_VN: Record<string, string> = {
 	environmental: 'Môi trường',
 };
 const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
-	`rounded-full px-2.5 py-1 text-[11px] font-bold ${cls}`;
+	`rounded-full px-2.5 py-1 text-xs font-bold ${cls}`;
 ---
 
 <PageShell activePath="/industry">
@@ -109,7 +109,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 						<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 							{sector.marketStats.map((s: any) => (
 								<div class="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
-									<p class="text-xs font-bold tracking-widest text-stone-500 uppercase">{s.label}</p>
+									<p class="text-xs font-bold text-stone-500">{s.label}</p>
 									<p class="mt-2 text-2xl font-black text-emerald-700">{s.value}</p>
 									{s.note && <p class="mt-2 text-xs leading-snug text-stone-400">{s.note}</p>}
 								</div>
@@ -287,7 +287,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 							Loài phù hợp <span class="text-base font-bold text-stone-400">({refs.species.length})</span>
 						</h2>
 						<p class="mb-5 text-sm text-stone-500">
-							Liệt kê theo <code class="rounded bg-stone-100 px-1.5 py-0.5 text-xs">applicationTags</code> — loài tiêu biểu đứng đầu.
+							Liệt kê theo nhãn ứng dụng; loài tiêu biểu đứng đầu.
 						</p>
 						<div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
 							{refs.species.map((s: any) => (

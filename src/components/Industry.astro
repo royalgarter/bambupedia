@@ -139,7 +139,7 @@ const sectorsAttr = (item: any) => (item.sectorSlugs || []).join(',');
 const searchText = (...parts: (string | null | undefined)[]) =>
 	parts.filter(Boolean).join(' ').toLowerCase();
 const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
-	`rounded-full px-2.5 py-1 text-[11px] font-bold ${cls}`;
+	`rounded-full px-2.5 py-1 text-xs font-bold ${cls}`;
 ---
 
 <div id="industry-root" class="space-y-16" data-facet-config={JSON.stringify(FACET_CONFIG)} data-suggestions={JSON.stringify(suggestionData)}>
@@ -189,7 +189,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 						class="industry-tab rounded-xl px-4 py-2.5 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
 					>
 						{t.label}
-						<span class="ml-1.5 rounded-md bg-white/70 px-1.5 py-0.5 text-[11px]">{t.count}</span>
+						<span class="ml-1.5 rounded-md bg-white/70 px-1.5 py-0.5 text-xs">{t.count}</span>
 					</button>
 				))
 			}
@@ -199,7 +199,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 		<div class="mb-8 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
 			<div class="flex flex-col gap-4 lg:flex-row lg:items-end">
 				<fieldset class="flex-1">
-					<legend class="mb-2 text-xs font-bold tracking-widest text-stone-500 uppercase">Ngành</legend>
+					<legend class="mb-2 text-xs font-bold text-stone-500">Ngành</legend>
 					<div class="flex flex-wrap gap-2" id="sector-chips">
 						{
 							Object.entries(SECTOR_LABELS).map(([slug, label]) => (
@@ -217,7 +217,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 				</fieldset>
 
 				<div id="facet-wrap" hidden>
-					<label for="facet-select" class="mb-2 block text-xs font-bold tracking-widest text-stone-500 uppercase" id="facet-label">Bộ lọc</label>
+					<label for="facet-select" class="mb-2 block text-xs font-bold text-stone-500" id="facet-label">Bộ lọc</label>
 					<select
 						id="facet-select"
 						class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none lg:w-56"
@@ -451,14 +451,14 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 		<div class="mb-8 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
 				<div>
-					<label for="need-purpose" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Mục đích</label>
+					<label for="need-purpose" class="mb-1.5 block text-xs font-bold text-stone-500">Mục đích</label>
 					<select id="need-purpose" class="need-input w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
 						<option value="">Tất cả mục đích</option>
 						{Object.entries(NEED_PURPOSE_LABELS).map(([v, l]) => <option value={v}>{l}</option>)}
 					</select>
 				</div>
 				<div>
-					<label for="need-climate" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Khí hậu</label>
+					<label for="need-climate" class="mb-1.5 block text-xs font-bold text-stone-500">Khí hậu</label>
 					<select id="need-climate" class="need-input w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
 						<option value="">Tất cả</option>
 						<option value="Nhiệt đới">Nhiệt đới</option>
@@ -467,7 +467,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 					</select>
 				</div>
 				<div>
-					<label for="need-habit" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Dạng mọc</label>
+					<label for="need-habit" class="mb-1.5 block text-xs font-bold text-stone-500">Dạng mọc</label>
 					<select id="need-habit" class="need-input w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
 						<option value="">Tất cả</option>
 						<option value="Bụi">Bụi</option>
@@ -475,7 +475,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 					</select>
 				</div>
 				<div>
-					<label for="need-size" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Quy mô</label>
+					<label for="need-size" class="mb-1.5 block text-xs font-bold text-stone-500">Quy mô</label>
 					<select id="need-size" class="need-input w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
 						<option value="">Tất cả</option>
 						<option value="Nhỏ">Nhỏ</option>
@@ -528,27 +528,27 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 			<form class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm lg:col-span-2" id="roi-form" onsubmit="return false">
 				<div class="grid gap-4 sm:grid-cols-2">
 					<div>
-						<label for="roi-area" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Diện tích (ha)</label>
+						<label for="roi-area" class="mb-1.5 block text-xs font-bold text-stone-500">Diện tích (ha)</label>
 						<input id="roi-area" data-roi="areaHa" type="number" min="0" step="0.5" value={ROI_DEFAULTS.areaHa} class="roi-input w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
 					</div>
 					<div>
-						<label for="roi-yield" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Năng suất (t/ha/năm)</label>
+						<label for="roi-yield" class="mb-1.5 block text-xs font-bold text-stone-500">Năng suất (t/ha/năm)</label>
 						<input id="roi-yield" data-roi="yieldPerHa" type="number" min="0" step="1" value={ROI_DEFAULTS.yieldPerHa} class="roi-input w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
 					</div>
 					<div>
-						<label for="roi-price" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Giá bán (đ/t)</label>
+						<label for="roi-price" class="mb-1.5 block text-xs font-bold text-stone-500">Giá bán (đ/t)</label>
 						<input id="roi-price" data-roi="pricePerTon" type="number" min="0" step="100000" value={ROI_DEFAULTS.pricePerTon} class="roi-input w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
 					</div>
 					<div>
-						<label for="roi-capex" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Vốn đầu tư (đ)</label>
+						<label for="roi-capex" class="mb-1.5 block text-xs font-bold text-stone-500">Vốn đầu tư (đ)</label>
 						<input id="roi-capex" data-roi="capex" type="number" min="0" step="1000000" value={ROI_DEFAULTS.capex} class="roi-input w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
 					</div>
 					<div>
-						<label for="roi-opex" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Vận hành/năm (đ)</label>
+						<label for="roi-opex" class="mb-1.5 block text-xs font-bold text-stone-500">Vận hành/năm (đ)</label>
 						<input id="roi-opex" data-roi="opexAnnual" type="number" min="0" step="1000000" value={ROI_DEFAULTS.opexAnnual} class="roi-input w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
 					</div>
 					<div>
-						<label for="roi-loss" class="mb-1.5 block text-xs font-bold tracking-widest text-stone-500 uppercase">Hao hụt (%)</label>
+						<label for="roi-loss" class="mb-1.5 block text-xs font-bold text-stone-500">Hao hụt (%)</label>
 						<input id="roi-loss" data-roi="lossPct" type="number" min="0" max="100" step="1" value={ROI_DEFAULTS.lossPct} class="roi-input w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
 					</div>
 				</div>
@@ -556,21 +556,21 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 
 			<div class="grid gap-4 sm:grid-cols-2 lg:col-span-3">
 				<div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-					<p class="text-xs font-bold tracking-widest text-stone-500 uppercase">Sản lượng thu</p>
+					<p class="text-xs font-bold text-stone-500">Sản lượng thu</p>
 					<p class="mt-2 text-3xl font-black text-stone-900"><span id="roi-net">{fmtOne(roiDefault.netYieldTon)}</span> <span class="text-base font-bold text-stone-500">t/năm</span></p>
 					<p class="mt-1 text-xs text-stone-400">Sau hao hụt (thô <span id="roi-gross">{fmtOne(roiDefault.grossYieldTon)}</span> t)</p>
 				</div>
 				<div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-					<p class="text-xs font-bold tracking-widest text-stone-500 uppercase">Doanh thu/năm</p>
+					<p class="text-xs font-bold text-stone-500">Doanh thu/năm</p>
 					<p class="mt-2 text-3xl font-black text-emerald-700"><span id="roi-revenue">{fmtInt(roiDefault.revenue)}</span> <span class="text-base font-bold text-stone-500">đ</span></p>
 				</div>
 				<div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-					<p class="text-xs font-bold tracking-widest text-stone-500 uppercase">Lợi nhuận/năm</p>
+					<p class="text-xs font-bold text-stone-500">Lợi nhuận/năm</p>
 					<p class="mt-2 text-3xl font-black text-stone-900"><span id="roi-profit">{fmtInt(roiDefault.annualProfit)}</span> <span class="text-base font-bold text-stone-500">đ</span></p>
 					<p class="mt-1 text-xs text-stone-400">Doanh thu − vận hành</p>
 				</div>
 				<div class="rounded-3xl border border-stone-200 bg-emerald-50 p-6">
-					<p class="text-xs font-bold tracking-widest text-emerald-800 uppercase">Hoàn vốn</p>
+					<p class="text-xs font-bold text-emerald-800">Hoàn vốn</p>
 					<p class="mt-2 text-3xl font-black text-emerald-800">
 						<span id="roi-payback">{roiDefault.paybackYears !== null ? fmtOne(roiDefault.paybackYears) : '—'}</span>
 						<span class="text-base font-bold text-emerald-700">năm</span>
@@ -615,7 +615,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 		products.map((p) => (
 			<template id={`detail-product-${p._sys?.filename || ''}`}>
 				<div class="p-7">
-					<p class="mb-2 text-xs font-bold tracking-widest text-emerald-700 uppercase">Sản phẩm</p>
+					<p class="mb-2 text-xs font-bold text-emerald-700">Sản phẩm</p>
 					<h2 class="mb-3 text-2xl font-black text-stone-900">{p.name}</h2>
 					<div class="mb-4 flex flex-wrap gap-2">
 						{p.form && <span class={chip('bg-emerald-50 text-emerald-700')}>{p.form}</span>}
@@ -624,7 +624,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 					<p class="mb-4 text-sm leading-relaxed text-stone-700">{p.description}</p>
 					{(p.standards || []).length > 0 && (
 						<div class="mb-4">
-							<p class="mb-1 text-xs font-bold tracking-widest text-stone-500 uppercase">Tiêu chuẩn / chứng nhận</p>
+							<p class="mb-1 text-xs font-bold text-stone-500">Tiêu chuẩn / chứng nhận</p>
 							<ul class="list-inside list-disc space-y-1 text-sm text-stone-700">
 								{(p.standards || []).map((s: string) => <li>{s}</li>)}
 							</ul>
@@ -646,7 +646,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 		organizations.map((o) => (
 			<template id={`detail-organization-${o._sys?.filename || ''}`}>
 				<div class="p-7">
-					<p class="mb-2 text-xs font-bold tracking-widest text-emerald-700 uppercase">Tổ chức</p>
+					<p class="mb-2 text-xs font-bold text-emerald-700">Tổ chức</p>
 					<h2 class="mb-3 text-2xl font-black text-stone-900">{o.name}</h2>
 					<div class="mb-4 flex flex-wrap gap-2">
 						<span class={chip('bg-emerald-50 text-emerald-700')}>{ORG_TYPE_VN[o.type] || o.type}</span>
@@ -667,7 +667,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 		projects.map((p) => (
 			<template id={`detail-project-${p._sys?.filename || ''}`}>
 				<div class="p-7">
-					<p class="mb-2 text-xs font-bold tracking-widest text-emerald-700 uppercase">Dự án</p>
+					<p class="mb-2 text-xs font-bold text-emerald-700">Dự án</p>
 					<h2 class="mb-3 text-2xl font-black text-stone-900">{p.title}</h2>
 					<div class="mb-4 flex flex-wrap gap-2">
 						<span class={chip('bg-emerald-50 text-emerald-700')}>{PROJECT_TYPE_VN[p.type] || p.type}</span>
@@ -692,7 +692,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 		reports.map((r) => (
 			<template id={`detail-report-${r._sys?.filename || ''}`}>
 				<div class="p-7">
-					<p class="mb-2 text-xs font-bold tracking-widest text-emerald-700 uppercase">Báo cáo</p>
+					<p class="mb-2 text-xs font-bold text-emerald-700">Báo cáo</p>
 					<h2 class="mb-3 text-2xl font-black text-stone-900">{r.title}</h2>
 					<div class="mb-4 flex flex-wrap gap-2">
 						<span class={chip('bg-emerald-50 text-emerald-700')}>{REPORT_CAT_VN[r.category] || r.category}</span>
@@ -701,7 +701,7 @@ const chip = (text: string, cls = 'bg-stone-100 text-stone-600') =>
 					<p class="mb-4 text-sm leading-relaxed text-stone-700">{r.summary}</p>
 					{(r.keyFindings || []).length > 0 && (
 						<div class="mb-4">
-							<p class="mb-2 text-xs font-bold tracking-widest text-stone-500 uppercase">Điểm chính</p>
+							<p class="mb-2 text-xs font-bold text-stone-500">Điểm chính</p>
 							<ul class="list-inside list-disc space-y-1.5 text-sm text-stone-700">
 								{(r.keyFindings || []).map((k: string) => <li>{k}</li>)}
 							</ul>

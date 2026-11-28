@@ -76,7 +76,7 @@ const enriched = species.map((s) => ({
   <!-- Sidebar filters -->
   <aside class="space-y-6">
     <div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-      <div class="mb-6 flex items-center gap-2 text-xs font-bold tracking-widest text-stone-900 uppercase">
+      <div class="mb-6 flex items-center gap-2 text-xs font-bold text-stone-900">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="12" y2="12"/><line x1="21" x2="12" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
         Bộ lọc tìm kiếm
       </div>
@@ -88,7 +88,7 @@ const enriched = species.map((s) => ({
               <label class="mb-3 block text-sm font-bold text-stone-700">{g.title}</label>
               <div class="flex flex-wrap gap-2">
                 {g.options.map((opt) => (
-                  <button type="button" class="opt rounded-lg border border-stone-100 bg-stone-50 px-3 py-1.5 text-xs font-bold text-stone-600 transition-all hover:border-emerald-200 hover:text-emerald-700" data-value={opt}>
+                  <button type="button" class="opt min-h-10 rounded-lg border border-stone-100 bg-stone-50 px-3 py-2 text-sm font-bold text-stone-600 transition-all hover:border-emerald-200 hover:text-emerald-700" data-value={opt}>
                     {opt}
                   </button>
                 ))}
@@ -116,7 +116,7 @@ const enriched = species.map((s) => ({
       <p class="mb-4 text-xs leading-relaxed text-emerald-700">
         Cộng đồng nhà thực vật học của chúng tôi có thể giúp bạn nhận diện các loài chưa biết.
       </p>
-      <a href="/community" class="text-xs font-black tracking-widest text-emerald-900 uppercase underline">
+      <a href="/community" class="text-xs font-black text-emerald-900 underline">
         Liên hệ chuyên gia
       </a>
     </div>

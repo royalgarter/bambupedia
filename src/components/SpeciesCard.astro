@@ -79,12 +79,12 @@ const metaLine = [species.genus ? `Chi ${species.genus}` : null, species.tribe].
 			uses.length > 0 && (
 				<div class="mt-auto flex flex-wrap gap-2 pt-1">
 					{uses.slice(0, 3).map((use) => (
-						<span class="rounded-full border border-emerald-100 bg-emerald-50/70 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-emerald-800">
+						<span class="rounded-full border border-emerald-100 bg-emerald-50/70 px-2.5 py-1 text-xs font-semibold tracking-wide text-emerald-800">
 							{use}
 						</span>
 					))}
 					{uses.length > 3 && (
-						<span class="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-stone-600">
+						<span class="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold tracking-wide text-stone-600">
 							+{uses.length - 3}
 						</span>
 					)}

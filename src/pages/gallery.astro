@@ -22,7 +22,7 @@ const items = await fetchGallery();
               <Photo tone={it.photoTone || 'green'} glyph={it.glyph || '📷'} class="aspect-[4/3] w-full" />
               <div class="p-5">
                 <h3 class="mb-1 text-lg font-bold text-stone-900">{it.title}</h3>
-                <p class="text-xs font-medium tracking-wider text-stone-400 uppercase">{it.metadata}</p>
+                <p class="text-xs font-medium tracking-wider text-stone-400">{it.metadata}</p>
               </div>
             </div>
           ))
