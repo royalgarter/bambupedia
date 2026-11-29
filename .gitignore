@@ -5,7 +5,7 @@ dist
 .env.local
 .env.production
 
-# crawler output (regenerable via pnpm crawl)
+# crawler output (regenerable via bun run crawl)
 .data/
 .data-test/
 

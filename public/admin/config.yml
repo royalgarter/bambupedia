@@ -30,6 +30,7 @@ collections:
       - { name: featured, label: Featured, widget: boolean, required: false }
       - { name: photoTone, label: Photo tone, widget: select, options: &tones [green, yellow, dark], required: false, default: green }
       - { name: imageUrl, label: Image URL (hotlinked), widget: string, required: false }
+      - { name: imageCredit, label: Image credit (licence attribution), widget: string, required: false }
       - { name: family, label: Family, widget: string, required: false }
       - { name: subfamily, label: Subfamily, widget: string, required: false }
       - { name: tribe, label: Tribe, widget: string, required: false }
@@ -75,6 +76,7 @@ collections:
           # TODO: values disagree across schema/content/Map.astro (README "Map data contract").
           - { name: pinClass, label: Pin class, widget: string, required: false }
       - { name: relatedSpeciesNames, label: Related species (names), widget: list, required: false }
+      - { name: floweringMonths, label: Flowering months (iNaturalist), widget: select, multiple: true, required: false, options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }
       - { name: contributorCount, label: Contributors, widget: number, value_type: int, required: false }
       - { name: observationCount, label: Observations, widget: number, value_type: int, required: false }
       - { name: verifiedCount, label: Verified records, widget: number, value_type: int, required: false }

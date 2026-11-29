@@ -11,6 +11,8 @@
  *   → Wikipedia REST          → summaries per language sitelink
  *   → EoL search              → page id + url
  *   → IUCN                    → redlist profile URL (no open token API)
+ *   → iNaturalist             → photos (cc0/cc-by/cc-by-sa), phenology, points, similar species
+ *                               + post-pass co-occurrence between our species (.data/inat-cooccurrence.json)
  *
  * Output:
  *   .data/index.json            master index of crawled species
@@ -60,7 +62,7 @@ const OZ_BATCH = OZ_KEY === '0' ? 5 : 100;
 const UA = 'bamboo-encyclopedia-crawler/1.0 (contact: local dev)';
 
 // Recorded in .data/index.json — must be declared before main() uses it.
-const SOURCE_LIST = ['opentree-tnrs', 'onezoom-otts2identifiers', 'onezoom-otts2vns', 'onezoom-node_images', 'onezoom-popularity', 'gbif', 'gbif-match-fallback', 'wikidata', 'wikipedia', 'eol', 'iucn-url', 'wikispecies', 'opentree-phylogeny'];
+const SOURCE_LIST = ['opentree-tnrs', 'onezoom-otts2identifiers', 'onezoom-otts2vns', 'onezoom-node_images', 'onezoom-popularity', 'gbif', 'gbif-match-fallback', 'wikidata', 'wikipedia', 'eol', 'iucn-url', 'wikispecies', 'opentree-phylogeny', 'inaturalist'];
 
 // ---------------------------------------------------------------------------
 // Content sources
@@ -90,7 +92,7 @@ async function writeJson(file, data) {
 }
 
 let requestCount = 0;
-async function apiFetch(url, { method = 'GET', body = null, headers = {}, label = '' } = {}) {
+async function apiFetch(url, { method = 'GET', body = null, headers = {}, label = '', delay = DELAY_MS } = {}) {
   const cacheKey = url + (body ? '::' + JSON.stringify(body) : '');
   const cacheFile = path.join(RAW_DIR, '_urlhash', encodeURIComponent(hash(cacheKey)) + '.json');
 
@@ -130,7 +132,7 @@ async function apiFetch(url, { method = 'GET', body = null, headers = {}, label 
       const data = await doFetch();
       await writeJson(cacheFile, data);
       requestCount++;
-      await sleep(DELAY_MS);
+      await sleep(delay);
       return data;
     } catch (e) {
       lastErr = e;
@@ -480,6 +482,99 @@ async function eolSearch(scientificName) {
 // Pipeline
 // ---------------------------------------------------------------------------
 
+// --- iNaturalist ---------------------------------------------------------------
+const INAT = 'https://api.inaturalist.org';
+const INAT_DELAY_MS = Math.max(DELAY_MS, 1000); // iNat asks ≤60 req/min
+const INAT_OPEN_LICENSES = new Set(['cc0', 'cc-by', 'cc-by-sa']);
+const INAT_POINT_LIMIT = 200;
+const COOCCUR_TOP = 10;
+
+const inatFetch = (pathAndQuery, label) => apiFetch(INAT + pathAndQuery, { label: `inat:${label}`, delay: INAT_DELAY_MS });
+
+/** Exact scientific-name match only — iNat search is fuzzy. */
+export function pickInatTaxon(results, scientificName) {
+  const want = scientificName.trim().toLowerCase();
+  return (results ?? []).find((t) => t.rank === 'species' && t.name?.toLowerCase() === want) ?? null;
+}
+
+/** Keep only photos whose licence allows reuse incl. commercial (no NC/ND). */
+export function openInatPhotos(taxonPhotos) {
+  return (taxonPhotos ?? [])
+    .map((tp) => tp.photo)
+    .filter((p) => p && INAT_OPEN_LICENSES.has(p.license_code))
+    .map((p) => ({
+      id: p.id,
+      license: p.license_code,
+      attribution: p.attribution,
+      url: p.medium_url ?? p.url?.replace('/square.', '/medium.'),
+      largeUrl: p.large_url ?? p.url?.replace('/square.', '/large.'),
+      pageUrl: `https://www.inaturalist.org/photos/${p.id}`,
+    }));
+}
+
+/** v2 "lat,lng" strings → [lat, lng, obsId]; obscured coordinates are dropped. */
+export function inatPoints(observations) {
+  return (observations ?? [])
+    .filter((o) => o.location && !o.obscured)
+    .map((o) => {
+      const [lat, lng] = o.location.split(',').map(Number);
+      return [lat, lng, o.id];
+    })
+    .filter(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng));
+}
+
+/** Species sharing 1° grid cells, ranked by Jaccard of their cell sets. */
+export function cooccurrence(pointsBySlug, top = COOCCUR_TOP) {
+  const cells = Object.fromEntries(Object.entries(pointsBySlug).map(([slug, pts]) =>
+    [slug, new Set(pts.map(([lat, lng]) => `${Math.floor(lat)},${Math.floor(lng)}`))]));
+  const slugs = Object.keys(cells).filter((s) => cells[s].size);
+  const out = Object.fromEntries(slugs.map((s) => [s, []]));
+  for (let i = 0; i < slugs.length; i++) {
+    for (let j = i + 1; j < slugs.length; j++) {
+      const a = cells[slugs[i]], b = cells[slugs[j]];
+      let shared = 0;
+      for (const c of a) if (b.has(c)) shared++;
+      if (!shared) continue;
+      const jaccard = Math.round((shared / (a.size + b.size - shared)) * 1000) / 1000;
+      out[slugs[i]].push({ slug: slugs[j], sharedCells: shared, jaccard });
+      out[slugs[j]].push({ slug: slugs[i], sharedCells: shared, jaccard });
+    }
+  }
+  for (const s of slugs) out[s] = out[s].sort((x, y) => y.jaccard - x.jaccard || y.sharedCells - x.sharedCells).slice(0, top);
+  return out;
+}
+
+const monthHistogram = (res) => res?.results?.month_of_year ?? null;
+
+async function inaturalist(scientificName) {
+  const search = await inatFetch(`/v1/taxa?q=${encodeURIComponent(scientificName)}&rank=species&per_page=10`, `taxa:${scientificName}`);
+  const hit = pickInatTaxon(search?.results, scientificName);
+  if (!hit) return null;
+  const id = hit.id;
+  const detail = (await inatFetch(`/v1/taxa/${id}?all_names=true`, `taxon:${id}`))?.results?.[0] ?? hit;
+  const months = await inatFetch(`/v1/observations/histogram?taxon_id=${id}&interval=month_of_year&quality_grade=research`, `hist:${id}`);
+  const flowering = await inatFetch(`/v1/observations/histogram?taxon_id=${id}&interval=month_of_year&term_id=12&term_value_id=13`, `flower:${id}`);
+  const obs = await inatFetch(`/v2/observations?taxon_id=${id}&quality_grade=research&geo=true&per_page=${INAT_POINT_LIMIT}&fields=id,location,observed_on,obscured`, `obs:${id}`);
+  const similar = await inatFetch(`/v1/identifications/similar_species?taxon_id=${id}`, `similar:${id}`);
+  const names = (detail.names ?? []).filter((n) => n.is_valid && LANGS.includes(n.locale));
+  return {
+    id,
+    url: `https://www.inaturalist.org/taxa/${id}`,
+    name: detail.name,
+    ancestorIds: detail.ancestor_ids ?? [],
+    observationsCount: detail.observations_count ?? null,
+    researchPointsTotal: obs?.total_results ?? null,
+    wikipediaUrl: detail.wikipedia_url ?? null,
+    vernacular: Object.fromEntries(LANGS.map((l) => [l, names.filter((n) => n.locale === l).map((n) => n.name)])),
+    photos: openInatPhotos(detail.taxon_photos),
+    monthly: monthHistogram(months),
+    floweringMonthly: monthHistogram(flowering),
+    points: inatPoints(obs?.results),
+    similarSpecies: (similar?.results ?? []).slice(0, 10).map((r) => ({ id: r.taxon.id, name: r.taxon.name, count: r.count })),
+    cooccurring: [],
+  };
+}
+
 function speciesFromMdx(file, raw) {
   const fm = (line) => raw.match(new RegExp(`^${line}:\\s*(.+)$`, 'm'))?.[1]?.trim();
   // `name` is the full scientific name (e.g. "Bambusa vulgaris"); `latin` is the
@@ -586,6 +681,7 @@ async function main() {
       oneZoomImages: ozImages[key] ?? [],
       popularity: ozPop[key] ?? null,
       wikispecies: null,
+      inat: null,
       phylo: sp.ottId ? (ozPhylo?.nodeInfos?.[String(sp.ottId)] ?? null) : null,
       errors: [],
     };
@@ -655,6 +751,13 @@ async function main() {
       rec.wikispecies = await wikispeciesPage(sp.name);
     } catch (e) { rec.errors.push(`wikispecies: ${e.message}`); }
 
+    // --- 12. iNaturalist ---------------------------------------------------------
+    try {
+      console.log(`  ▸ [12/12] iNaturalist…`);
+      rec.inat = await inaturalist(sp.name);
+      if (!rec.inat) console.log('    no exact iNat taxon match');
+    } catch (e) { rec.errors.push(`inaturalist: ${e.message}`); }
+
     // --- 11. OneZoom images ---------------------------------------------------
     if (rec.oneZoomImages.length) {
       console.log(`  ▸ [11/11] OneZoom images: ${rec.oneZoomImages.length}`);
@@ -709,10 +812,29 @@ async function main() {
     }
   }
 
+  // --- iNat co-occurrence across every saved record (not just this run) -------
+  try {
+    const { readdir } = await import('node:fs/promises');
+    const records = {};
+    for (const f of (await readdir(SPECIES_DIR)).filter((x) => x.endsWith('.json'))) {
+      const r = await readJson(path.join(SPECIES_DIR, f));
+      if (r?.inat?.points?.length) records[r.slug] = r;
+    }
+    const related = cooccurrence(Object.fromEntries(Object.entries(records).map(([s, r]) => [s, r.inat.points])));
+    await writeJson(path.join(OUT_DIR, 'inat-cooccurrence.json'), { generatedAt: new Date().toISOString(), gridDeg: 1, species: related });
+    for (const [slug, r] of Object.entries(records)) {
+      r.inat.cooccurring = related[slug] ?? [];
+      await writeJson(path.join(SPECIES_DIR, `${slug}.json`), r);
+    }
+    console.log(`\n▸ iNat co-occurrence — ${Object.keys(records).length} species with points → inat-cooccurrence.json`);
+  } catch (e) {
+    console.warn(`  ⚠ co-occurrence failed: ${e.message}`);
+  }
+
   console.log(`\n✅ done — ${done} species crawled, ${requestCount} HTTP requests → ${OUT_DIR}`);
 }
 
-main().catch((e) => {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => {
   console.error('\n✗ fatal:', e);
   process.exit(1);
 });

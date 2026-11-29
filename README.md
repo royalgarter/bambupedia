@@ -79,7 +79,16 @@ prose such as "internode length is 30–60 cm, and diameter is 0.8–1.2 cm" —
 capped at 50 cm, the widest real culm), `size`
 category derived from height (Khổng lồ ≥ 20 m, Lớn ≥ 8 m, else Vừa — drives
 the explorer filter), and `commonNameEn`/`commonNameVi` from crawl
-vernaculars. Junk candidates (wiki list-pages, cross-species redirect leaks)
+vernaculars, `relatedSpeciesNames` from iNat `similar_species` (top 6),
+and `floweringMonths` (ints 1–12) from iNat flowering observations — only
+months with ≥1 record, only when the species has ≥3 flowering records in total.
+Also from iNat (missing only): `observationCount` (all observations),
+`verifiedCount` (research-grade), `commonNameEn` (first English name) and,
+when no image exists, `imageUrl` + `imageCredit` from the first
+`cc0`/`cc-by`/`cc-by-sa` photo (credit shown under the profile photo).
+On `/species/[slug]` a related name links to our profile when one exists
+(matched on `name`/`latin`), otherwise to its iNaturalist search page; the
+"Mùa hoa" quick fact credits iNaturalist. Junk candidates (wiki list-pages, cross-species redirect leaks)
 are filtered. Species without height data in the sources keep `—` on the
 cards — that is honest data, not a bug.
 
@@ -158,8 +167,15 @@ Crawls public biodiversity APIs for the species in `content/species/*.mdx`:
 9. **EoL** — search + page details · **IUCN** — redlist link
 10. **Wikispecies** — wikitext excerpt for the scientific name
 11. **Open Tree phylogeny** — `induced_subtree` Newick connecting all crawled species + per-species `node_info` → `.data/phylogeny.json`
+12. **iNaturalist** (no key, ≥1 s between calls) — exact-name taxon match, photos
+    filtered to `cc0`/`cc-by`/`cc-by-sa` (NC/ND dropped), monthly observation +
+    flowering histograms, ≤200 research-grade global points (obscured dropped),
+    `similar_species` (commonly confused taxa) → `inat` block per record. Post-pass:
+    **co-occurrence** between our species = shared 1° grid cells of those points
+    (Jaccard, top 10) → `.data/inat-cooccurrence.json` + `inat.cooccurring`.
+    Plan: `docs/.plan/inaturalist.md`. Not rendered on the site yet.
 
-Output: `.data/index.json`, `.data/species/<slug>.json`, `.data/phylogeny.json`,
+Output: `.data/index.json`, `.data/species/<slug>.json`, `.data/phylogeny.json`, `.data/inat-cooccurrence.json`,
 `.data/raw/` (response cache — re-runs skip the network unless `--force`).
 
 Note: World Flora Online has no reachable public REST API and Kew POWO is
@@ -264,6 +280,11 @@ Plan + source matrix: `docs/.plan/seven-sections.md`.
 - `verify-crawl.mjs` — completeness check + targeted recrawl fix pass (`bun run verify`)
 - `kill.mjs` — stop dev servers (`bun run kill`)
 - `screenshot.mjs` — page screenshots for visual checks
+- `mirror-species-images.mjs` — one-shot mirror of species photos to Cloudflare R2
+  (400 + 800 px variants), rewrites `imageUrl` to `IMAGE_CDN_BASE_URL`; dry run
+  by default, `--apply` to upload + write (`bun run mirror-images`, R2 keys in `.env`)
+- `migrate-source-links.mjs` — one-shot migration of `> Nguồn:` footers to human links
+- `help.mjs` — list every `bun run` script (`bun run help`)
 
 ## Stack
 
@@ -432,7 +453,15 @@ scripts/                    # see "Data crawlers" + "Other scripts" above
   plantwiki.js              # genus crawler + exporter into content/species
   plantwiki-phenomics.js    # Gemini PDF → phenomics extractor
   screenshot.mjs            # page screenshots
+tests/                      # tripwires, run all with `bun run test`
+  cms.test.mjs              # config.yml ↔ content keys/values (no CMS data loss)
+  groups.test.mjs · industry.test.mjs · map.test.mjs · explorer-region.test.mjs
+  extraction.test.mjs · sections.test.mjs   # seven-sections pipeline
+  inat.test.mjs             # iNat taxon pick, licence filter, co-occurrence
+data/plantwiki/             # plantwiki crawl output + map dataset (tracked)
 src/content.config.ts       # Astro content collections over content/
 src/lib/data.ts             # per-collection loaders (getCollection)
 content/                    # all editable content
+docs/.plan/                 # per-feature plans (historical; approval to edit)
+PROBE_SPECIES.md            # 30-species pilot of the seven-sections pipeline
 ```

@@ -33,12 +33,21 @@ const quickFacts = [
   { label: 'Màu thân', value: (species.culmColor || []).join(', ') },
   { label: 'Khí hậu', value: (species.climate || []).join(', ') },
   { label: 'Khu vực', value: (species.regions || []).join(', ') },
+  { label: 'Mùa hoa', value: (species.floweringMonths || []).length ? `Tháng ${species.floweringMonths.join(', ')} (iNaturalist)` : null },
 ].filter((f) => f.value);
 
 const idCards = species.identification || [];
 const useCards = species.useCards || [];
 const pins = (species.distributionPins || []).map((p: any) => p.pinClass).filter(Boolean);
-const related = species.relatedSpeciesNames || [];
+const slugByName = new globalThis.Map(
+  (await fetchSpeciesList()).flatMap((s: any) => [s.name, s.latin].filter(Boolean).map((n: string) => [n.toLowerCase(), s._sys?.filename])),
+);
+const related = (species.relatedSpeciesNames || []).map((n: string) => {
+  const target = slugByName.get(n.toLowerCase());
+  return target
+    ? { name: n, href: `/species/${target}`, external: false }
+    : { name: n, href: `https://www.inaturalist.org/taxa/search?q=${encodeURIComponent(n)}`, external: true };
+});
 const stats = [
   { value: species.contributorCount, label: 'Người đóng góp' },
   { value: species.observationCount, label: 'Quan sát' },
@@ -131,7 +140,10 @@ const SOURCES_VISIBLE = 5;
             <h2 class="bg-emerald-800 px-4 py-2 text-center text-base font-semibold text-white">{species.name}</h2>
             {
               photo ? (
-                <img src={photo} alt={species.name || ''} width="320" height="320" class="aspect-square w-full object-cover" />
+                <figure>
+                  <img src={photo} alt={species.name || ''} width="320" height="320" class="aspect-square w-full object-cover" />
+                  {species.imageCredit && !speciesPhotos[slug || ''] && <figcaption class="px-3 py-1 text-xs text-stone-500">{species.imageCredit}</figcaption>}
+                </figure>
               ) : (
                 <Photo tone={species.photoTone || 'green'} glyph="🌿" class="aspect-square w-full" />
               )
@@ -245,8 +257,11 @@ const SOURCES_VISIBLE = 5;
               <section class="clear-both pt-8">
                 <h2 id="loai-lien-quan" class="mb-4 scroll-mt-24 border-b border-stone-200 pb-2 text-2xl font-bold text-stone-900">Loài liên quan</h2>
                 <ul class="flex flex-wrap gap-x-6 gap-y-2">
-                  {related.map((n: string) => (
-                    <li><a href={`/explorer?q=${encodeURIComponent(n)}`} class="text-emerald-800 italic hover:underline">{n}</a></li>
+                  {related.map((r: { name: string; href: string; external: boolean }) => (
+                    <li>
+                      <a href={r.href} class="text-emerald-800 italic hover:underline" {...(r.external && { target: '_blank', rel: 'noopener' })}>{r.name}</a>
+                      {r.external && <span class="ml-1 text-xs text-stone-500">iNaturalist</span>}
+                    </li>
                   ))}
                 </ul>
               </section>

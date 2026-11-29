@@ -25,7 +25,9 @@ static pages. CMS saves are GitHub commits; publish = `git pull && bun run build
 
 **Data enrichment:** `scripts/crawl-species.mjs` (primary crawler, output `.data/`),
 `scripts/plantwiki.js` (genus crawler, can export into `content/species/`),
-`scripts/plantwiki-phenomics.js` (Gemini PDF extraction, needs `GEMINI_API_KEY`).
+`scripts/plantwiki-phenomics.js` (Gemini PDF extraction, needs `GEMINI_API_KEY`),
+`scripts/fetch-sources.mjs` + `extract-sections.mjs` (seven body sections, Gemini),
+`scripts/mirror-species-images.mjs` (R2 image CDN). `bun run help` lists all scripts.
 Crawler output is data-prep, gitignored; it reaches the site only through
 CMS fields (e.g. `imageUrl`) or explicit export (`plantwiki --to-astro`).
 
@@ -100,10 +102,13 @@ Stop at the first true statement:
 
 ## 7. Deployment
 
+See README "Production" (pm2, `server.mjs` on 34300) and "GitHub Pages" (CI on push to `master`).
+
 
 ## 8. Project Structure & Environment
 
-* **Zero-Build Architecture:** Ban build systems, bundlers, and transpilers.
+* **Zero-Build Architecture:** Ban build systems, bundlers, and transpilers. Exception: the
+  site itself is built by Astro (`bun run build`); add no further build tooling.
 * **Native Quick Start:** Serve natively via vanilla Node.js, Deno, or Bun.
 * **Browser-Native ES Modules:** Enforce native browser standards for frontend JS.
 * **Flat & Shallow Directories:** Maintain a strictly flat folder structure.

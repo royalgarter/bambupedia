@@ -8,6 +8,10 @@
  *   - diameter    — parsed from the full Wikipedia article ("10–15 cm in diameter"; keyword must follow the cm value immediately; >50 cm rejected)
  *   - size        — derived from height max (≥20 m Khổng lồ, ≥8 m Lớn, else Vừa)
  *   - commonNameEn / commonNameVi — from crawl vernacular names
+ *   - relatedSpeciesNames — iNaturalist similar_species (top 6)
+ *   - floweringMonths     — iNaturalist months with flowering records (≥3 records total)
+ *   - observationCount / verifiedCount — iNaturalist all / research-grade counts
+ *   - imageUrl + imageCredit — first open-licence iNaturalist photo (only when no image)
  *
  * Never overwrites existing non-empty frontmatter values. Run with --dry to
  * preview. Zero npm dependencies.
@@ -118,6 +122,22 @@ function extractDiameter(text) {
 	return null;
 }
 
+const RELATED_LIMIT = 6;
+const MIN_FLOWERING_RECORDS = 3;
+
+export function relatedNames(rec) {
+	return (rec.inat?.similarSpecies ?? []).map((s) => s.name).filter(Boolean).slice(0, RELATED_LIMIT);
+}
+
+export function floweringMonths(rec) {
+	const hist = rec.inat?.floweringMonthly ?? {};
+	const total = Object.values(hist).reduce((a, n) => a + n, 0);
+	if (total < MIN_FLOWERING_RECORDS) return [];
+	return Object.entries(hist).filter(([, n]) => n > 0).map(([m]) => Number(m)).sort((a, b) => a - b);
+}
+
+const isEmptyField = (f) => !f.present || (Array.isArray(f.value) ? !f.value.length : !f.value.trim() || f.value.trim() === '[]');
+
 function insertAfter(raw, anchorKey, newLines) {
 	const lines = raw.split('\n');
 	const idx = lines.findIndex((l) => l.startsWith(`${anchorKey}:`));
@@ -131,7 +151,7 @@ function insertAfter(raw, anchorKey, newLines) {
 async function main() {
 	const slugs = (await readdir(DATA_DIR)).filter((f) => f.endsWith('.json'));
 	let updated = 0, skipped = 0, noContent = 0;
-	const summary = { height: 0, diameter: 0, size: 0, nameEn: 0, nameVi: 0 };
+	const summary = { height: 0, diameter: 0, size: 0, nameEn: 0, nameVi: 0, related: 0, flowering: 0 };
 
 	for (const file of slugs) {
 		const slug = file.replace(/\.json$/, '');
@@ -158,7 +178,7 @@ async function main() {
 		const height = extractHeight([wikiText, rec.wikispecies?.excerpt].filter(Boolean).join(' '));
 		const diameter = extractDiameter([wikiText, rec.wikispecies?.excerpt].filter(Boolean).join(' '));
 		const size = height ? sizeFromHeight(height) : null;
-		const nameEn = rec.vernacular?.en || null;
+		const nameEn = rec.vernacular?.en || rec.inat?.vernacular?.en?.[0] || null;
 		const nameVi = rec.vernacular?.vi || null;
 
 		let raw = fm.raw;
@@ -194,6 +214,32 @@ async function main() {
 			changes.push(`commonNameVi=${nameVi}`); summary.nameVi++;
 		}
 
+		const related = relatedNames(rec);
+		if (related.length && isEmptyField(getField(raw, 'relatedSpeciesNames'))) {
+			raw = raw.replace(/^relatedSpeciesNames:.*\n?/m, '');
+			raw = insertAfter(raw, 'regions', ['relatedSpeciesNames:', ...related.map((n) => `  - ${yamlStr(n)}`)]);
+			changes.push(`relatedSpeciesNames=${related.length}`); summary.related++;
+		}
+		const months = floweringMonths(rec);
+		if (months.length && isEmptyField(getField(raw, 'floweringMonths'))) {
+			raw = raw.replace(/^floweringMonths:.*\n?/m, '');
+			raw = insertAfter(raw, 'regions', ['floweringMonths:', ...months.map((m) => `  - ${m}`)]);
+			changes.push(`floweringMonths=${months.join(',')}`); summary.flowering++;
+		}
+
+		for (const [key, value] of [['observationCount', rec.inat?.observationsCount], ['verifiedCount', rec.inat?.researchPointsTotal]]) {
+			if (!Number.isInteger(value) || !isEmptyField(getField(raw, key))) continue;
+			raw = raw.replace(new RegExp(`^${key}:.*\\n?`, 'm'), '');
+			raw = insertAfter(raw, 'regions', [`${key}: ${value}`]);
+			changes.push(`${key}=${value}`); summary[key] = (summary[key] ?? 0) + 1;
+		}
+		const photo = rec.inat?.photos?.[0];
+		if (photo && isEmptyField(getField(raw, 'imageUrl'))) {
+			raw = raw.replace(/^imageUrl:.*\n?/m, '').replace(/^imageCredit:.*\n?/m, '');
+			raw = insertAfter(raw, 'photoTone', [`imageUrl: ${yamlStr(photo.url)}`, `imageCredit: ${yamlStr(`${photo.attribution} · iNaturalist`)}`]);
+			changes.push('imageUrl=inat'); summary.image = (summary.image ?? 0) + 1;
+		}
+
 		if (!changes.length) { skipped++; continue; }
 		console.log(`▸ ${slug}: ${changes.join(', ')}`);
 		if (!DRY) await writeFile(mdxPath, `---\n${raw}\n---${fm.body}`, 'utf8');
@@ -204,4 +250,4 @@ async function main() {
 	console.log(`fields: ${JSON.stringify(summary)}`);
 }
 
-await main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

@@ -68,6 +68,8 @@ export type CmsSpecies = {
   applicationTags?: string[] | null;
   distributionPins?: { pinClass?: string | null }[] | null;
   relatedSpeciesNames?: string[] | null;
+  floweringMonths?: number[] | null;
+  imageCredit?: string | null;
   contributorCount?: number | null;
   observationCount?: number | null;
   verifiedCount?: number | null;
