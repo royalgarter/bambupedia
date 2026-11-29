@@ -7,3 +7,4 @@
 - [x] [slug].astro: internal vs iNat related links, "Mùa hoa" fact
 - [x] tests/inat.test.mjs: flowering + related derivation
 - [x] Dry run, apply, build, bun run test
+- [x] Bamboo crawl (267) + merge: observationCount, verifiedCount, commonNameEn, imageUrl + imageCredit
