@@ -97,6 +97,15 @@ Species bodies are MDX rendered by `@astrojs/mdx`. The remark plugin
 `src/lib/remark-sources.mjs` lifts `> Nguồn:` footers out of the body into the
 "Nguồn tham khảo" list (see below).
 
+## GitHub Pages (`zingbambu.staas.io`)
+
+`.github/workflows/pages.yml` builds on every push to `master` (so every CMS
+save redeploys, no manual pull) with `SITE_URL=https://zingbambu.staas.io` and
+publishes `dist/`. `public/CNAME` pins the custom domain. DNS: `CNAME
+zingbambu → royalgarter.github.io`, then tick "Enforce HTTPS" in repo
+Settings → Pages. Admin: `https://zingbambu.staas.io/admin/` (PAT login — no
+OAuth server needed).
+
 ## Production
 
 ```bash
